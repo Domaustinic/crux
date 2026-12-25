@@ -8,7 +8,8 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 const empty = () => ({ v: 1, sessions: [], plan: null, profile: null, warmup: null, saved: [], activeId: null, lastGrade: {}, lastBackup: null });
 
 const str = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
-const id = v => (typeof v === 'string' && /^[\w-]{1,80}$/.test(v) ? v : uid());
+const isId = v => typeof v === 'string' && /^[\w-]{1,80}$/.test(v);
+const id = v => (isId(v) ? v : uid());
 const int = (v, lo, hi, dflt) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
 
 function cleanSession(s) {
@@ -24,7 +25,8 @@ function cleanSession(s) {
       .map(c => ({
         id: id(c.id), grade: c.grade, status: c.status, attempts: int(c.attempts, 1, 999, 1),
         name: str(c.name, 120), notes: str(c.notes), at: int(c.at, 0, 1e14, null),
-        photos: (Array.isArray(c.photos) ? c.photos : []).filter(p => typeof p === 'string' && /^[\w-]{1,80}$/.test(p)),
+        photos: (Array.isArray(c.photos) ? c.photos : []).filter(isId),
+        videos: (Array.isArray(c.videos) ? c.videos : []).filter(v => isId(v?.id)).map(v => ({ id: v.id, secs: int(v.secs, 0, 3600, 0), size: int(v.size, 0, 1e11, 0), still: isId(v.still) ? v.still : null })),
       })),
   };
 }
@@ -119,9 +121,9 @@ const cell = v => {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 export function toCSV(sessions) {
-  const head = ['date', 'location', 'discipline', 'grade', 'status', 'attempts', 'climb', 'climb_notes', 'photos', 'session_effort', 'session_notes', 'session_id'];
+  const head = ['date', 'location', 'discipline', 'grade', 'status', 'attempts', 'climb', 'climb_notes', 'photos', 'videos', 'session_effort', 'session_notes', 'session_id'];
   const rows = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).flatMap(s => {
-    const mk = c => [s.date, s.location, s.type === 'sport' ? 'Sport' : 'Bouldering', c?.grade, c && STATUS[c.status].label, c?.attempts, c?.name, c?.notes, c ? c.photos.length : '', s.rpe, s.notes, s.id];
+    const mk = c => [s.date, s.location, s.type === 'sport' ? 'Sport' : 'Bouldering', c?.grade, c && STATUS[c.status].label, c?.attempts, c?.name, c?.notes, c ? c.photos.length : '', c ? c.videos.length : '', s.rpe, s.notes, s.id];
     return s.climbs.length ? s.climbs.map(mk) : [mk(null)];
   });
   return '\uFEFF' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
@@ -139,7 +141,7 @@ export function demoSessions(now = today(), add) {
     for (let k = 0; k < n; k++) {
       const drop = k === n - 1 ? 0 : Math.min(top, Math.floor(rnd() * 4) + 1);
       const status = drop >= 3 ? (rnd() < .75 ? 'flash' : 'redpoint') : drop === 0 ? (rnd() < .5 ? 'redpoint' : 'project') : rnd() < .3 ? 'flash' : 'redpoint';
-      s.climbs.push({ id: uid(), grade: gradesFor(s.type)[top - drop], status, attempts: status === 'flash' ? 1 : 2 + Math.floor(rnd() * 5), name: rnd() < .3 ? names[Math.floor(rnd() * names.length)] : '', notes: '', photos: [], at: null });
+      s.climbs.push({ id: uid(), grade: gradesFor(s.type)[top - drop], status, attempts: status === 'flash' ? 1 : 2 + Math.floor(rnd() * 5), name: rnd() < .3 ? names[Math.floor(rnd() * names.length)] : '', notes: '', photos: [], videos: [], at: null });
     }
     out.push(s);
   }

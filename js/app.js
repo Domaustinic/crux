@@ -26,6 +26,7 @@ const PATHS = {
   gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>', moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>',
+  play: '<path d="M8 5l11 7-11 7z"/>', share: '<path d="M12 15V4M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   note: '<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',
   check: '<path d="M5 12l5 5 9-10"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -39,7 +40,7 @@ const select = (name, opts, val) => `<select name="${name}">${opts.map(([v, t]) 
 const bar = (title, right = '', back = '') => `<div class="bar">${back ? `<a class="iconbtn" href="${back}" aria-label="Back">${icon('back')}</a>` : '<span></span>'}<b aria-hidden="true">${title}</b><span class="tools">${right}</span></div>`;
 const head = (title, right = '', back = '') => `${bar(title, right, back)}<header class="top"><h1>${title}</h1></header>`;
 
-const newDraft = () => ({ attempts: 1, name: '', notes: '', photos: [], open: false });
+const newDraft = () => ({ attempts: 1, name: '', notes: '', photos: [], videos: [], open: false });
 const ui = { type: null, range: 'all', draft: newDraft(), start: null, allPlan: false, setup: null, question: '', prof: null, cat: '', level: '', q: '', cats: new Set(['Saved']), pairs: {}, rest: 180 };
 
 /* ---------- Plumbing ---------- */
@@ -74,6 +75,12 @@ async function hydrate(root) {
   }
 }
 const thumb = (id, extra = '') => `<span class="thumb"><button type="button" data-act="photo" data-id="${esc(id)}" aria-label="View photo"><img data-photo="${esc(id)}" alt="Route photo"></button>${extra}</span>`;
+const mb = n => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`);
+const length = v => `0:${String(v.secs).padStart(2, '0')}`.replace('0:60', '1:00');
+const still = v => (v.still ? `<img data-photo="${esc(v.still)}" alt="">` : '');
+const clip = (v, extra = '') => `<span class="thumb"><button type="button" data-act="video" data-id="${esc(v.id)}" aria-label="Play video, ${v.secs} seconds">${still(v)}<span class="len">${icon('play')}${length(v)}</span></button>${extra}</span>`;
+const cross = (act, v, what, more = '') => `<button type="button" class="x" data-act="${act}" data-id="${v}"${more} aria-label="Remove ${what}">${icon('close')}</button>`;
+const pickMedia = kind => `<input type="file" accept="image/*,video/*" multiple data-file="${kind}" class="vh">`;
 
 let pendingFile = null;
 async function deliver(name, type, text) {
@@ -186,9 +193,9 @@ function vSession(id) {
   ${item ? `<a class="note" href="#item/${item.id}"><span>${esc(itemTitle(item))}: ${esc(describe(item, state.plan.input).target)}</span><b>See session</b></a>` : ''}
   <section class="quick" data-sid="${id}"><div class="strip" role="group" aria-label="Grade">${gradesFor(s.type).map(g => `<button type="button" data-act="pick" data-v="${g}" data-type="${s.type}" aria-pressed="${g === sel}"${hue(g)}>${g}</button>`).join('')}</div>
     <div class="tries"><span>Tries</span><div class="stepper"><button type="button" data-act="tries" data-v="-1" aria-label="Fewer tries">−</button><output>${d.attempts}</output><button type="button" data-act="tries" data-v="1" aria-label="More tries">+</button></div>
-      <label class="iconbtn" aria-label="Add photo">${icon('camera')}<input type="file" accept="image/*" multiple data-file="draft" class="vh"></label>
+      <label class="iconbtn" aria-label="Add photo or video">${icon('camera')}${pickMedia('draft')}</label>
       <button type="button" class="iconbtn" data-act="draft-notes" aria-label="Add name or note" aria-expanded="${d.open}">${icon('note')}</button></div>
-    ${d.photos.length ? `<div class="thumbs">${d.photos.map(p => thumb(p, `<button type="button" class="x" data-act="draft-unphoto" data-id="${p}" aria-label="Remove photo">${icon('close')}</button>`)).join('')}</div>` : ''}
+    ${d.photos.length || d.videos.length ? `<div class="thumbs">${d.videos.map(v => clip(v, cross('draft-unvideo', v.id, 'video'))).join('')}${d.photos.map(p => thumb(p, cross('draft-unphoto', p, 'photo'))).join('')}</div>` : ''}
     ${d.open ? `<div class="stack"><input data-draft="name" aria-label="Climb name" placeholder="Name (optional)" maxlength="120" value="${esc(d.name)}"><textarea data-draft="notes" aria-label="Notes" placeholder="Beta, conditions, what to fix" rows="2" maxlength="4000">${esc(d.notes)}</textarea></div>` : ''}
     <div class="status">${Object.entries(STATUS).map(([k, v]) => `<button type="button" class="${k}" data-act="add" data-v="${k}" data-id="${id}"><i class="${k}"></i>${v.label}</button>`).join('')}</div>
     <p class="fine center">Pick a grade, then tap how it went to log it</p>${live ? restHTML() : ''}</section>
@@ -202,7 +209,7 @@ const restHTML = () => (T.timer.segs
   : `<div class="resting" id="rest"><span>Rest</span><div class="stepper"><button type="button" data-act="rest-len" data-v="-1" aria-label="Shorter rest">−</button><output>${clock(ui.rest)}</output><button type="button" data-act="rest-len" data-v="1" aria-label="Longer rest">+</button></div><button type="button" class="btn small" data-act="rest-start">Start rest</button></div>`);
 // Swap only this row, so a note being typed keeps its place and the keyboard stays up.
 const drawRest = () => { if ($('#rest')) $('#rest').outerHTML = restHTML(); };
-const climbRow = (c, sid) => `<button class="row climb" data-act="edit-climb" data-id="${c.id}" data-sid="${sid}">${tape(c.grade, `sm ${isSend(c) ? '' : 'open'}`)}<span class="grow"><b><i class="dot ${c.status}"></i>${STATUS[c.status].label}${c.attempts > 1 ? `<em>${c.attempts} tries</em>` : ''}</b>${c.name || c.notes ? `<small>${esc([c.name, c.notes].filter(Boolean).join(': '))}</small>` : ''}</span>${c.photos[0] ? `<span class="thumb mini"><img data-photo="${esc(c.photos[0])}" alt="Has a photo"></span>` : ''}</button>`;
+const climbRow = (c, sid) => `<button class="row climb" data-act="edit-climb" data-id="${c.id}" data-sid="${sid}">${tape(c.grade, `sm ${isSend(c) ? '' : 'open'}`)}<span class="grow"><b><i class="dot ${c.status}"></i>${STATUS[c.status].label}${c.attempts > 1 ? `<em>${c.attempts} tries</em>` : ''}</b>${c.name || c.notes ? `<small>${esc([c.name, c.notes].filter(Boolean).join(': '))}</small>` : ''}</span>${c.videos[0] ? `<span class="thumb mini" role="img" aria-label="Has a video">${still(c.videos[0])}<span class="len">${icon('play')}</span></span>` : c.photos[0] ? `<span class="thumb mini"><img data-photo="${esc(c.photos[0])}" alt="Has a photo"></span>` : ''}</button>`;
 
 function climbSheet(sid, cid) {
   const s = sessionById(sid), c = s.climbs.find(x => x.id === cid);
@@ -210,7 +217,7 @@ function climbSheet(sid, cid) {
   <div class="two">${field('Grade', select('grade', gradesFor(s.type).map(g => [g, g]), c.grade))}${field('Result', select('status', Object.entries(STATUS).map(([k, v]) => [k, v.label]), c.status))}</div>
   <div class="two">${field('Tries', `<input type="number" inputmode="numeric" name="attempts" min="1" max="999" value="${c.attempts}">`)}${field('Name', `<input name="name" maxlength="120" value="${esc(c.name)}">`)}</div>
   ${field('Notes', `<textarea name="notes" rows="3" maxlength="4000">${esc(c.notes)}</textarea>`)}
-  <div class="thumbs">${c.photos.map(p => thumb(p, `<button type="button" class="x" data-act="unphoto" data-id="${p}" data-sid="${sid}" data-cid="${cid}" aria-label="Remove photo">${icon('close')}</button>`)).join('')}<label class="addphoto">${icon('camera')}<span>Add photo</span><input type="file" accept="image/*" multiple data-file="climb" class="vh"></label></div>
+  <div class="thumbs">${c.videos.map(v => clip(v, cross('unvideo', v.id, 'video', ` data-sid="${sid}" data-cid="${cid}"`))).join('')}${c.photos.map(p => thumb(p, cross('unphoto', p, 'photo', ` data-sid="${sid}" data-cid="${cid}"`))).join('')}<label class="addphoto">${icon('camera')}<span>Photo or<br>video</span>${pickMedia('climb')}</label></div>
   <button class="btn primary">Save</button><button type="button" class="btn danger" data-act="del-climb" data-id="${cid}" data-sid="${sid}">Delete climb</button></form>`);
 }
 const readClimb = f => {
@@ -475,7 +482,8 @@ function vSettings() {
   <section class="stack"><h2>Appearance</h2>${seg('theme', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match phone']], cruxLook.theme, 'Theme')}${seg('grades', [['color', 'Colored grades'], ['plain', 'Plain grades']], cruxLook.grades, 'Grade colors')}<div class="swatches">${['V0', 'V4', 'V8', 'V12', 'V16'].map(g => tape(g, 'sm')).join('')}</div></section>
   <h2>Your data</h2>
   <p class="muted lead">Everything is stored on this phone only. ${plural(state.sessions.length, 'session')} logged. ${state.lastBackup ? `Last backup ${relative(state.lastBackup)}.` : 'No backup yet.'}</p>
-  <section class="stack"><button class="btn primary" data-act="csv">Export CSV</button><button class="btn" data-act="backup">Back up everything, with photos</button><label class="btn">Restore a backup<input type="file" accept=".json,application/json" data-file="restore" class="vh"></label></section>
+  <section class="stack"><button class="btn primary" data-act="csv">Export CSV</button><button class="btn" data-act="backup">Back up log, plan and photos</button><label class="btn">Restore a backup<input type="file" accept=".json,application/json" data-file="restore" class="vh"></label>${clips().length ? '<p class="fine">Videos are not in backups. To keep a copy, open one and tap the share button.</p>' : ''}</section>
+  ${clips().length ? `<div class="list"><button class="row" data-act="clips"><span class="grow"><b>Videos</b><small>${plural(clips().length, 'video')}, ${mb(clipSize())}</small></span>${icon('next')}</button></div>` : ''}
   ${standalone ? '' : '<section class="card"><h2>Put it on your Home Screen</h2><ol><li>Open this page in Safari</li><li>Tap Share, then Add to Home Screen</li><li>Open Crux from the new icon and log there</li></ol><p class="fine">The Home Screen app keeps its own data, separate from Safari. Install first, then start logging.</p></section>'}
   <section class="stack">${state.sessions.some(s => s.demo) ? '<button class="btn" data-act="undemo">Remove sample data</button>' : ''}<button class="btn danger" data-act="wipe">Delete everything</button></section>`;
 }
@@ -531,15 +539,40 @@ const A = {
   },
   photo: async el => { const u = await photos.photoURL(el.dataset.id).catch(() => null); if (!u) return toast('This photo is missing'); const box = Object.assign(document.createElement('dialog'), { className: 'viewer' }); box.innerHTML = `<img src="${u}" alt="Route photo"><button class="iconbtn" aria-label="Close">${icon('close')}</button>`; box.onclick = () => box.close(); box.onclose = () => box.remove(); document.body.append(box); box.showModal(); },
 
+  video: async el => {
+    const blob = await photos.getVideo(el.dataset.id).catch(() => null);
+    if (!blob) return toast('This clip is not on this phone. Only the still was kept.');
+    const u = URL.createObjectURL(blob), box = Object.assign(document.createElement('dialog'), { className: 'viewer' });
+    const file = new File([blob], `crux-climb.${blob.type === 'video/mp4' ? 'mp4' : 'mov'}`, { type: blob.type || 'video/quicktime' }), can = navigator.canShare?.({ files: [file] });
+    box.innerHTML = `<video src="${u}" controls playsinline autoplay></video><button class="iconbtn" data-x aria-label="Close">${icon('close')}</button>${can ? `<button class="iconbtn share" aria-label="Save or share">${icon('share')}</button>` : ''}`;
+    $('[data-x]', box).onclick = () => box.close();
+    if (can) $('.share', box).onclick = () => navigator.share({ files: [file] }).catch(() => {});
+    box.onclose = () => { const v = $('video', box); v.pause(); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); box.remove(); };
+    document.body.append(box); box.showModal();
+  },
+  clips: () => {
+    const all = clips();
+    if (!all.length) return closeSheet();
+    openSheet('Videos on this phone', `<div class="stack"><p class="muted">${plural(all.length, 'video')}, ${mb(clipSize())}. Deleting one keeps the climb and a still.</p><div class="list">${all.sort((a, b) => b.v.size - a.v.size).map(({ s, c, v }) => `<div class="row">${clip(v)}<span class="grow"><b>${esc(c.grade)}${c.name ? ` ${esc(c.name)}` : ''}</b><small>${mb(v.size)}, ${relative(s.date)}</small></span><button type="button" class="btn small" data-act="clip-del" data-id="${esc(v.id)}" aria-label="Delete video of ${esc(c.grade)}, ${relative(s.date)}">Delete</button></div>`).join('')}</div>${all.length > 1 ? '<button class="btn danger" data-act="clip-del">Delete all videos</button>' : ''}</div>`);
+  },
+  'clip-del': el => { const one = el.dataset.id; openSheet(one ? 'Delete this video?' : 'Delete all videos?', `<div class="stack"><p>${one ? 'It is' : 'They are'} removed from Crux for good. The climb and a still stay. If ${one ? 'it is' : 'any are'} not in your Photos app, open the video and save it there first.</p><button class="btn danger" data-act="clip-del-yes"${one ? ` data-id="${esc(one)}"` : ''}>Delete</button><button class="btn" data-act="clips">Keep</button></div>`); },
+  'clip-del-yes': async el => {
+    const gone = clips().filter(x => !el.dataset.id || x.v.id === el.dataset.id);
+    try { for (const { v } of gone) await photos.dropVideo(v.id); } catch { return toast('The video could not be deleted'); }
+    for (const { c, v } of gone) { c.videos = c.videos.filter(x => x !== v); if (v.still) c.photos.push(v.still); }
+    commit(); A.clips(); toast(gone.length > 1 ? 'Videos deleted' : 'Video deleted');
+  },
+
   'start-type': el => { ui.start.type = el.dataset.v; render(); },
   loc: el => { ui.start.location = el.dataset.v; render(); },
   pick: el => { state.lastGrade[el.dataset.type] = el.dataset.v; $$('.strip button').forEach(b => b.setAttribute('aria-pressed', b === el)); centre(true); save(); },
   tries: el => { ui.draft.attempts = Math.min(99, Math.max(1, ui.draft.attempts + +el.dataset.v)); $('.tries output').textContent = ui.draft.attempts; },
   'draft-notes': () => { ui.draft.open = !ui.draft.open; render(); if (ui.draft.open) $('[data-draft=name]').focus(); },
   'draft-unphoto': el => { ui.draft.photos = ui.draft.photos.filter(p => p !== el.dataset.id); render(); },
+  'draft-unvideo': el => { ui.draft.videos = ui.draft.videos.filter(v => v.id !== el.dataset.id); render(); },
   add: el => {
     const s = sessionById(el.dataset.id), d = ui.draft, status = el.dataset.v, grade = $('.strip [aria-pressed=true]').dataset.v;
-    const c = { id: uid(), grade, status, attempts: status === 'flash' ? 1 : status === 'redpoint' ? Math.max(2, d.attempts) : d.attempts, name: d.name.trim(), notes: d.notes.trim(), photos: d.photos, at: Date.now() };
+    const c = { id: uid(), grade, status, attempts: status === 'flash' ? 1 : status === 'redpoint' ? Math.max(2, d.attempts) : d.attempts, name: d.name.trim(), notes: d.notes.trim(), photos: d.photos, videos: d.videos, at: Date.now() };
     const best = hardest(state.sessions.filter(x => !x.demo), s.type);
     s.climbs.push(c); ui.draft = newDraft(); commit();
     const record = isSend(c) && best && gradeIndex(s.type, grade) > gradeIndex(s.type, best.grade);
@@ -547,6 +580,7 @@ const A = {
   },
   'edit-climb': el => climbSheet(el.dataset.sid, el.dataset.id),
   unphoto: el => { const f = el.closest('form'), c = readClimb(f); c.photos = c.photos.filter(p => p !== el.dataset.id); commit(); climbSheet(el.dataset.sid, el.dataset.cid); },
+  unvideo: el => { const c = readClimb(el.closest('form')); c.videos = c.videos.filter(v => v.id !== el.dataset.id); commit(); climbSheet(el.dataset.sid, el.dataset.cid); },
   'del-climb': el => { const s = sessionById(el.dataset.sid), old = s.climbs; s.climbs = old.filter(c => c.id !== el.dataset.id); closeSheet(); commit(); toast('Climb deleted', () => { s.climbs = old; commit(); }); },
   finish: () => openSheet('Finish session', `<form class="stack" data-form="finish">${effort}${field('Session notes', `<textarea name="notes" rows="3" maxlength="4000" placeholder="How it felt, what to work on next">${esc(sessionById(state.activeId).notes)}</textarea>`)}<button class="btn primary">Save session</button></form>`),
   'edit-session': el => {
@@ -627,12 +661,14 @@ const A = {
     } catch { toast('The photos could not be read, so no backup was made'); }
   },
   'save-pending': async () => { const f = pendingFile; closeSheet(); if (f && await deliver(f.name, f.type, f.text)) { if (f.name.includes('backup')) { state.lastBackup = today(); commit(); } toast('Saved'); } pendingFile = null; },
-  wipe: () => openSheet('Delete everything?', '<div class="stack"><p>This removes every session, photo and plan from this phone. It cannot be undone, so back up first if you might want them.</p><button class="btn danger" data-act="wipe-yes">Delete everything</button><button class="btn" data-act="close">Keep my data</button></div>'),
-  'wipe-yes': async () => { replaceState(clean({ sessions: [] })); await photos.sweep(new Set()).catch(() => {}); ui.type = null; closeSheet(); go('stats'); toast('Everything was deleted'); },
+  wipe: () => openSheet('Delete everything?', '<div class="stack"><p>This removes every session, photo, video and plan from this phone. It cannot be undone, so back up first if you might want them.</p><button class="btn danger" data-act="wipe-yes">Delete everything</button><button class="btn" data-act="close">Keep my data</button></div>'),
+  'wipe-yes': async () => { replaceState(clean({ sessions: [] })); await photos.sweep(new Set()).catch(() => {}); await photos.sweepVideos(new Set()).catch(() => {}); ui.type = null; closeSheet(); go('stats'); toast('Everything was deleted'); },
   'restore-yes': async () => { const r = restoring; if (!r) return; try { await photos.importPhotos(r.photos); } catch { return toast('The photos in this backup could not be restored'); } const ok = replaceState(r.next); restoring = null; ui.type = null; refreshLimits(); save(); closeSheet(); go('stats'); toast(ok ? 'Backup restored' : 'Not enough storage to save this backup'); },
 };
 let restoring = null;
-const usedPhotos = () => [...state.sessions.flatMap(s => s.climbs.flatMap(c => c.photos)), ...(state.profile?.photo ? [state.profile.photo] : [])];
+const clips = () => state.sessions.flatMap(s => s.climbs.flatMap(c => c.videos.map(v => ({ s, c, v }))));
+const clipSize = () => clips().reduce((n, x) => n + x.v.size, 0);
+const usedPhotos = () => [...state.sessions.flatMap(s => s.climbs.flatMap(c => [...c.photos, ...c.videos.map(v => v.still).filter(Boolean)])), ...(state.profile?.photo ? [state.profile.photo] : [])];
 
 const F = {
   profile: () => {
@@ -687,15 +723,19 @@ async function takeFiles(input) {
     input.value = '';
     return;
   }
-  const form = input.closest('form'), ids = [], draft = ui.draft, prof = ui.prof;
-  toast(files.length > 1 ? 'Adding photos' : 'Adding photo');
+  const form = input.closest('form'), ids = [], vids = [], draft = ui.draft, prof = ui.prof, video = kind !== 'profile' && files.some(photos.isVideo);
+  toast(video ? 'Adding. Keep Crux open.' : files.length > 1 ? 'Adding photos' : 'Adding photo');
+  let problem = '';
   for (const f of files) {
-    try { const id = uid(); await photos.putPhoto({ id, ...(await photos.shrink(f)) }); ids.push(id); } catch { toast('That photo could not be added'); }
+    if (video && photos.isVideo(f)) { try { vids.push(await photos.addVideo(f, uid(), uid())); } catch (e) { problem = e.message; } continue; }
+    try { const id = uid(); await photos.putPhoto({ id, ...(await photos.shrink(f)) }); ids.push(id); } catch { problem = 'That photo could not be added'; }
   }
-  if (!ids.length) return;
+  input.value = '';
+  if (!ids.length && !vids.length) return toast(problem);
   if (kind === 'profile') { if (prof && prof === ui.prof) { prof.photo = ids[0]; render(); toast('Photo added. Save to keep it.'); } return; }
-  if (kind === 'draft') { draft.photos.push(...ids); if (draft === ui.draft) render(); } else { const c = readClimb(form); if (!c) return; c.photos.push(...ids); commit(); if (sheet.open) climbSheet(form.dataset.sid, form.dataset.id); }
-  if (draft === ui.draft || kind !== 'draft') toast(plural(ids.length, 'photo') + ' added');
+  if (kind === 'draft') { draft.photos.push(...ids); draft.videos.push(...vids); if (draft === ui.draft) render(); else commit(); } else { // else commit: the climb was logged meanwhile and shares these lists
+    const c = readClimb(form); if (!c) return; c.photos.push(...ids); c.videos.push(...vids); commit(); if (sheet.open && form.isConnected) climbSheet(form.dataset.sid, form.dataset.id); }
+  toast(problem || [vids.length && `${plural(vids.length, 'video')} (${mb(vids.reduce((n, v) => n + v.size, 0))})`, ids.length && plural(ids.length, 'photo')].filter(Boolean).join(' and ') + ' added');
 }
 
 /* ---------- Events and routing ---------- */
@@ -773,5 +813,5 @@ if (refreshLimits()) save();
 if (state.activeId && !location.hash) history.replaceState(null, '', '#log');
 render(true);
 navigator.storage?.persist?.().catch(() => {});
-if (loadedClean && !Object.keys(localStorage).some(k => k.startsWith('crux.v1.unreadable'))) photos.sweep(new Set(usedPhotos())).catch(() => {});
+if (loadedClean && !Object.keys(localStorage).some(k => k.startsWith('crux.v1.unreadable'))) { photos.sweep(new Set(usedPhotos())).catch(() => {}); photos.sweepVideos(new Set(clips().map(x => x.v.id))).catch(() => {}); }
 if ('serviceWorker' in navigator && (!['localhost', '127.0.0.1'].includes(location.hostname) || location.search.includes('sw'))) navigator.serviceWorker.register('sw.js').catch(() => {});
