@@ -58,4 +58,6 @@ The Claude desktop app's built-in browser can't register the offline worker on t
 
 ## Status (December 25, 2026)
 
-Version `crux-5` is live and all tests pass. Not yet done: a check on a real iPhone (install, photos, calendar import, timer sound), and nobody has watched the linked videos; only their titles and channels were checked.
+Version 1.1.0: native look on every screen, own Dashboard photo, videos on climbs, update button. Tried on a real iPhone over Wi-Fi. Not yet done: calendar import on a phone, VoiceOver, extra-large text. Nobody has watched the linked videos; only their titles and channels were checked.
+
+Next: 1.2 (route stars, Mountain Project CSV import, a time for each weekday), then 1.3 (video coach).

@@ -2,7 +2,7 @@
 
 Every release, newest first. The version matches the git tag.
 
-## Unreleased
+## 1.1.0 (December 25, 2026)
 
 - Project rules, changelog and automatic tests on GitHub.
 - New look on every screen: Welcome, Dashboard (was Stats), grouped lists, iOS switches, a floating tab bar and titles that shrink as you scroll.
