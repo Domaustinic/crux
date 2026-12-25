@@ -1,4 +1,4 @@
-import { gradeIndex, gradeAt, isSend, STATUS } from './grades.js';
+import { gradeIndex, gradeAt, isSend, counted, STATUS } from './grades.js';
 import { addDays, diffDays, weekday } from './dates.js';
 import { assess, itemTitle, goalsOf, discLabel, PHASES, LOADS } from './plan.js';
 import { ageFrom } from './profile.js';
@@ -30,7 +30,7 @@ export function insights(state, now) {
     if (rpes.length === 3 && rpes.every(r => r >= 9)) add('warn', 'Three very hard sessions in a row', 'Make the next one easier, or push the plan back a few days. How hard sessions feel is a useful guide to load.', plan && { act: 'shift', label: 'Adjust plan' });
 
     for (const type of ['boulder', 'sport']) {
-      const ss = past.filter(s => s.type === type && diffDays(s.date, now) <= 42), climbs = ss.flatMap(s => s.climbs);
+      const ss = past.filter(s => s.type === type && diffDays(s.date, now) <= 42), climbs = ss.flatMap(s => s.climbs.filter(counted));
       if (climbs.length < 12) continue;
       const label = type === 'sport' ? 'route' : 'boulder', sends = climbs.filter(isSend), flash = climbs.filter(c => c.status === 'flash').length / climbs.length;
       const proj = climbs.length - sends.length;
@@ -75,7 +75,7 @@ export function aiPrompt(state, now, question) {
   }
   L.push('', 'Recent sessions:');
   const recent = [...state.sessions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-  for (const s of recent) L.push(`- ${s.date} ${s.type}${s.rpe ? `, effort ${s.rpe}/10` : ''}: ${s.climbs.map(c => `${c.grade} ${STATUS[c.status].label.toLowerCase()}${c.attempts > 1 ? ` x${c.attempts}` : ''}`).join(', ') || 'no climbs'}${s.notes ? `. Notes: ${s.notes}` : ''}`);
+  for (const s of recent) L.push(`- ${s.date} ${s.type}${s.rpe ? `, effort ${s.rpe}/10` : ''}: ${s.climbs.filter(counted).map(c => `${c.grade} ${STATUS[c.status].label.toLowerCase()}${c.attempts > 1 ? ` x${c.attempts}` : ''}`).join(', ') || 'no climbs'}${s.notes ? `. Notes: ${s.notes}` : ''}`);
   if (!recent.length) L.push('- none yet');
   L.push('', `My question: ${question || 'What should I change over the next four weeks?'}`);
   return L.join('\n');

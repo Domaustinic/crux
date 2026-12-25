@@ -338,4 +338,48 @@ if (T) {
   ok(s.filter(x => x.k === 'Go').length === 18 && s.reduce((a, x) => a + x.s, 0) === 8 + 3 * (6 * 7 + 5 * 3) + 2 * 180, 'repeater timing');
   ok(T.locate(s, 8).seg.k === 'Go' && T.locate(s, 15.5).seg.k === 'Off' && T.locate(s, 1e6) === null, 'timer position');
 }
+// ---------- Imported climbs, review flags and weekday times ----------
+if (part === 0) {
+  const Ch = await import('../js/charts.js');
+  const one = (climb, more = {}) => S.clean({ sessions: [{ date: '2026-12-20', ...more, climbs: [{ grade: 'V3', status: 'flash', ...climb }] }] }).sessions[0];
+  const extra = { stars: 4, orig: 'V3+', url: 'https://www.mountainproject.com/route/1/x', tag: 'Onsight', src: 'ticks.csv row 2', review: true };
+  const full = one(extra, { batch: 'imp1' }), again = S.clean(JSON.parse(JSON.stringify({ sessions: [full] }))).sessions[0];
+  ok(JSON.stringify(again) === JSON.stringify(full) && again.batch === 'imp1' && Object.entries(extra).every(([k, v]) => again.climbs[0][k] === v), 'imported fields survive a reload');
+  const bare = one({}), old = bare.climbs[0];
+  ok(old.stars === null && ['orig', 'url', 'tag', 'src'].every(k => old[k] === '') && !('review' in old) && !('batch' in bare), 'old climbs load without the new fields');
+  for (const v of [0, 6, 2.5, '3', '<b>', -1, true, {}]) ok(one({ stars: v }).climbs[0].stars === null, 'bad stars ' + v);
+  for (const v of ['javascript:alert(1)', 'http://www.mountainproject.com/a', 'https://www.mountainproject.com.evil.test/a', 'https://evil.test/https://www.mountainproject.com/', 7, ['https://www.mountainproject.com/']]) ok(one({ url: v }).climbs[0].url === '', 'bad link ' + v);
+  for (const v of ['yes', 1, 'true', false, null]) ok(!('review' in one({ review: v }).climbs[0]), 'only true flags a review: ' + v);
+  const long = one({ orig: 'x'.repeat(99), tag: 'x'.repeat(99), src: 'x'.repeat(999), url: extra.url + 'x'.repeat(999) }, { batch: '"><b>' });
+  ok(long.climbs[0].orig.length === 20 && long.climbs[0].tag.length === 80 && long.climbs[0].src.length === 160 && long.climbs[0].url.length === 200 && !('batch' in long), 'imported text is limited');
+
+  const climb = (grade, status, more) => ({ grade, status, ...more });
+  const log = S.clean({ sessions: [{ date: '2026-12-20', batch: 'imp1', climbs: [climb('V3', 'redpoint'), ...Array.from({ length: 12 }, () => climb('V9', 'flash', { review: true }))] }] }).sessions;
+  ok(!isSend(log[0].climbs[1]) && isSend(log[0].climbs[0]), 'a climb to review is not a send');
+  ok(Ch.hardest(log, 'boulder').grade === 'V3' && Ch.climbsOf(log, 'boulder').length === 1 && !Ch.pyramid(log, 'boulder').includes('V9'), 'nor the hardest, nor in the charts');
+  ok(C.goalBase(log, base).every(r => r.grade === 'V3' || !r.have), 'nor in the goal base');
+  const said = C.insights({ sessions: log, plan: P.generatePlan(base, 'rv') }, '2026-12-21');
+  ok(!said.some(i => /V9|flash|mix/.test(i.title)), 'nor in insights: ' + said.map(i => i.title));
+  ok(!C.aiPrompt({ sessions: log, plan: null }, '2026-12-21', '').includes('V9'), 'nor in the AI question');
+  const imported = S.clean({ sessions: [1, 2, 3].map(n => ({ date: `2026-12-0${n}`, batch: 'imp1', climbs: [climb('V3', 'flash')] })) }).sessions;
+  ok(!C.insights({ sessions: imported, plan: null }, '2026-12-21').some(i => /in a row|very hard/.test(i.title)), 'old imports are not read as current load');
+
+  const [head, ...rows] = S.toCSV([full, bare]).slice(1).trim().split('\r\n');
+  ok(head === 'date,location,discipline,grade,status,attempts,climb,climb_notes,photos,videos,session_effort,session_notes,session_id,stars,original_grade,route_link,style,needs_review', 'csv columns: ' + head);
+  ok(rows[0].endsWith(`,4,V3+,${extra.url},Onsight,yes`) && rows[1].endsWith(`,${bare.id},,,,,`), 'csv imported values');
+
+  const inp = { ...base, times: { 2: '07:30', 6: '10:00' } };
+  ok(P.timeFor(inp, '2026-12-29') === '07:30' && P.timeFor(inp, '2026-12-31') === '18:00' && P.timeFor(base, '2026-12-29') === '18:00', 'weekday time beats the usual one');
+  const q = P.generatePlan(inp, 'tm');
+  ok(JSON.stringify(q.items) === JSON.stringify(P.generatePlan(base, 'tm').items), 'times never change the sessions');
+  const [tue, thu, sat] = [2, 4, 6].map(d => q.items.find(i => D.weekday(i.date) === d)), own = { ...tue, id: 'own', time: '06:15' };
+  const ics = P.toICS(q, [tue, thu, sat, own]);
+  ok([[tue, '0730'], [thu, '1800'], [sat, '1000'], [own, '0615']].every(([i, t]) => ics.includes(`DTSTART:${i.date.replace(/-/g, '')}T${t}00`)), 'calendar uses each day, and a session time wins');
+  const kept = x => JSON.stringify(x.input.times) === JSON.stringify(inp.times);
+  ok(kept(q) && kept(P.rebuildPlan(q, inp, '2027-01-05')) && kept(R.refit(q, inp, '2027-01-05')) && kept(P.missSessions(q, q.items.slice(0, 6).map(i => i.id), '2027-01-10').plan) && P.joinDates(inp).times === inp.times, 'times survive re-planning');
+  const saved = t => S.clean({ sessions: [], plan: { ...q, input: { ...base, times: t } } }).plan.input;
+  ok(JSON.stringify(saved(inp.times).times) === JSON.stringify(inp.times), 'times survive a backup');
+  for (const t of [undefined, null, 'x', ['07:00'], {}, { 7: '07:00', x: '07:00', '-1': '07:00', '02': '07:00' }, { 1: '25:00', 2: '12:60', 3: '7:00', 4: 700, 5: ['07:00'], 6: '18:00' }]) ok(!('times' in saved(t)), 'junk times are dropped: ' + JSON.stringify(t));
+}
+
 log(`part ${part + 1} of ${parts}: ${pass} passed, ${fail} failed. ${texts} sessions checked.`);

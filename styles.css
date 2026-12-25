@@ -178,6 +178,10 @@ dialog { color: var(--text); border: 0; padding: 0; } dialog::backdrop { backgro
 :root[data-grades=color][data-theme=light] .trend .dot[style] { fill: oklch(.62 .15 var(--h)); }
 :root[data-grades=color][data-theme=light] :is(.tape, .py-g).open[style] { background: oklch(.8 .13 var(--h) / .4); }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.stars { display: flex; } .stars button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--mute); border-radius: 12px; } .stars .ic { width: 26px; height: 26px; }
+.stars [aria-pressed=true] { color: var(--meter); } .stars button:has(~ [aria-pressed=true]) { color: var(--meter); } .stars [aria-pressed=true] .ic { fill: currentColor; } .stars button:has(~ [aria-pressed=true]) .ic { fill: currentColor; }
+#daytimes > * + * { border-top: 1px solid var(--line); }
+.row.wrap small { white-space: normal; overflow-wrap: anywhere; } .row.wrap b { overflow-wrap: anywhere; }
 
 .checkin h2 + p { margin-top: -8px; } .ask { display: flex; align-items: center; gap: 8px; } .ask b, .ask small { display: block; } .ask .btn { padding: 8px 12px; } .item.missed { color: var(--mute); }
 .more { display: grid; padding: 0 16px 12px; } .more b { font-size: 15px; } .more a { padding: 10px 0; font-size: 15px; color: var(--text); text-decoration: underline; text-decoration-color: var(--mute); text-underline-offset: 3px; }

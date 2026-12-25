@@ -28,6 +28,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 | `js/plan.js` | Phases, weekly templates, plan generation, missed and shifted sessions, session text, calendar export |
 | `js/rules.js` | Turns profile + injuries into plan limits (`limitsFor`, `withLimits`, `refit`) |
 | `js/profile.js`, `js/injuries.js`, `js/warmup.js`, `js/library.js` | Researched content |
+| `js/import.js` | Mountain Project CSV: reading, grade matching, duplicates (tests in `tests/import.js`) |
 | `js/coach.js` | Insights from the log, copyable AI prompt |
 | `js/grades.js`, `js/dates.js`, `js/charts.js`, `js/timer.js`, `js/photos.js`, `js/theme.js` | Small helpers |
 | `sw.js` | Offline cache |
@@ -38,6 +39,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 - **Events:** delegated. `data-act="x"` runs `A.x`, and `data-form="x"` runs `F.x`. Temporary screen state lives in `ui`; saved state lives in `state`. Call `commit()` after changing `state`.
 - **Storage:** `localStorage` holds `crux.v1` (data), `crux.theme` and `crux.grades`. Photos are in IndexedDB (`crux-photos`), videos in their own database (`crux-videos`), unshrunk and never in backups. A climb's `videos` entry points to its still in `crux-photos`. `state.cover` is the Dashboard photo. Every photo id must be in `usedPhotos()`, or it is deleted at the next launch.
 - **New saved fields must be added to `clean()` in `store.js`**, or they vanish on the next load. Old saves and backups must still load.
+- **Imported climbs** carry `src` (used to skip duplicates), and their sessions share a `batch` (used to undo). A climb with `review: true` never counts: use `isSend` or `counted` from `grades.js`.
 - **Dates** are local `YYYY-MM-DD` strings. Use the helpers in `dates.js`.
 - **Security policy** in `index.html` allows no inline scripts and no outside requests.
 

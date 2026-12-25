@@ -27,4 +27,6 @@ export const STATUS = {
   redpoint: { label: 'Redpoint', send: true },
   project: { label: 'Project', send: false },
 };
-export const isSend = c => !!STATUS[c.status]?.send;
+// A climb still waiting for review (an unsure import) counts toward nothing.
+export const counted = c => !c.review;
+export const isSend = c => counted(c) && !!STATUS[c.status]?.send;

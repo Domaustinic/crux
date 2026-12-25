@@ -571,6 +571,8 @@ export function content(item, input) {
 const STOP = 'Stop if anything hurts. See a clinician promptly for a pop, swelling, numbness, or a finger you cannot fully bend or straighten. Under 18, any finger pain means stop climbing and see a doctor, even if it is mild.';
 
 /* ---------- Calendar file ---------- */
+// The usual start on a given date. A time set on the session itself wins over this.
+export const timeFor = (input, date) => input.times?.[weekday(date)] || input.time;
 const ics = s => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const fold = line => { // 75 octets, never splitting a character
   const enc = new TextEncoder();
@@ -594,7 +596,7 @@ export function toICS(plan, items = plan.items, stamp = new Date()) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Crux//Climbing plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${ics(`Climbing: ${goalText(plan.input)} plan`)}`];
   for (const i of items.filter(x => !lost(x) && x.kind !== 'hold')) {
     L.push('BEGIN:VEVENT', `UID:${i.id}@crux.climbing`, `DTSTAMP:${stamp.toISOString().replace(/[-:]|\.\d+/g, '')}`, `SEQUENCE:${i.seq}`,
-      `DTSTART:${i.date.replace(/-/g, '')}T${(i.time || plan.input.time).replace(':', '')}00`, `DURATION:PT${i.minutes}M`,
+      `DTSTART:${i.date.replace(/-/g, '')}T${(i.time || timeFor(plan.input, i.date)).replace(':', '')}00`, `DURATION:PT${i.minutes}M`,
       `SUMMARY:${ics(`${itemTitle(i)} (${discLabel(i, plan.input) ? `${discLabel(i, plan.input).toLowerCase()}, ` : ''}${goalText(plan.input)} plan)`)}`, `DESCRIPTION:${ics(sessionText(i, plan.input))}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Climbing session', 'TRIGGER:-PT60M', 'END:VALARM', 'END:VEVENT');
   }

@@ -12,6 +12,8 @@ const isId = v => typeof v === 'string' && /^[\w-]{1,80}$/.test(v);
 const id = v => (isId(v) ? v : uid());
 const int = (v, lo, hi, dflt) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
 
+const routeLink = v => (str(v, 200).startsWith('https://www.mountainproject.com/') ? str(v, 200) : '');
+
 function cleanSession(s) {
   if (!s || typeof s !== 'object' || !isDate(s.date)) return null;
   const type = s.type === 'sport' ? 'sport' : 'boulder';
@@ -19,12 +21,13 @@ function cleanSession(s) {
     id: id(s.id), date: s.date, type, location: str(s.location, 120), notes: str(s.notes),
     startedAt: int(s.startedAt, 0, 1e14, null), endedAt: int(s.endedAt, 0, 1e14, null),
     rpe: int(s.rpe, 1, 10, null), planItemId: s.planItemId ? id(s.planItemId) : null,
-    ...(s.demo && { demo: true }),
+    ...(s.demo && { demo: true }), ...(isId(s.batch) && { batch: s.batch }),
     climbs: (Array.isArray(s.climbs) ? s.climbs : [])
       .filter(c => c && gradesFor(type).includes(c.grade) && STATUS[c.status])
       .map(c => ({
         id: id(c.id), grade: c.grade, status: c.status, attempts: int(c.attempts, 1, 999, 1),
         name: str(c.name, 120), notes: str(c.notes), at: int(c.at, 0, 1e14, null),
+        stars: Number.isInteger(c.stars) && c.stars >= 1 && c.stars <= 5 ? c.stars : null, orig: str(c.orig, 20), url: routeLink(c.url), tag: str(c.tag, 80), src: str(c.src, 160), ...(c.review === true && { review: true }),
         photos: (Array.isArray(c.photos) ? c.photos : []).filter(isId),
         videos: (Array.isArray(c.videos) ? c.videos : []).filter(v => isId(v?.id)).map(v => ({ id: v.id, secs: int(v.secs, 0, 3600, 0), size: int(v.size, 0, 1e11, 0), still: isId(v.still) ? v.still : null })),
       })),
@@ -51,6 +54,12 @@ const cleanWarmup = w => (w && Array.isArray(w.steps) ? {
   steps: w.steps.filter(x => x && (typeof x.ex === 'string' || typeof x.name === 'string')).slice(0, 30).map(x => ({ id: id(x.id), min: int(x.min, 1, 30, 2), ...(typeof x.ex === 'string' && /^[\w-]{1,60}$/.test(x.ex) ? { ex: x.ex } : { name: str(x.name, 80) || 'Exercise', how: str(x.how, 600) }) })),
 } : null);
 
+// Start times for the weekdays that differ from the usual one, keyed like weekday(): 0 is Sunday.
+function cleanTimes(raw, usual) {
+  const l = Object.entries(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}).filter(([d, t]) => /^[0-6]$/.test(d) && typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) && t !== usual);
+  return l.length ? { times: Object.fromEntries(l) } : {};
+}
+
 function cleanPlan(p) {
   const n = p?.input;
   if (!n || !Array.isArray(p.items) || !isDate(n.start) || !isDate(n.target)) return null;
@@ -65,7 +74,7 @@ function cleanPlan(p) {
     input: {
       type: hybrid ? 'hybrid' : type, goal: n.goal, current: n.current, ...(hybrid && { goal2: n.goal2, current2: n.current2, ...(['boulder', 'sport'].includes(n.early?.type) && isDate(n.early.date) && n.early.date < n.target && { early: { type: n.early.type, date: n.early.date } }) }), start: n.start, target: n.target,
       days: (Array.isArray(n.days) ? n.days : []).map(Number).filter(d => d >= 0 && d <= 6),
-      minutes: int(n.minutes, 30, 240, 90), time: time(n.time, '18:00'), years: int(n.years, 0, 60, 2),
+      minutes: int(n.minutes, 30, 240, 90), time: time(n.time, '18:00'), ...cleanTimes(n.times, time(n.time, '18:00')), years: int(n.years, 0, 60, 2),
       weakness: str(n.weakness, 20), hangboard: !!n.hangboard, weights: !!n.weights, ...cleanInjuries(n),
     },
     items: p.items.filter(i => i && isDate(i.date)).map(i => ({
@@ -122,9 +131,9 @@ const cell = v => {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 export function toCSV(sessions) {
-  const head = ['date', 'location', 'discipline', 'grade', 'status', 'attempts', 'climb', 'climb_notes', 'photos', 'videos', 'session_effort', 'session_notes', 'session_id'];
+  const head = ['date', 'location', 'discipline', 'grade', 'status', 'attempts', 'climb', 'climb_notes', 'photos', 'videos', 'session_effort', 'session_notes', 'session_id', 'stars', 'original_grade', 'route_link', 'style', 'needs_review'];
   const rows = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).flatMap(s => {
-    const mk = c => [s.date, s.location, s.type === 'sport' ? 'Sport' : 'Bouldering', c?.grade, c && STATUS[c.status].label, c?.attempts, c?.name, c?.notes, c ? c.photos.length : '', c ? c.videos.length : '', s.rpe, s.notes, s.id];
+    const mk = c => [s.date, s.location, s.type === 'sport' ? 'Sport' : 'Bouldering', c?.grade, c && STATUS[c.status].label, c?.attempts, c?.name, c?.notes, c ? c.photos.length : '', c ? c.videos.length : '', s.rpe, s.notes, s.id, c?.stars, c?.orig, c?.url, c?.tag, c?.review ? 'yes' : ''];
     return s.climbs.length ? s.climbs.map(mk) : [mk(null)];
   });
   return '\uFEFF' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';

@@ -1,7 +1,7 @@
-import { gradesFor, gradeIndex, isSend, hue } from './grades.js';
+import { gradesFor, gradeIndex, isSend, counted, hue } from './grades.js';
 import { fmt } from './dates.js';
 
-const all = (sessions, type) => sessions.filter(s => s.type === type).flatMap(s => s.climbs.map(c => ({ ...c, date: s.date, location: s.location, sid: s.id })));
+const all = (sessions, type) => sessions.filter(s => s.type === type).flatMap(s => s.climbs.filter(counted).map(c => ({ ...c, date: s.date, location: s.location, sid: s.id })));
 
 export function pyramid(sessions, type, goal, tape) {
   const list = gradesFor(type), sends = all(sessions, type).filter(isSend);

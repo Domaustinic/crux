@@ -2,6 +2,14 @@
 
 Every release, newest first. The version matches the git tag.
 
+## Unreleased (1.2.0)
+
+- Import your ticks from a Mountain Project CSV file. You see a preview first, ticks already in Crux are skipped, and one tap undoes the whole import.
+- Climbs with an unclear grade or style go to a To review list and do not count as sends until you confirm them.
+- Rate climbs from 1 to 5 stars.
+- Set a different training time for each weekday. The calendar export uses it too.
+- CSV export has new columns at the end: stars, original grade, route link, style and needs review.
+
 ## 1.1.0 (December 25, 2026)
 
 - Project rules, changelog and automatic tests on GitHub.
