@@ -1,0 +1,147 @@
+import { gradesFor, STATUS } from './grades.js';
+import { isDate, today } from './dates.js';
+import { KINDS, PHASES, LOADS } from './plan.js';
+import { upgradeInput } from './rules.js';
+
+const KEY = 'crux.v1';
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const empty = () => ({ v: 1, sessions: [], plan: null, profile: null, warmup: null, saved: [], activeId: null, lastGrade: {}, lastBackup: null });
+
+const str = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
+const id = v => (typeof v === 'string' && /^[\w-]{1,80}$/.test(v) ? v : uid());
+const int = (v, lo, hi, dflt) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
+
+function cleanSession(s) {
+  if (!s || typeof s !== 'object' || !isDate(s.date)) return null;
+  const type = s.type === 'sport' ? 'sport' : 'boulder';
+  return {
+    id: id(s.id), date: s.date, type, location: str(s.location, 120), notes: str(s.notes),
+    startedAt: int(s.startedAt, 0, 1e14, null), endedAt: int(s.endedAt, 0, 1e14, null),
+    rpe: int(s.rpe, 1, 10, null), planItemId: s.planItemId ? id(s.planItemId) : null,
+    ...(s.demo && { demo: true }),
+    climbs: (Array.isArray(s.climbs) ? s.climbs : [])
+      .filter(c => c && gradesFor(type).includes(c.grade) && STATUS[c.status])
+      .map(c => ({
+        id: id(c.id), grade: c.grade, status: c.status, attempts: int(c.attempts, 1, 999, 1),
+        name: str(c.name, 120), notes: str(c.notes), at: int(c.at, 0, 1e14, null),
+        photos: (Array.isArray(c.photos) ? c.photos : []).filter(p => typeof p === 'string' && /^[\w-]{1,80}$/.test(p)),
+      })),
+  };
+}
+
+const loads = l => (Array.isArray(l) ? l : []).filter(t => LOADS[t]);
+function cleanInjuries(raw) {
+  const n = upgradeInput(raw), l = n.load;
+  return {
+    injuries: [...new Set(n.injuries.filter(x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x)))].slice(0, 20),
+    customInjury: { name: str(n.customInjury?.name, 80), omit: loads(n.customInjury?.omit) }, cleared: !!n.cleared,
+    weakText: str(n.weakText, 80), weakFocus: str(n.weakFocus, 20) || 'technique',
+    ...(l && typeof l === 'object' && { load: { omit: loads(l.omit), hold: !!l.hold, cap: int(l.cap, 1, 7, null), gap: int(l.gap, 1, 7, null), youth: !!l.youth, names: (Array.isArray(l.names) ? l.names : []).map(x => str(x, 80)), forAge: !!l.forAge } }),
+  };
+}
+const num = (v, lo, hi) => (typeof v === 'number' && v >= lo && v <= hi ? v : null);
+const cleanProfile = p => (p && typeof p === 'object' ? {
+  name: str(p.name, 60), birth: isDate(p.birth) ? p.birth : null, sex: ['female', 'male'].includes(p.sex) ? p.sex : null, heightCm: num(p.heightCm, 60, 260), weightKg: num(p.weightKg, 10, 300), spanCm: num(p.spanCm, 60, 280),
+  photo: typeof p.photo === 'string' && /^[\w-]{1,80}$/.test(p.photo) ? p.photo : null, units: p.units === 'metric' ? 'metric' : 'imperial',
+} : null);
+const cleanWarmup = w => (w && Array.isArray(w.steps) ? {
+  name: str(w.name, 60), on: w.on !== false,
+  steps: w.steps.filter(x => x && (typeof x.ex === 'string' || typeof x.name === 'string')).slice(0, 30).map(x => ({ id: id(x.id), min: int(x.min, 1, 30, 2), ...(typeof x.ex === 'string' && /^[\w-]{1,60}$/.test(x.ex) ? { ex: x.ex } : { name: str(x.name, 80) || 'Exercise', how: str(x.how, 600) }) })),
+} : null);
+
+function cleanPlan(p) {
+  const n = p?.input;
+  if (!n || !Array.isArray(p.items) || !isDate(n.start) || !isDate(n.target)) return null;
+  const hybrid = n.type === 'hybrid', type = n.type === 'sport' ? 'sport' : 'boulder';
+  if (hybrid && !(gradesFor('sport').includes(n.goal2) && gradesFor('sport').includes(n.current2))) return null;
+  if (!gradesFor(type).includes(n.goal) || !gradesFor(type).includes(n.current)) return null;
+  const time = (t, d) => (/^\d{2}:\d{2}$/.test(t) ? t : d);
+  return {
+    id: id(p.id), phases: (Array.isArray(p.phases) ? p.phases : []).filter(x => PHASES[x?.key]).map(x => ({ key: str(x.key, 20), from: int(x.from, 0, 500, 0), to: int(x.to, 0, 500, 0) })),
+    weeks: int(p.weeks, 1, 500, 1),
+    ...(Array.isArray(p.track) && { track: p.track.map(t => int(t, 0, 500, 0)) }),
+    input: {
+      type: hybrid ? 'hybrid' : type, goal: n.goal, current: n.current, ...(hybrid && { goal2: n.goal2, current2: n.current2, ...(['boulder', 'sport'].includes(n.early?.type) && isDate(n.early.date) && n.early.date < n.target && { early: { type: n.early.type, date: n.early.date } }) }), start: n.start, target: n.target,
+      days: (Array.isArray(n.days) ? n.days : []).map(Number).filter(d => d >= 0 && d <= 6),
+      minutes: int(n.minutes, 30, 240, 90), time: time(n.time, '18:00'), years: int(n.years, 0, 60, 2),
+      weakness: str(n.weakness, 20), hangboard: !!n.hangboard, weights: !!n.weights, ...cleanInjuries(n),
+    },
+    items: p.items.filter(i => i && isDate(i.date)).map(i => ({
+      id: id(i.id), date: i.date, kind: KINDS[i.kind] ? i.kind : 'technique', phase: PHASES[i.phase] ? i.phase : 'base', week: int(i.week, 0, 500, 0),
+      step: int(i.step, 0, 500, 0), p: Math.min(1, Math.max(0, +i.p || 0)), deload: !!i.deload,
+      minutes: int(i.minutes, 10, 300, 60), time: time(i.time, null), title: str(i.title, 120), notes: str(i.notes),
+      status: ['done', 'skipped', 'missed'].includes(i.status) ? i.status : 'planned', seq: int(i.seq, 0, 1e6, 0),
+      custom: !!i.custom, ease: !!i.ease, why: str(i.why, 300), sessionId: i.sessionId ? id(i.sessionId) : null, rpe: int(i.rpe, 1, 10, null),
+      ...(['boulder', 'sport'].includes(i.disc) && { disc: i.disc }),
+    })),
+  };
+}
+
+export function clean(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sessions)) throw new Error('Not a Crux backup');
+  const sessions = raw.sessions.map(cleanSession).filter(Boolean);
+  const lastGrade = {};
+  for (const t of ['boulder', 'sport']) if (gradesFor(t).includes(raw.lastGrade?.[t])) lastGrade[t] = raw.lastGrade[t];
+  return {
+    ...empty(), sessions, plan: cleanPlan(raw.plan), profile: cleanProfile(raw.profile), warmup: cleanWarmup(raw.warmup), lastGrade,
+    saved: [...new Set((Array.isArray(raw.saved) ? raw.saved : []).filter(x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x)))].slice(0, 200),
+    lastBackup: isDate(raw.lastBackup) ? raw.lastBackup : null,
+    activeId: sessions.some(s => s.id === raw.activeId) ? raw.activeId : null,
+  };
+}
+
+export let state = empty();
+export let loadedClean = true;
+
+export function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(KEY);
+    state = raw ? clean(JSON.parse(raw)) : empty();
+  } catch (e) {
+    // Never overwrite data we could not read: park it under its own key.
+    loadedClean = false;
+    try { if (raw) localStorage.setItem(`${KEY}.unreadable.${Date.now()}`, raw); } catch { /* storage unavailable */ }
+    state = empty();
+  }
+  return state;
+}
+export function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { return false; }
+}
+export function replaceState(next) { state = next; return save(); }
+
+export const sessionById = i => state.sessions.find(s => s.id === i);
+export const sortedSessions = () => [...state.sessions].sort((a, b) => b.date.localeCompare(a.date) || (b.startedAt || 0) - (a.startedAt || 0));
+
+const cell = v => {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+export function toCSV(sessions) {
+  const head = ['date', 'location', 'discipline', 'grade', 'status', 'attempts', 'climb', 'climb_notes', 'photos', 'session_effort', 'session_notes', 'session_id'];
+  const rows = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).flatMap(s => {
+    const mk = c => [s.date, s.location, s.type === 'sport' ? 'Sport' : 'Bouldering', c?.grade, c && STATUS[c.status].label, c?.attempts, c?.name, c?.notes, c ? c.photos.length : '', s.rpe, s.notes, s.id];
+    return s.climbs.length ? s.climbs.map(mk) : [mk(null)];
+  });
+  return '\uFEFF' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
+export function demoSessions(now = today(), add) {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const names = ['Slab with the volume', 'Blue compression', 'Cave roof', 'Crimp ladder', 'Corner dyno', 'Arete'];
+  const out = [];
+  for (let i = 0; i < 26; i++) {
+    const sport = i % 5 === 3, top = sport ? 10 + Math.floor(i / 6) : 4 + Math.floor(i / 9);
+    const s = { id: uid(), date: add(now, -(26 - i) * 6 - 1), type: sport ? 'sport' : 'boulder', location: i % 4 ? 'Main gym' : 'Board room', notes: '', startedAt: null, endedAt: 1, rpe: 5 + Math.floor(rnd() * 4), planItemId: null, demo: true, climbs: [] };
+    const n = 5 + Math.floor(rnd() * 4);
+    for (let k = 0; k < n; k++) {
+      const drop = k === n - 1 ? 0 : Math.min(top, Math.floor(rnd() * 4) + 1);
+      const status = drop >= 3 ? (rnd() < .75 ? 'flash' : 'redpoint') : drop === 0 ? (rnd() < .5 ? 'redpoint' : 'project') : rnd() < .3 ? 'flash' : 'redpoint';
+      s.climbs.push({ id: uid(), grade: gradesFor(s.type)[top - drop], status, attempts: status === 'flash' ? 1 : 2 + Math.floor(rnd() * 5), name: rnd() < .3 ? names[Math.floor(rnd() * names.length)] : '', notes: '', photos: [], at: null });
+    }
+    out.push(s);
+  }
+  return out;
+}

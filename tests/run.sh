@@ -1,0 +1,7 @@
+#!/bin/sh
+# Checks every file's syntax and runs the logic tests in six parallel parts. Exits 1 if anything fails.
+cd "$(dirname "$0")/.." || exit 1
+JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
+OUT=$("$JSC" tests/syntax.js -- js/*.js 2>&1; for i in 0 1 2 3 4 5; do "$JSC" -m tests/test.js -- "$i/6" 2>&1 & done; wait)
+echo "$OUT"
+[ "$(echo "$OUT" | grep -c ' 0 failed')" = 6 ] && echo "$OUT" | grep -q 'syntax checked' && ! echo "$OUT" | grep -q FAIL
