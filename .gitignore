@@ -1,2 +1,14 @@
 .claude/
 .DS_Store
+
+# Personal data and test clips: never publish these
+/lab/
+/private/
+*.csv
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+*.webm
+crux-backup*
