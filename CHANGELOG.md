@@ -5,7 +5,12 @@ Every release, newest first. The version matches the git tag.
 ## Unreleased
 
 - Project rules, changelog and automatic tests on GitHub.
-- New look, first three screens: Welcome, Dashboard (was Stats) and Log. Floating tab bar, titles that shrink as you scroll, larger text.
+- New look on every screen: Welcome, Dashboard (was Stats), grouped lists, iOS switches, a floating tab bar and titles that shrink as you scroll.
+- Use your own photo behind the Dashboard.
+- Settings is one place for your profile, plan, warm-up, appearance, data and version number.
+- "New version ready" appears with a Reload button, so an update no longer takes two launches.
+- All sessions are grouped by month. The timer shows its full length before you start.
+- Search engines are asked not to list the site.
 - The Dashboard shows this week at a glance.
 - Climbs can hold videos up to 60 seconds, next to photos. Settings shows the space they use and can delete them while keeping the climb. Videos are not part of backups.
 - CSV export has a new videos column.

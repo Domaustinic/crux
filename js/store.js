@@ -5,7 +5,7 @@ import { upgradeInput } from './rules.js';
 
 const KEY = 'crux.v1';
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const empty = () => ({ v: 1, sessions: [], plan: null, profile: null, warmup: null, saved: [], activeId: null, lastGrade: {}, lastBackup: null });
+const empty = () => ({ v: 1, sessions: [], plan: null, profile: null, warmup: null, saved: [], activeId: null, lastGrade: {}, lastBackup: null, cover: null });
 
 const str = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 const isId = v => typeof v === 'string' && /^[\w-]{1,80}$/.test(v);
@@ -88,6 +88,7 @@ export function clean(raw) {
     ...empty(), sessions, plan: cleanPlan(raw.plan), profile: cleanProfile(raw.profile), warmup: cleanWarmup(raw.warmup), lastGrade,
     saved: [...new Set((Array.isArray(raw.saved) ? raw.saved : []).filter(x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x)))].slice(0, 200),
     lastBackup: isDate(raw.lastBackup) ? raw.lastBackup : null,
+    cover: isId(raw.cover?.photo) ? { photo: raw.cover.photo, pos: int(raw.cover.pos, 0, 100, 50) } : null,
     activeId: sessions.some(s => s.id === raw.activeId) ? raw.activeId : null,
   };
 }

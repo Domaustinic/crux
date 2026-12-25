@@ -317,6 +317,8 @@ const csv = S.toCSV(ss);
 ok(csv.includes('"He said ""go"",\nthen fell"') && csv.split('\r\n').length === ss.flatMap(s => s.climbs.length || 1).reduce((a, b) => a + b, 0) + 2, 'csv quoting and row count');
 const evil = S.clean({ sessions: [{ id: '"><img onerror=x>', date: '2026-01-01', type: 'x', rpe: 99, climbs: [{ grade: 'V99', status: 'flash' }, { grade: 'V3', status: 'flash', photos: ['a"b', 'ok1'] }] }, { date: 'nope' }, null], plan: { input: {} } });
 ok(evil.sessions.length === 1 && /^[\w-]+$/.test(evil.sessions[0].id) && evil.sessions[0].climbs.length === 1 && evil.sessions[0].climbs[0].photos.join() === 'ok1' && evil.plan === null && evil.sessions[0].rpe === 10, 'import is sanitised');
+const coverOf = c => S.clean({ sessions: [], cover: c }).cover;
+ok(coverOf(undefined) === null && coverOf({ photo: '"><b>' }) === null && JSON.stringify(coverOf({ photo: 'p1', pos: 400 })) === '{"photo":"p1","pos":100}', 'Dashboard photo is kept and cleaned');
 const withVideo = v => S.clean({ sessions: [{ date: '2026-01-01', climbs: [{ grade: 'V3', status: 'flash', videos: v }] }] }).sessions[0].climbs[0].videos;
 ok(withVideo(undefined).length === 0 && withVideo('x').length === 0, 'old entries without videos still load');
 ok(JSON.stringify(withVideo([{ id: 'v1', secs: 30, size: 5e7, still: 'p1' }])) === '[{"id":"v1","secs":30,"size":50000000,"still":"p1"}]', 'videos survive a reload');

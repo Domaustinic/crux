@@ -30,13 +30,13 @@ async function jpeg(src, w, h, max = 1400) {
   if (!blob) throw new Error('encode failed');
   return { type: 'image/jpeg', data: await blob.arrayBuffer() };
 }
-export async function shrink(file) {
+export async function shrink(file, max) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    return await jpeg(img, img.naturalWidth, img.naturalHeight);
+    return await jpeg(img, img.naturalWidth, img.naturalHeight, max);
   } finally { URL.revokeObjectURL(url); }
 }
 

@@ -36,7 +36,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 
 - **Screens:** the hash route (`#item/<id>`) picks a function from `VIEWS`, which returns an HTML string that `render()` puts on the page. Escape all user text with `esc()`.
 - **Events:** delegated. `data-act="x"` runs `A.x`, and `data-form="x"` runs `F.x`. Temporary screen state lives in `ui`; saved state lives in `state`. Call `commit()` after changing `state`.
-- **Storage:** `localStorage` holds `crux.v1` (data), `crux.theme` and `crux.grades`. Photos are in IndexedDB (`crux-photos`), videos in their own database (`crux-videos`), unshrunk and never in backups. A climb's `videos` entry points to its still in `crux-photos`.
+- **Storage:** `localStorage` holds `crux.v1` (data), `crux.theme` and `crux.grades`. Photos are in IndexedDB (`crux-photos`), videos in their own database (`crux-videos`), unshrunk and never in backups. A climb's `videos` entry points to its still in `crux-photos`. `state.cover` is the Dashboard photo. Every photo id must be in `usedPhotos()`, or it is deleted at the next launch.
 - **New saved fields must be added to `clean()` in `store.js`**, or they vanish on the next load. Old saves and backups must still load.
 - **Dates** are local `YYYY-MM-DD` strings. Use the helpers in `dates.js`.
 - **Security policy** in `index.html` allows no inline scripts and no outside requests.
@@ -50,9 +50,9 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 
 ## Releasing
 
-1. Raise `VERSION` in `sw.js`, or phones keep the old copy. Add any new app file to `FILES` there.
+1. Raise `VERSION` in both `sw.js` and `js/app.js` (the tests fail if they differ), or phones keep the old copy. Move "Unreleased" in `CHANGELOG.md` under the new number and tag the release `v` plus that number. Add any new app file to `FILES` there.
 2. Run the tests and check in a browser. Offline mode is off on localhost unless the address has `?sw=1`.
-3. Get the user's yes, then push. Phones show the new version the second time the app is opened.
+3. Get the user's yes, then push. The Dashboard and Settings then show "New version ready" with a Reload button. Phones still on 1.0.0 need two launches once.
 
 The Claude desktop app's built-in browser can't register the offline worker on the live site. Regular Chrome can.
 
