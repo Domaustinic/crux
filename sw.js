@@ -3,7 +3,7 @@
 const VERSION = 'crux-5';
 const FILES = ['./', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/theme.js', 'js/store.js', 'js/photos.js', 'js/grades.js', 'js/dates.js', 'js/plan.js', 'js/coach.js', 'js/library.js', 'js/injuries.js', 'js/profile.js', 'js/rules.js', 'js/warmup.js', 'js/charts.js', 'js/timer.js',
-  'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'img/rock.webp', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));

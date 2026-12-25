@@ -1,5 +1,5 @@
 import { gradesFor, gradeIndex, STATUS, isSend, hue } from './grades.js';
-import { today, addDays, addMonths, diffDays, fmt, relative, isDate } from './dates.js';
+import { today, addDays, addMonths, diffDays, fmt, relative, isDate, weekday } from './dates.js';
 import { state, load, save, replaceState, clean, uid, sessionById, sortedSessions, toCSV, demoSessions, loadedClean } from './store.js';
 import * as photos from './photos.js';
 import { generatePlan, shiftPlan, missSessions, neighbours, describe, itemTitle, assess, toICS, PHASES, KINDS, HARD, LOADS, setOwnWarmup, goalsOf, goalText, discOf, discLabel, shiftProblem, joinDates, drillName } from './plan.js';
@@ -35,7 +35,9 @@ const tape = (g, cls = '') => `<span class="tape ${cls}"${hue(g)}>${esc(g)}</spa
 const seg = (act, opts, val, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`;
 const field = (label, html, hint = '') => `<label class="field"><span>${label}</span>${html}${hint ? `<small>${hint}</small>` : ''}</label>`;
 const select = (name, opts, val) => `<select name="${name}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-const head = (title, right = '', back = '') => `<header class="top">${back ? `<a class="iconbtn" href="${back}" aria-label="Back">${icon('back')}</a>` : ''}<h1>${title}</h1>${right}</header>`;
+// A compact bar that stays put, and a large title that scrolls away under it.
+const bar = (title, right = '', back = '') => `<div class="bar">${back ? `<a class="iconbtn" href="${back}" aria-label="Back">${icon('back')}</a>` : '<span></span>'}<b aria-hidden="true">${title}</b><span class="tools">${right}</span></div>`;
+const head = (title, right = '', back = '') => `${bar(title, right, back)}<header class="top"><h1>${title}</h1></header>`;
 
 const newDraft = () => ({ attempts: 1, name: '', notes: '', photos: [], open: false });
 const ui = { type: null, range: 'all', draft: newDraft(), start: null, allPlan: false, setup: null, question: '', prof: null, cat: '', level: '', q: '', cats: new Set(['Saved']), pairs: {}, rest: 180 };
@@ -58,7 +60,7 @@ function toast(msg, undo) {
 }
 function openSheet(title, html) {
   document.body.append($('#toast'));
-  sheet.innerHTML = `<div class="sheet-in"><header><h2>${title}</h2><button type="button" class="iconbtn" data-act="close" aria-label="Close">${icon('close')}</button></header>${html}</div>`;
+  sheet.innerHTML = `<div class="sheet-in"><i class="grab"></i><header><h2>${title}</h2><button type="button" class="iconbtn" data-act="close" aria-label="Close">${icon('close')}</button></header>${html}</div>`;
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
   hydrate(sheet);
@@ -109,36 +111,54 @@ const checkIn = () => {
 };
 const recents = () => [...new Set(sortedSessions().map(s => s.location).filter(Boolean))].slice(0, 4);
 
-/* ---------- Stats ---------- */
+/* ---------- Welcome ---------- */
+// Shown once, on an empty app: no profile, plan or climbs yet.
+const isNew = () => !state.sessions.length && !state.plan && !state.profile;
+const vWelcome = () => `<section class="welcome"><div class="wall"><svg class="topo" viewBox="0 0 200 400" aria-hidden="true"><path d="M118 390C104 344 146 318 136 270S84 206 96 158s48-50 40-92S112 26 116 10"/>${[[118, 390], [136, 270], [96, 158], [136, 66], [116, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</svg></div>
+  <div class="intro"><p class="brand">Crux</p><h1>Log your climbs, train for the next grade</h1><p>A logbook, a training plan and a coach that work without a signal. Everything stays on this phone.</p>
+  <a class="btn primary" href="#profile">Get started</a><label class="btn glass">Restore a backup<input type="file" accept=".json,application/json" data-file="restore" class="vh"></label>
+  <div class="split"><button class="link" data-act="demo">See sample data</button><a class="link" href="#log">Skip setup</a></div></div></section>`;
+
+/* ---------- Dashboard ---------- */
+const statsTools = `<a class="iconbtn" href="#settings" aria-label="Settings">${icon('gear')}</a>`;
+const cover = html => `<section class="cover">${bar('Dashboard', statsTools)}<h1>Dashboard</h1>${html}</section>`;
+// Monday to Sunday: what was logged and what the plan asked for.
+function thisWeek() {
+  const now = today(), from = addDays(now, -((weekday(now) + 6) % 7)), to = addDays(from, 6), logged = state.sessions.filter(s => s.date >= from && s.date <= to);
+  const items = (state.plan?.items || []).filter(i => i.date >= from && i.date <= to);
+  const cells = Array.from({ length: 7 }, (_, k) => {
+    const d = addDays(from, k), did = logged.some(s => s.date === d) || items.some(i => i.date === d && i.status === 'done'), due = items.some(i => i.date === d && i.status === 'planned');
+    return `<li class="${did ? 'did' : due ? 'due' : ''}${d === now ? ' now' : ''}"><i>${did ? icon('check') : ''}</i><span aria-hidden="true">${fmt(d, { weekday: 'narrow' })}</span><span class="vh">${fmt(d, { weekday: 'long' })}: ${did ? 'trained' : due ? 'planned' : 'rest'}</span></li>`;
+  });
+  const n = logged.length, climbs = logged.reduce((a, s) => a + s.climbs.length, 0), planned = items.filter(i => ['planned', 'done'].includes(i.status)).length;
+  return `<section class="card week"><div class="cardhead"><h2>This week</h2><span class="fine">${planned ? `${items.filter(i => i.status === 'done').length} of ${planned} planned` : plural(n, 'session')}${climbs ? `, ${plural(climbs, 'climb')}` : ''}</span></div><ul>${cells.join('')}</ul></section>`;
+}
 function vStats() {
-  const ss = state.sessions;
+  if (isNew()) return vWelcome();
+  const ss = state.sessions, nxt = nextItem(), next = nxt ? `<section><h2>Next session</h2><div class="list">${itemRow(nxt)}</div></section>` : '';
   if (!ss.length) {
-    return `${head('Your climbing', statsTools())}
+    return `${cover('<p>Your hardest send will show here</p>')}${checkIn()}${next}${state.plan ? thisWeek() : ''}
     <section class="empty"><div class="ghost" aria-hidden="true">${[1, 2, 4, 7].map(n => `<i style="width:${n * 13}%"></i>`).join('')}</div>
     <h2>Your grade pyramid starts here</h2><p>Log a session and your sends stack up by grade.</p>
-    <a class="btn primary" href="#log">Log a session</a><a class="btn" href="#plan">Plan for a goal</a><button class="link" data-act="demo">Look around with sample data</button></section>`;
+    <a class="btn primary" href="#log">Log a session</a>${state.plan ? '' : '<a class="btn" href="#plan">Plan for a goal</a>'}</section>`;
   }
   const type = ui.type ?? (ui.type = sortedSessions()[0].type), now = today();
   const from = { all: '0', year: addDays(now, -365), q: addDays(now, -90) }[ui.range];
   const inRange = ss.filter(s => s.date >= from), climbs = climbsOf(inRange, type), sends = climbs.filter(isSend), top = hardest(inRange, type);
   const flash = climbs.length ? Math.round((climbs.filter(c => c.status === 'flash').length / climbs.length) * 100) : 0;
   const goal = state.plan ? goalsOf(state.plan.input).find(g => g.type === type) : null, left = goal ? diffDays(now, goal.target) : 0;
-  const nxt = nextItem(), tr = trend(inRange, type);
+  const tr = trend(inRange, type);
   const nag = ss.filter(s => !s.demo).length >= 5 && (!state.lastBackup || diffDays(state.lastBackup, now) > 30);
-  return `${head('Your climbing', statsTools())}
+  return `${cover(top ? `<div class="hero"><div class="grow"><p>Hardest ${type === 'sport' ? 'sport' : 'boulder'} send</p>${tape(top.grade, 'xl')}<p>${top.name ? `<b>${esc(top.name)}</b><br>` : ''}${top.status === 'flash' ? 'Flashed' : `Sent in ${plural(top.attempts, 'try').replace('trys', 'tries')}`}, ${relative(top.date)}</p></div>${top.photos[0] ? thumb(top.photos[0]) : ''}</div>` : `<p>No ${type === 'sport' ? 'sport' : 'boulder'} sends in this period</p>`)}
   ${ss.some(s => s.demo) ? '<div class="note">Showing sample data<button class="link" data-act="undemo">Remove</button></div>' : ''}
-  <div class="filters">${seg('type', [['boulder', 'Boulder'], ['sport', 'Sport']], type, 'Discipline')}${seg('range', [['q', '90 d'], ['year', 'Year'], ['all', 'All']], ui.range, 'Period')}</div>
-  ${top ? `<section class="hero"><div class="grow"><p class="label">Hardest send</p>${tape(top.grade, 'xl')}<p class="muted">${top.name ? `${esc(top.name)}<br>` : ''}${top.status === 'flash' ? 'Flashed' : `Sent in ${plural(top.attempts, 'try').replace('trys', 'tries')}`}<br>${relative(top.date)}${top.location ? ` at ${esc(top.location)}` : ''}</p></div>${top.photos[0] ? thumb(top.photos[0]) : ''}</section>` : `<section class="hero"><div><p class="label">Hardest send</p><p class="muted">No ${type === 'sport' ? 'sport' : 'boulder'} sends in this period</p></div></section>`}
-  <dl class="nums"><div><dt>Sends</dt><dd>${sends.length}</dd></div><div><dt>Flash rate</dt><dd>${flash}%</dd></div><div><dt>Sessions</dt><dd>${inRange.filter(s => s.type === type).length}</dd></div></dl>
-  ${checkIn()}
-  ${nxt ? `<section><h2>Next in your plan</h2><div class="list">${itemRow(nxt)}</div></section>` : ''}
+  ${checkIn()}${next}${thisWeek()}
+  <section><h2>Progress</h2><div class="filters">${seg('type', [['boulder', 'Boulder'], ['sport', 'Sport']], type, 'Discipline')}${seg('range', [['q', '90 d'], ['year', 'Year'], ['all', 'All']], ui.range, 'Period')}</div>
+  <dl class="nums"><div><dt>Sends</dt><dd>${sends.length}</dd></div><div><dt>Flash rate</dt><dd>${flash}%</dd></div><div><dt>Sessions</dt><dd>${inRange.filter(s => s.type === type).length}</dd></div></dl></section>
   ${sends.length ? `<section class="card"><div class="cardhead"><h2>Grade pyramid</h2>${goal && left >= 0 ? `<span class="fine">${plural(left, 'day')} to ${goal.goal}</span>` : ''}</div>${pyramid(inRange, type, goal?.goal)}</section>` : ''}
   ${tr ? `<section class="card"><h2>Hardest send by month</h2>${tr}</section>` : ''}
   <section><div class="cardhead"><h2>Recent sessions</h2>${ss.length > 4 ? '<a class="link" href="#history">See all</a>' : ''}</div><div class="list">${sortedSessions().slice(0, 4).map(sessionRow).join('')}</div></section>
-  ${nag ? '<p class="fine center">It has been a while since your last backup. <a class="link" href="#settings">Back up</a></p>' : ''}
-  <button class="btn" data-act="csv">Export CSV</button>`;
+  ${nag ? '<p class="fine center">It has been a while since your last backup. <a class="link" href="#settings">Back up</a></p>' : ''}`;
 }
-const statsTools = () => { const light = cruxLook.shown === 'light'; return `<button class="iconbtn" data-act="flip-theme" aria-label="Switch to ${light ? 'dark' : 'light'} mode">${icon(light ? 'moon' : 'sun')}</button><a class="iconbtn" href="#settings" aria-label="Settings">${icon('gear')}</a>`; };
 const vHistory = () => `${head('All sessions', '', '#stats')}<div class="list">${sortedSessions().map(sessionRow).join('') || '<p class="muted">Nothing logged yet</p>'}</div>`;
 
 /* ---------- Log ---------- */
@@ -149,9 +169,8 @@ function vLog() {
   return `${head('New session')}
   ${planned.map(i => `<section class="card today"><p class="label">Planned for today</p><h2>${esc(itemTitle(i))}</h2><p class="muted">${discLabel(i, state.plan.input) ? `${discLabel(i, state.plan.input)} · ` : ''}${esc(describe(i, state.plan.input).target)} · ${i.minutes} min</p><div class="btns"><button class="btn primary" data-act="start-item" data-id="${i.id}">Start this session</button><a class="btn" href="#item/${i.id}">Details</a></div></section>`).join('')}
   <form class="stack" data-form="start">${seg('start-type', [['boulder', 'Bouldering'], ['sport', 'Sport']], s.type, 'Discipline')}
-  ${field('Location', `<input name="location" value="${esc(s.location)}" placeholder="Gym or crag" autocomplete="off" maxlength="120" enterkeyhint="done">`)}
+  <div class="list form"><label><span>Location</span><input name="location" value="${esc(s.location)}" placeholder="Gym or crag" autocomplete="off" maxlength="120" enterkeyhint="done"></label><label><span>Date</span><input type="date" name="date" value="${s.date}" max="${today()}" required></label></div>
   ${recents().length > 1 ? `<div class="chips">${recents().map(r => `<button type="button" data-act="loc" data-v="${esc(r)}" aria-pressed="${r === s.location}">${esc(r)}</button>`).join('')}</div>` : ''}
-  ${field('Date', `<input type="date" name="date" value="${s.date}" max="${today()}" required>`)}
   <button class="btn ${planned.length ? '' : 'primary'}">Start session</button></form>
   ${state.sessions.length ? `<section><div class="cardhead"><h2>Earlier</h2><a class="link" href="#history">See all</a></div><div class="list">${sortedSessions().slice(0, 3).map(sessionRow).join('')}</div></section>` : ''}`;
 }
@@ -248,7 +267,7 @@ function vProfile() {
   const p = (ui.prof ??= { name: '', birth: null, sex: null, heightCm: null, weightKg: null, spanCm: null, photo: null, units: 'imperial', ...state.profile });
   const imp = p.units === 'imperial', num = (k, v, unit, lo, hi, step = 'any') => `<span class="unit"><input type="number" inputmode="decimal" name="${k}" value="${v ?? ''}" min="${lo}" max="${hi}" step="${step}"><i>${unit}</i></span>`;
   const inches = p.heightCm && Math.round(p.heightCm / CM), ape = apeOf(p), rules = rulesNow();
-  return `${head('Profile', '', '#settings')}<form class="stack" data-form="profile">
+  return `${head('Profile', '', isNew() ? '#stats' : '#settings')}<form class="stack" data-form="profile">
   <div class="who">${p.photo ? `<span class="avatar big"><img data-photo="${esc(p.photo)}" alt="Your photo"></span>` : `<span class="avatar big">${icon('user')}</span>`}<div class="stack"><label class="btn small">${p.photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" data-file="profile" class="vh"></label>${p.photo ? '<button type="button" class="link" data-act="prof-unphoto">Remove photo</button>' : ''}</div></div>
   ${field('Name', `<input name="name" maxlength="60" autocomplete="given-name" value="${esc(p.name)}">`)}
   ${field('Date of birth', `<input type="date" name="birth" max="${today()}" value="${p.birth || ''}">`, 'Your age sets limits in the plan, so it stays right after each birthday')}
@@ -578,7 +597,6 @@ const A = {
   'undo-miss': () => { if (beforeMiss) state.plan = beforeMiss; beforeMiss = null; closeSheet(); commit(); toast('Put back as it was'); },
   theme: el => { cruxLook.theme = el.dataset.v; render(); },
   grades: el => { cruxLook.grades = el.dataset.v; render(); },
-  'flip-theme': () => { cruxLook.theme = cruxLook.shown === 'light' ? 'dark' : 'light'; render(); },
   'done-item': el => withItem(el, i => openSheet('Mark done', `<form class="stack" data-form="done" data-id="${i.id}">${effort}<button class="btn primary">Save</button></form>`)),
   'reset-item': el => withItem(el, i => { Object.assign(i, { status: 'planned', rpe: null, sessionId: null }); commit(); }),
   'start-item': el => withItem(el, i => { if (state.activeId) { toast('Finish the session you are logging first'); return go('log'); } startSession({ date: today(), type: ['limit', 'power', 'fingers', 'easyfingers'].includes(i.kind) ? 'boulder' : discOf(i, state.plan.input), location: recents()[0] || '', planItemId: i.id }); }),
@@ -620,8 +638,9 @@ const F = {
   profile: () => {
     const p = ui.prof;
     if (p.birth && (p.birth > today() || ageFrom(p.birth, today()) === null || ageFrom(p.birth, today()) > 110)) return toast('Check your date of birth');
+    const first = isNew();
     state.profile = { ...p, name: p.name.trim() }; ui.prof = null;
-    const changed = refreshLimits(); commit(); toast(changed ? 'Saved. Your plan was updated to match.' : 'Profile saved');
+    const changed = refreshLimits(); commit(); toast(changed ? 'Saved. Your plan was updated to match.' : 'Profile saved'); if (first) go('stats');
   },
   warmstep: d => { const name = d.get('name').trim(); if (!name) return toast('Give it a name'); closeSheet(); editWarm(w => w.steps.push({ id: uid(), name, min: Math.min(30, Math.max(1, Math.round(+d.get('min')) || 1)), how: d.get('how').trim() })); },
   start: d => { if (!isDate(d.get('date'))) return toast('Pick a date'); if (d.get('date') > today()) return toast('Sessions cannot be in the future'); startSession({ date: d.get('date'), type: ui.start.type, location: d.get('location').trim() }); },
@@ -731,7 +750,9 @@ function render(top) {
   const [name, id, from] = route(), tab = TAB_OF[name] || name, a = document.activeElement;
   const keep = a?.dataset?.act && view.contains(a) ? `[data-act="${a.dataset.act}"]${['v', 'k', 'id'].map(k => (a.dataset[k] ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : '')).join('')}` : null;
   view.innerHTML = (VIEWS[name] || vStats)(id, from);
-  $('#tabs').innerHTML = [['stats', 'Stats'], ['plan', 'Plan'], ['log', 'Log'], ['coach', 'Coach'], ['timer', 'Timer']].map(([k, l]) => `<a href="#${k}" class="${k}${k === 'log' && state.activeId ? ' live' : ''}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span></a>`).join('');
+  $('#tabs').innerHTML = [['stats', 'Dashboard'], ['plan', 'Plan'], ['log', 'Log'], ['coach', 'Coach'], ['timer', 'Timer']].map(([k, l]) => `<a href="#${k}" class="${k}${k === 'log' && state.activeId ? ' live' : ''}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span></a>`).join('');
+  document.body.classList.toggle('new', tab === 'stats' && name !== 'profile' && name !== 'settings' && name !== 'history' && isNew());
+  document.body.classList.toggle('covered', !!$('.cover', view));
   centre(); hydrate(view);
   if (top === true) scrollTo(0, 0);
   if (keep) $(keep, view)?.focus({ preventScroll: true });
@@ -742,6 +763,9 @@ addEventListener('storage', e => { if (e.key === 'crux.v1') { load(); render(); 
 let shown = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); ui.start = null; if (!sheet.open && route()[0] !== 'setup') render(); } });
 
+const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true });
+
 load();
 // Drop saved warm-up steps whose exercise no longer exists, so positions on screen match what is stored.
 if (state.warmup) state.warmup.steps = state.warmup.steps.filter(x => !x.ex || exercise(x.ex));
@@ -750,4 +774,4 @@ if (state.activeId && !location.hash) history.replaceState(null, '', '#log');
 render(true);
 navigator.storage?.persist?.().catch(() => {});
 if (loadedClean && !Object.keys(localStorage).some(k => k.startsWith('crux.v1.unreadable'))) photos.sweep(new Set(usedPhotos())).catch(() => {});
-if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || location.search.includes('sw'))) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (!['localhost', '127.0.0.1'].includes(location.hostname) || location.search.includes('sw'))) navigator.serviceWorker.register('sw.js').catch(() => {});
