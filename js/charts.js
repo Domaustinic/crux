@@ -7,19 +7,19 @@ export function pyramid(sessions, type, goal, tape) {
   const list = gradesFor(type), sends = all(sessions, type).filter(isSend);
   if (!sends.length) return '';
   const count = {};
-  for (const c of sends) { const r = (count[c.grade] ??= { flash: 0, redpoint: 0 }); r[c.status]++; }
+  for (const c of sends) { const r = (count[c.grade] ??= { onsight: 0, flash: 0, redpoint: 0 }); r[c.status]++; }
   const top = Math.max(...sends.map(c => gradeIndex(type, c.grade))), low = Math.min(...sends.map(c => gradeIndex(type, c.grade)));
-  const from = Math.max(low, top - 8), max = Math.max(...Object.values(count).map(r => r.flash + r.redpoint));
+  const from = Math.max(low, top - 8), max = Math.max(...Object.values(count).map(r => r.onsight + r.flash + r.redpoint));
   const rows = [];
   if (goal && gradeIndex(type, goal) > top) rows.push(`<div class="py-row goal"><span class="py-g open"${hue(goal)}>${goal}</span><span class="py-track"><i class="py-goal"></i></span><span class="py-n">Goal</span></div>`);
   for (let i = top; i >= from; i--) {
-    const g = list[i], r = count[g] || { flash: 0, redpoint: 0 }, n = r.flash + r.redpoint;
+    const g = list[i], r = count[g] || { onsight: 0, flash: 0, redpoint: 0 }, n = r.onsight + r.flash + r.redpoint;
     const seg = k => (r[k] ? `<i class="${k}" style="flex:${r[k]}"></i>` : '');
-    rows.push(`<button class="py-row" data-act="grade" data-g="${g}" data-type="${type}" aria-label="${g}: ${r.flash} flashed, ${r.redpoint} redpointed"><span class="py-g"${hue(g)}>${g}</span><span class="py-track"><span class="py-bar" style="width:${n ? Math.max(4, (n / max) * 100) : 0}%">${seg('flash')}${seg('redpoint')}</span></span><span class="py-n">${n}</span></button>`);
+    rows.push(`<button class="py-row" data-act="grade" data-g="${g}" data-type="${type}" aria-label="${g}: ${r.onsight ? `${r.onsight} onsighted, ` : ''}${r.flash} flashed, ${r.redpoint} redpointed"><span class="py-g"${hue(g)}>${g}</span><span class="py-track"><span class="py-bar" style="width:${n ? Math.max(4, (n / max) * 100) : 0}%">${seg('onsight')}${seg('flash')}${seg('redpoint')}</span></span><span class="py-n">${n}</span></button>`);
   }
   const rest = sends.filter(c => gradeIndex(type, c.grade) < from).length;
   return `<div class="pyramid">${rows.join('')}</div>${rest ? `<p class="fine">Plus ${rest} below ${list[from]}</p>` : ''}
-  <div class="legend"><span><i class="flash"></i>Flash</span><span><i class="redpoint"></i>Redpoint</span></div>`;
+  <div class="legend">${sends.some(c => c.status === 'onsight') ? '<span><i class="onsight"></i>Onsight</span>' : ''}<span><i class="flash"></i>Flash</span><span><i class="redpoint"></i>Redpoint</span></div>`;
 }
 
 export function trend(sessions, type) {
@@ -41,7 +41,9 @@ export function trend(sessions, type) {
   </svg>`;
 }
 
+// Breaks ties between equal grades: onsight, then flash, then redpoint.
+const RANK = ['redpoint', 'flash', 'onsight'];
 export function hardest(sessions, type) {
-  return all(sessions, type).filter(isSend).sort((a, b) => gradeIndex(type, b.grade) - gradeIndex(type, a.grade) || (b.status === 'flash') - (a.status === 'flash') || b.date.localeCompare(a.date))[0];
+  return all(sessions, type).filter(isSend).sort((a, b) => gradeIndex(type, b.grade) - gradeIndex(type, a.grade) || RANK.indexOf(b.status) - RANK.indexOf(a.status) || b.date.localeCompare(a.date))[0];
 }
 export const climbsOf = all;

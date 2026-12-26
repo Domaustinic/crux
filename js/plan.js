@@ -41,11 +41,16 @@ const TEMPLATE = {
   },
 };
 
-/* ---------- Hybrid plans: a bouldering goal and a sport goal ---------- */
-// `goal` and `current` are the boulder grades, `goal2` and `current2` the sport grades.
+// A trad plan is a sport plan: everything that picks sessions or text sees 'sport'.
+// `input.type` itself stays 'trad'.
+const asSport = type => (type === 'trad' ? 'sport' : type);
+
+/* ---------- Hybrid plans: a bouldering goal and a rope goal ---------- */
+// `goal` and `current` are the boulder grades, `goal2` and `current2` the rope grades.
+// `rope` ('sport', 'trad' or 'both') only changes words; inside the plan the rope goal is 'sport'.
 // `target` is where the plan ends. If one goal comes first, `early` holds its type and date.
 const dateOf = (inp, type) => (inp.early?.type === type ? inp.early.date : inp.target);
-export const goalsOf = inp => (inp.type === 'hybrid' ? [{ ...inp, type: 'boulder', target: dateOf(inp, 'boulder') }, { ...inp, type: 'sport', goal: inp.goal2, current: inp.current2, target: dateOf(inp, 'sport') }] : [inp]);
+export const goalsOf = inp => (inp.type === 'hybrid' ? [{ ...inp, type: 'boulder', target: dateOf(inp, 'boulder') }, { ...inp, type: 'sport', goal: inp.goal2, current: inp.current2, target: dateOf(inp, 'sport'), ofHybrid: true }] : [inp]);
 // The form has one date per goal: `target` for bouldering and `target2` for sport.
 export function joinDates({ target2, early, ...n }) {
   if (n.type !== 'hybrid' || !target2 || target2 === n.target) return n;
@@ -54,15 +59,24 @@ export function joinDates({ target2, early, ...n }) {
 }
 export const goalText = inp => goalsOf(inp).map(g => g.goal).join(' and ');
 export function discOf(item, inp) {
-  if (inp.type !== 'hybrid') return inp.type;
+  if (inp.type !== 'hybrid') return asSport(inp.type);
   if (['limit', 'power', 'fingers', 'easyfingers'].includes(item.kind)) return 'boulder';
   if (['pe', 'endurance'].includes(item.kind)) return 'sport';
   if (['project', 'test'].includes(item.kind) && omits(inp).has('fall')) return 'sport';
   return item.disc === 'sport' ? 'sport' : 'boulder';
 }
-export const discLabel = (item, inp) => (inp.type === 'hybrid' && NEEDS[item.kind]?.includes('climb') ? { boulder: 'Bouldering', sport: 'Sport' }[discOf(item, inp)] : '');
+// Which rope climbing a plan, or one of its goalsOf() entries, is about.
+const ropeOf = inp => (inp.type === 'trad' ? 'trad' : (inp.type === 'hybrid' || inp.ofHybrid) && inp.rope) || 'sport';
+export const ropeName = inp => ({ sport: 'Sport', trad: 'Trad', both: 'Sport/trad' })[ropeOf(inp)];
+export const discLabel = (item, inp) => (inp.type === 'hybrid' && NEEDS[item.kind]?.includes('climb') ? (discOf(item, inp) === 'boulder' ? 'Bouldering' : ropeName(inp)) : '');
+// The session type to log for a planned item, and the logged types that count toward a goal.
+export function logTypeOf(item, inp) {
+  if (['limit', 'power', 'fingers', 'easyfingers'].includes(item.kind) || discOf(item, inp) === 'boulder') return 'boulder';
+  return ropeOf(inp) === 'trad' ? 'trad' : 'sport';
+}
+export const logTypesOf = (inp, goalType) => (goalType === 'boulder' ? ['boulder'] : ropeOf(inp) === 'both' ? ['sport', 'trad'] : [ropeOf(inp)]);
 // One session of a hybrid plan, seen as a plain bouldering or sport plan.
-const viewOf = (inp, item) => (inp.type === 'hybrid' ? { ...goalsOf(inp)[discOf(item, inp) === 'sport' ? 1 : 0], novice: isNovice(inp), vNow: gradeIndex('boulder', inp.current) } : inp);
+const viewOf = (inp, item) => (inp.type === 'hybrid' ? { ...goalsOf(inp)[discOf(item, inp) === 'sport' ? 1 : 0], novice: isNovice(inp), vNow: gradeIndex('boulder', inp.current) } : { ...inp, type: asSport(inp.type) });
 // Sessions that suit either discipline take turns.
 function takeTurns(items, inp) {
   if (inp.type !== 'hybrid') return;
@@ -108,7 +122,8 @@ export function phaseWeeks(type, weeks) {
 // the first date, ending in a send week, then the second goal alone.
 export function shape(inp, weeks) {
   const e = inp.type === 'hybrid' && inp.early;
-  if (!e) return { byWeek: phaseWeeks(inp.type, weeks), split: -1, typeAt: () => inp.type };
+  const type = asSport(inp.type);
+  if (!e) return { byWeek: phaseWeeks(type, weeks), split: -1, typeAt: () => type };
   const from = weekStart(inp, weeks, 0), split = Math.floor(diffDays(from, e.date) / 7), day = diffDays(from, e.date) % 7;
   const second = e.type === 'sport' ? 'boulder' : 'sport', first = phaseWeeks('hybrid', split + 1);
   // The date falls so early in its week that there is little room to rest before it: start a week sooner.
@@ -269,7 +284,7 @@ export function rebuildPlan(old, input, now, track = old.track) {
   // A new injury applies to hand-made sessions too.
   for (const i of kept) if (i.status === 'planned' && i.date >= now && (input.load?.omit.length || input.load?.hold)) i.kind = swapFor(i.kind, input);
   // Sessions kept from a one-goal plan stay in the discipline they were made for.
-  if (input.type === 'hybrid' && old.input.type !== 'hybrid') for (const i of kept) i.disc = old.input.type;
+  if (input.type === 'hybrid' && old.input.type !== 'hybrid') for (const i of kept) i.disc = asSport(old.input.type);
   const busy = new Set(kept.map(i => i.date)), ids = new Set(kept.map(i => i.id));
   const seq = Math.max(0, ...old.items.map(i => i.seq)) + 1;
   const fresh = next.items.filter(i => i.date >= now && !busy.has(i.date)).map(i => ({ ...i, id: ids.has(i.id) ? `${i.id}-r${seq}` : i.id, seq }));
@@ -413,6 +428,8 @@ export const itemTitle = i => i.title || ((i.deload || i.ease) && i.kind !== 'te
 
 const singular = t => t.replace(/\b1 (hang|set|round|block|route|circuit|problem|full attempt|overlapping link)s\b/g, '1 $1');
 const list = l => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0]);
+// The one thing a trad session adds to a sport session. A cautious coaching choice, see docs/evidence/plan.md.
+export const GEAR = ['Bolts or top rope', 'Work hard moves, repeat laps and practice falls on bolted routes or a top rope, not on gear you placed. Leading a hard route on gear is your call and needs skills this plan does not teach.'];
 let ownWarmup = null;
 export const setOwnWarmup = w => { ownWarmup = w; };
 
@@ -425,6 +442,7 @@ export function describe(item, input) {
   const d = content(item, inp), climbs = NEEDS[item.kind]?.includes('climb');
   const blocks = d.blocks.filter(([, , tags = []]) => !tags.some(t => out.has(t))).map(([a, b]) => [a, singular(b)]);
   if (climbs && ['crimp', 'pocket', 'dynamic', 'heelhook', 'knee'].some(t => out.has(t))) blocks.unshift(['Choose climbs that fit', 'Pick only climbs you can do without the moves listed under Leave out. If a climb needs one of them, choose another, even if it is your weak style.']);
+  if (ropeOf(input) !== 'sport' && discOf(item, input) === 'sport' && (['project', 'pe', 'test', 'endurance'].includes(item.kind) || blocks.some(b => b[0] === 'Falling practice'))) blocks.unshift(GEAR);
   const leave = out.size && item.kind !== 'recovery' ? `${[...out].map(t => LOADS[t]).join(', ').replace(/^./, c => c.toUpperCase())}.${climbs && out.has('fall') ? ' Climb down or use a rope instead of dropping off.' : ''}` : '';
   const fingersReady = HARD.has(item.kind) || item.kind === 'easyfingers';
   const suggested = buildWarmup(item.kind, { minutes: item.minutes, omit: [...out], hangboard: inp.hangboard && fingersReady, sport: inp.type === 'sport', easy: d.easy, youth: !!inp.load?.youth });

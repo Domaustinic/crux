@@ -8,7 +8,12 @@ Every release, newest first. The version matches the git tag.
 - Climbs with an unclear grade or style go to a To review list and do not count as sends until you confirm them.
 - Rate climbs from 1 to 5 stars.
 - Set a different training time for each weekday. The calendar export uses it too.
-- CSV export has new columns at the end: stars, original grade, route link, style and needs review.
+- CSV export has new columns at the end: stars, original grade, route link, style, needs review and pitches.
+- Onsight is a result next to flash, redpoint and project. Onsights and flashes both count as first try.
+- Trad sessions, next to bouldering and sport, with their own Dashboard view.
+- Sport and trad climbs have a number of pitches, picked on a wheel from 1 to 100.
+- Trad training plans. They use the sport plan and add a line about doing hard tries, laps and practice falls on bolts or a top rope.
+- In a hybrid plan the rope goal can be sport, trad or both.
 
 ## 1.1.0 (December 25, 2026)
 

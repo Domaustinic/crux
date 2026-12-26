@@ -35,17 +35,17 @@ const { id, climbs, ...ses } = first.sessions[0];
 same(ses, { date: '2025-06-01', type: 'sport', location: 'Some Wall, Big Area', notes: '', startedAt: null, endedAt: 1, rpe: null, planItemId: null, batch: 'b1' }, 'session');
 const { id: cid, ...climb } = climbs[0];
 ok(id && cid && id !== cid, 'ids');
-same(climb, { grade: '5.9', status: 'flash', attempts: 1, name: 'Test Route', notes: '', at: null, photos: [], videos: [], stars: null, orig: '', url: 'https://www.mountainproject.com/route/111/test-route', tag: 'Sport, lead, onsight', src: 'mp:111|2025-06-01|Lead|Onsight' }, 'climb');
+same(climb, { grade: '5.9', status: 'onsight', attempts: 1, pitches: 1, name: 'Test Route', notes: '', at: null, photos: [], videos: [], stars: null, orig: '', url: 'https://www.mountainproject.com/route/111/test-route', tag: 'Sport, lead, onsight', src: 'mp:111|2025-06-01|Lead|Onsight' }, 'climb');
 
 for (const [Style, lead, status, attempts, review] of [
-  ['Lead', 'Onsight', 'flash', 1], ['Lead', 'Flash', 'flash', 1], ['Lead', 'Redpoint', 'redpoint', 2], ['Lead', 'Pinkpoint', 'redpoint', 2],
-  ['Lead', 'Fell/Hung', 'project', 1], ['Lead', '', 'project', 1, true], ['Lead', 'Huh', 'project', 1, true], ['Solo', '', 'flash', 1, true],
+  ['Lead', 'Onsight', 'onsight', 1], ['Lead', 'Flash', 'flash', 1], ['Lead', 'Redpoint', 'redpoint', 2], ['Lead', 'Pinkpoint', 'redpoint', 2],
+  ['Lead', 'Fell/Hung', 'project', 1], ['Lead', '', 'project', 1, true], ['Lead', 'Huh', 'project', 1, true], ['Solo', '', 'flash', 1, true], ['Solo', 'Onsight', 'onsight', 1],
   ['TR', '', 'project', 1, true], ['Follow', '', 'project', 1, true], ['Flash', '', 'flash', 1], ['Send', '', 'redpoint', 2], ['Attempt', '', 'project', 1], ['', '', 'project', 1, true]]) {
   const c = one({ Style, 'Lead Style': lead });
   same([c.status, c.attempts, 'review' in c], [status, attempts, !!review], `status ${Style} ${lead}`);
 }
 const fuzzy = run([tick({ Rating: '5.10+' })]);
-same([fuzzy.review, fuzzy.sessions[0].climbs[0].review, fuzzy.sessions[0].climbs[0].status, fuzzy.sessions[0].climbs[0].orig], [1, true, 'flash', '5.10+'], 'unsure grade needs review');
+same([fuzzy.review, fuzzy.sessions[0].climbs[0].review, fuzzy.sessions[0].climbs[0].status, fuzzy.sessions[0].climbs[0].orig], [1, true, 'onsight', '5.10+'], 'unsure grade needs review');
 same([one({ Rating: '5.9 PG13' }).orig, one({ Rating: '5.10a' }).orig], ['5.9 PG13', ''], 'orig');
 same(['-1', '', '0', '1', '2', '3', '4', '9'].map(v => one({ 'Your Stars': v }).stars), [null, null, 1, 2, 3, 4, 5, null], 'stars');
 same([one({ URL: 'http://www.mountainproject.com/route/1/a' }).url, one({ URL: 'https://evil.example/https://www.mountainproject.com/' }).url], ['', ''], 'url');
@@ -60,6 +60,16 @@ const long = run([tick({ URL: '', Route: 'n'.repeat(300) }), tick({ URL: '', Rou
 ok(long.every(c => c.src.length <= 160) && long[0].src !== long[1].src, 'long src');
 ok(run([tick({ Location: `A > ${'w'.repeat(200)}` })]).sessions[0].location.length === 120, 'location length');
 same(run([tick({ Location: 'Only' })]).sessions[0].location, 'Only', 'short location');
+
+const typed = o => run([tick(o)]).sessions[0];
+same(['Trad', 'Trad, TR', ' trad , Sport', 'Sport', 'Sport, Trad', 'TR', ''].map(v => typed({ 'Route Type': v }).type), ['trad', 'trad', 'trad', 'sport', 'sport', 'sport', 'sport'], 'first route type decides');
+const block = typed({ 'Route Type': 'Trad', Rating: 'V3', Pitches: '3' });
+same([block.type, 'pitches' in block.climbs[0]], ['boulder', false], 'trad route with a boulder grade stays boulder');
+same(['1', '4', '100', '101', '0', '-3', '', 'lots', '2.6'].map(v => one({ Pitches: v }).pitches), [1, 4, 100, 100, 1, 1, 1, 1, 3], 'pitches');
+const split = run([tick({}), tick({ 'Route Type': 'Trad', URL: 'https://www.mountainproject.com/route/222/b' })]);
+same(split.sessions.map(s => s.type).sort(), ['sport', 'trad'], 'trad and sport on one day are two sessions');
+const old = split.sessions.map(s => ({ ...s, type: 'sport' }));
+same(run([tick({}), tick({ 'Route Type': 'Trad', URL: 'https://www.mountainproject.com/route/222/b' })], old).duplicates, 2, 'earlier sport imports still count as duplicates');
 
 const mixed = [
   tick({}), tick({}), tick({ Rating: 'V3', Style: 'Send', 'Lead Style': '', 'Route Type': 'Boulder' }),

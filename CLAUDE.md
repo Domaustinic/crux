@@ -40,6 +40,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 - **Storage:** `localStorage` holds `crux.v1` (data), `crux.theme` and `crux.grades`. Photos are in IndexedDB (`crux-photos`), videos in their own database (`crux-videos`), unshrunk and never in backups. A climb's `videos` entry points to its still in `crux-photos`. `state.cover` is the Dashboard photo. Every photo id must be in `usedPhotos()`, or it is deleted at the next launch.
 - **New saved fields must be added to `clean()` in `store.js`**, or they vanish on the next load. Old saves and backups must still load.
 - **Imported climbs** carry `src` (used to skip duplicates), and their sessions share a `batch` (used to undo). A climb with `review: true` never counts: use `isSend` or `counted` from `grades.js`.
+- **Session types** are in `TYPES` (`boulder`, `sport`, `trad`). Trad uses the sport grades. Rope climbs have `pitches` (1 to 100). Onsight and flash both count as first try (`firstTry`).
 - **Dates** are local `YYYY-MM-DD` strings. Use the helpers in `dates.js`.
 - **Security policy** in `index.html` allows no inline scripts and no outside requests.
 
@@ -47,6 +48,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 
 - `plan.input` holds the settings and `plan.items` the sessions (`planned`, `done`, `skipped` or `missed`). `plan.track` maps each calendar week to a training week, so missed weeks can repeat.
 - **Hybrid:** `type: 'hybrid'`, with `goal`/`current` for bouldering and `goal2`/`current2` for sport. Sessions that take turns carry `disc`. With two goal dates, `target` is the later one and `early` holds the first goal's type and date; after that date only the second goal is trained.
+- **Trad:** `type: 'trad'` builds the sport plan. Inside `plan.js` it counts as sport, and only the `GEAR` line is added. In a hybrid plan `rope` (`sport`, `trad`, `both`) changes words and adds that line; `disc` stays `boulder` or `sport`. Use `logTypesOf` to match logged sessions to a goal.
 - **Limits:** each load in `LOADS` can be left out (`load.omit`). With no birth date the plan stays on the careful side. Sex only adds health notes and never changes sessions.
 - Generated plans never put hard sessions on back-to-back days. The tests enforce this.
 

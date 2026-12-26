@@ -365,8 +365,8 @@ if (part === 0) {
   ok(!C.insights({ sessions: imported, plan: null }, '2026-12-21').some(i => /in a row|very hard/.test(i.title)), 'old imports are not read as current load');
 
   const [head, ...rows] = S.toCSV([full, bare]).slice(1).trim().split('\r\n');
-  ok(head === 'date,location,discipline,grade,status,attempts,climb,climb_notes,photos,videos,session_effort,session_notes,session_id,stars,original_grade,route_link,style,needs_review', 'csv columns: ' + head);
-  ok(rows[0].endsWith(`,4,V3+,${extra.url},Onsight,yes`) && rows[1].endsWith(`,${bare.id},,,,,`), 'csv imported values');
+  ok(head === 'date,location,discipline,grade,status,attempts,climb,climb_notes,photos,videos,session_effort,session_notes,session_id,stars,original_grade,route_link,style,needs_review,pitches', 'csv columns: ' + head);
+  ok(rows[0].endsWith(`,4,V3+,${extra.url},Onsight,yes,`) && rows[1].endsWith(`,${bare.id},,,,,,`), 'csv imported values');
 
   const inp = { ...base, times: { 2: '07:30', 6: '10:00' } };
   ok(P.timeFor(inp, '2026-12-29') === '07:30' && P.timeFor(inp, '2026-12-31') === '18:00' && P.timeFor(base, '2026-12-29') === '18:00', 'weekday time beats the usual one');

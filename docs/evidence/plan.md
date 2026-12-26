@@ -505,6 +505,12 @@ These are in `TOPICS` in coach.js and will need a source or a rewrite by whoever
 - A readable abstract of López-Rivera and González-Badillo 2012. The publisher blocked access, so its protocol is cited only as described in S1.
 - The full text of S37. The publisher copies were blocked. Its percentages were seen only in secondary sources and are not used here.
 
+## Trad plans (added for 1.2)
+
+- A trad plan uses the sport plan unchanged. No study compares training for trad and sport climbing, so this is a coaching choice, not evidence.
+- "Work hard moves, repeat laps and practice falls on bolted routes or a top rope, not on gear you placed." Cautious coaching choice with no study behind it. The sport sessions ask for repeated tries, laps and planned falls, and those assume fixed protection. The line appears on project, power endurance, test and endurance rope sessions, and wherever falling practice is planned.
+- The plan says it does not teach gear placement, anchors or rope systems, and points to a qualified guide or instructor.
+
 ## Verdict count
 
 61 items: 7 unsafe, 3 contradicted, 25 partly supported, 21 coaching convention, 5 supported.

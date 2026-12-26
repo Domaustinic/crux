@@ -1,6 +1,6 @@
-import { gradeIndex, gradeAt, isSend, counted, STATUS } from './grades.js';
+import { gradeIndex, gradeAt, isSend, counted, firstTry, STATUS } from './grades.js';
 import { addDays, diffDays, weekday } from './dates.js';
-import { assess, itemTitle, goalsOf, discLabel, PHASES, LOADS } from './plan.js';
+import { assess, itemTitle, goalsOf, discLabel, ropeName, logTypesOf, PHASES, LOADS } from './plan.js';
 import { ageFrom } from './profile.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -9,7 +9,7 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 const BASE = [2, 4, 8, 12];
 export function goalBase(sessions, inp) {
   const g = gradeIndex(inp.type, inp.goal);
-  const idx = sessions.filter(s => s.type === inp.type).flatMap(s => s.climbs.filter(isSend).map(c => gradeIndex(inp.type, c.grade)));
+  const types = logTypesOf(inp, inp.type), idx = sessions.filter(s => types.includes(s.type)).flatMap(s => s.climbs.filter(isSend).map(c => gradeIndex(inp.type, c.grade)));
   return BASE.map((need, k) => ({ i: g - 1 - k, need })).filter(r => r.i >= 0)
     .map(r => ({ grade: gradeAt(inp.type, r.i), need: r.need, have: idx.filter(x => x === r.i).length }));
 }
@@ -29,14 +29,14 @@ export function insights(state, now) {
     const rpes = past.filter(s => s.rpe).slice(0, 3).map(s => s.rpe);
     if (rpes.length === 3 && rpes.every(r => r >= 9)) add('warn', 'Three very hard sessions in a row', 'Make the next one easier, or push the plan back a few days. How hard sessions feel is a useful guide to load.', plan && { act: 'shift', label: 'Adjust plan' });
 
-    for (const type of ['boulder', 'sport']) {
+    for (const type of ['boulder', 'sport', 'trad']) {
       const ss = past.filter(s => s.type === type && diffDays(s.date, now) <= 42), climbs = ss.flatMap(s => s.climbs.filter(counted));
       if (climbs.length < 12) continue;
-      const label = type === 'sport' ? 'route' : 'boulder', sends = climbs.filter(isSend), flash = climbs.filter(c => c.status === 'flash').length / climbs.length;
+      const label = { boulder: 'boulder', sport: 'route', trad: 'trad route' }[type], sends = climbs.filter(isSend), first = climbs.filter(firstTry).length / climbs.length;
       const proj = climbs.length - sends.length;
-      if (flash > .7 && !plan?.input.load?.hold && !plan?.input.load?.omit?.some(t => ['climb', 'maxgrip'].includes(t))) add('info', `You flash ${Math.round(flash * 100)}% of your ${label}s`, 'Most of your climbs go first try. If you want more challenge and nothing hurts, add one or two harder climbs to a session.');
+      if (first > .7 && !plan?.input.load?.hold && !plan?.input.load?.omit?.some(t => ['climb', 'maxgrip'].includes(t))) add('info', `You send ${Math.round(first * 100)}% of your ${label}s first try`, 'Most of your climbs go first try. If you want more challenge and nothing hurts, add one or two harder climbs to a session.' + (type === 'trad' ? ' Try them on bolts or a top rope first.' : ''));
       else if (proj / climbs.length > .6) add('info', `${Math.round(proj / climbs.length * 100)}% of your ${label} log is unsent`, 'If that is frustrating, mix in climbs you can finish within a few tries. If you are enjoying the projects, carry on.');
-      else add('good', `Your ${label} mix`, `${Math.round(flash * 100)}% flashed and ${Math.round((sends.length / climbs.length) * 100)}% sent over the last six weeks.`);
+      else add('good', `Your ${label} mix`, `${Math.round(first * 100)}% first try and ${Math.round((sends.length / climbs.length) * 100)}% sent over the last six weeks.`);
     }
   }
   if (plan) {
@@ -49,7 +49,7 @@ export function insights(state, now) {
     const done = due.filter(i => i.status === 'done').length;
     if (due.length >= 4 && done / due.length < .6) add('warn', `${done} of ${due.length} planned sessions done in four weeks`, 'Plan fewer days and hit them all. A plan you can keep is more useful than one you cannot.', { act: 'edit-plan', label: 'Edit plan' });
     for (const inp of goalsOf(plan.input)) {
-    const type = inp.type, best = Math.max(-1, ...state.sessions.filter(s => s.type === type && !s.demo).flatMap(s => s.climbs.filter(isSend).map(c => gradeIndex(type, c.grade))));
+    const type = inp.type, types = logTypesOf(inp, type), best = Math.max(-1, ...state.sessions.filter(s => types.includes(s.type) && !s.demo).flatMap(s => s.climbs.filter(isSend).map(c => gradeIndex(type, c.grade))));
     const ahead = best > gradeIndex(type, inp.current), v = assess(inp);
     if (ahead) add('good', `You have sent ${gradeAt(type, best)}, past the ${inp.current} this plan started from`, 'Update the plan so upcoming sessions use your new level.', { act: 'edit-plan', label: 'Update plan' });
     else if (v.level === 'far') add('info', `Aim for ${v.milestone} on the way to ${inp.goal}`, v.text);
@@ -70,12 +70,12 @@ export function aiPrompt(state, now, question) {
   const p = state.plan, L = ['You are an experienced climbing coach. Give specific, safe advice and say when something needs a medical professional.', ''];
   if (p) {
     const n = p.input;
-    L.push(`Goal: ${goalsOf(n).map(g => `${g.goal} ${g.type === 'sport' ? 'sport' : 'bouldering'} (current best ${g.current}) by ${g.target}`).join(' and ')}. ${n.days.length} days a week, ${n.minutes} min. Climbing for ${n.years} years. Weak spot: ${n.weakness === 'custom' ? n.weakText || n.weakFocus : n.weakness}. Injuries: ${n.load?.names?.join(', ') || 'none'}.${n.load?.omit.length ? ` Leaving out: ${n.load.omit.map(t => LOADS[t]).join(', ')}.` : ''}${ageFrom(state.profile?.birth, now) !== null ? ` Age: ${ageFrom(state.profile.birth, now)}.` : ''} Hangboard: ${n.hangboard ? 'yes' : 'no'}. Weights: ${n.weights ? 'yes' : 'no'}.`);
+    L.push(`Goal: ${goalsOf(n).map(g => `${g.goal} ${g.type === 'boulder' ? 'bouldering' : ropeName(g).toLowerCase()} (current best ${g.current}) by ${g.target}`).join(' and ')}. ${n.days.length} days a week, ${n.minutes} min. Climbing for ${n.years} years. Weak spot: ${n.weakness === 'custom' ? n.weakText || n.weakFocus : n.weakness}. Injuries: ${n.load?.names?.join(', ') || 'none'}.${n.load?.omit.length ? ` Leaving out: ${n.load.omit.map(t => LOADS[t]).join(', ')}.` : ''}${ageFrom(state.profile?.birth, now) !== null ? ` Age: ${ageFrom(state.profile.birth, now)}.` : ''} Hangboard: ${n.hangboard ? 'yes' : 'no'}. Weights: ${n.weights ? 'yes' : 'no'}.`);
     L.push('Next sessions: ' + (p.items.filter(i => i.status === 'planned' && i.date >= now).slice(0, 6).map(i => `${i.date} ${itemTitle(i)}${discLabel(i, n) ? `, ${discLabel(i, n).toLowerCase()}` : ''} (${PHASES[i.phase]?.name || 'extra'})`).join('; ') || 'none'));
   }
   L.push('', 'Recent sessions:');
   const recent = [...state.sessions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-  for (const s of recent) L.push(`- ${s.date} ${s.type}${s.rpe ? `, effort ${s.rpe}/10` : ''}: ${s.climbs.filter(counted).map(c => `${c.grade} ${STATUS[c.status].label.toLowerCase()}${c.attempts > 1 ? ` x${c.attempts}` : ''}`).join(', ') || 'no climbs'}${s.notes ? `. Notes: ${s.notes}` : ''}`);
+  for (const s of recent) L.push(`- ${s.date} ${s.type}${s.rpe ? `, effort ${s.rpe}/10` : ''}: ${s.climbs.filter(counted).map(c => `${c.grade} ${STATUS[c.status].label.toLowerCase()}${c.attempts > 1 ? ` x${c.attempts}` : ''}${c.pitches > 1 ? ` (${c.pitches} pitches)` : ''}`).join(', ') || 'no climbs'}${s.notes ? `. Notes: ${s.notes}` : ''}`);
   if (!recent.length) L.push('- none yet');
   L.push('', `My question: ${question || 'What should I change over the next four weeks?'}`);
   return L.join('\n');

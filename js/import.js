@@ -44,11 +44,11 @@ export function readGrade(text) {
 function outcome(style, lead) {
   const is = (status, attempts = 1, review = false) => ({ status, attempts, review });
   if (style === 'lead') {
-    if (lead === 'onsight' || lead === 'flash') return is('flash');
+    if (lead === 'onsight' || lead === 'flash') return is(lead);
     if (lead === 'redpoint' || lead === 'pinkpoint') return is('redpoint', 2);
     return is('project', 1, lead !== 'fell/hung');
   }
-  if (style === 'solo') return is('flash', 1, true);
+  if (style === 'solo') return lead === 'onsight' ? is('onsight') : is('flash', 1, true);
   if (style === 'flash') return is('flash');
   if (style === 'send') return is('redpoint', 2);
   return is('project', 1, style !== 'attempt');
@@ -90,10 +90,12 @@ export function importTicks(text, sessions, { uid, batch }) {
     if (have.has(src)) return duplicates++;
 
     const out = outcome(style.toLowerCase(), lead.toLowerCase()), doubt = out.review || !grade.sure;
-    const location = place(get('Location')), group = JSON.stringify([date, location, grade.type]);
-    if (!made.has(group)) made.set(group, { id: uid(), date, type: grade.type, location, notes: '', startedAt: null, endedAt: 1, rpe: null, planItemId: null, batch, climbs: [] });
+    // The first Route Type decides between trad and sport. A boulder grade stays a boulder.
+    const type = grade.type === 'sport' && get('Route Type').split(',')[0].trim().toLowerCase() === 'trad' ? 'trad' : grade.type;
+    const location = place(get('Location')), group = JSON.stringify([date, location, type]);
+    if (!made.has(group)) made.set(group, { id: uid(), date, type, location, notes: '', startedAt: null, endedAt: 1, rpe: null, planItemId: null, batch, climbs: [] });
     made.get(group).climbs.push({
-      id: uid(), grade: grade.grade, status: out.status, attempts: out.attempts, name: name.slice(0, 120), notes: get('Notes').trim(),
+      id: uid(), grade: grade.grade, status: out.status, attempts: out.attempts, ...(type !== 'boulder' && { pitches: Math.min(100, Math.max(1, Math.round(+get('Pitches')) || 1)) }), name: name.slice(0, 120), notes: get('Notes').trim(),
       at: null, photos: [], videos: [], stars: stars(get('Your Stars')), orig: rating === grade.grade ? '' : rating.slice(0, 20),
       url: url.startsWith('https://www.mountainproject.com/') ? url.slice(0, 200) : '',
       tag: tag(get('Route Type'), style, lead, get('Pitches')), src, ...(doubt && { review: true }),
