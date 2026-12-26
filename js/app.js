@@ -14,7 +14,7 @@ import { pyramid, trend, hardest, climbsOf } from './charts.js';
 import * as T from './timer.js';
 
 // The same number is in sw.js and the git tag.
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const view = $('#view'), sheet = $('#sheet');

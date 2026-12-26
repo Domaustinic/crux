@@ -2,7 +2,7 @@
 
 Every release, newest first. The version matches the git tag.
 
-## Unreleased (1.2.0)
+## 1.2.0 (December 25, 2026)
 
 - Import your ticks from a Mountain Project CSV file. You see a preview first, ticks already in Crux are skipped, and one tap undoes the whole import.
 - Climbs with an unclear grade or style go to a To review list and do not count as sends until you confirm them.
