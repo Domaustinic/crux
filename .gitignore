@@ -4,6 +4,7 @@
 # Personal data and test clips: never publish these
 /lab/
 /private/
+/backup versions/
 *.csv
 *.mov
 *.MOV
