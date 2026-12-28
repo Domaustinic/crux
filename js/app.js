@@ -15,7 +15,7 @@ import { pyramid, trend, hardest, climbsOf } from './charts.js';
 import * as T from './timer.js';
 import * as clipTools from './clips.js';
 import { split } from './text.js';
-import { APP } from './name.js';
+import { APP, SLOGAN } from './name.js';
 
 // The same number is in sw.js and the git tag.
 const VERSION = '1.3.0-test';
@@ -25,6 +25,7 @@ const view = $('#view'), sheet = $('#sheet');
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'pitch' ? 'es' : 's'}`;
 
 const PATHS = {
+  tools: '<path d="M3.500 9.500h17v10h-17zM8.500 9.500V6.500a1.500 1.500 0 0 1 1.500-1.500h4a1.500 1.500 0 0 1 1.500 1.500v3M3.500 13.500h6M14.500 13.500h6M9.500 12h5v3.500h-5z"/>',
   stats: '<path d="M4 20h16M8 16h8M6 20v-4M18 20v-4M10 12h4M8 16v-4h8v4M12 12V6"/>',
   plan: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',
   log: '<path d="M12 5v14M5 12h14"/>',
@@ -50,11 +51,10 @@ const PATHS = {
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
 // One icon for each kind of training, always shown with its name.
 const KIND_ICON = { limit: 'peak', project: 'peak', fingers: 'finger', easyfingers: 'finger', power: 'bolt', pe: 'flame', endurance: 'loop', test: 'gauge', volume: 'stack', technique: 'shoe', strength: 'bell', recovery: 'moon', hold: 'pause' };
-// One color for each icon, so the same thing looks the same on every screen. The name is always next to it.
-// Icons are colored lines. Only the plan phases are filled, so a filled box always means a phase.
-const HUE = { peak: 'violet', head: 'violet', finger: 'orange', hold: 'orange', beta: 'orange', timer: 'orange', bolt: 'yellow', compass: 'yellow', log: 'yellow', star: 'yellow', warn: 'yellow', flame: 'red', flag: 'red', loop: 'teal', move: 'teal', coach: 'teal', compare: 'teal', stack: 'green', wall: 'green', bars: 'green', grid: 'green', shoe: 'blue', camera: 'blue', plan: 'blue', stats: 'blue', bell: 'pink', user: 'pink', rope: 'pink', trophy: 'cyan', moon: 'indigo', book: 'indigo' };
-const chip = (ic, cls = '') => `<span class="kind h-${HUE[ic] || 'slate'} ${cls}">${icon(ic)}</span>`;
-const phaseIcon = key => chip(PHASE_ICON[key], 'fill');
+// Icons are plain lines. Color belongs to the plan phases, so a colored box always means a phase.
+const HUE = { stack: 'green', bell: 'pink', bolt: 'yellow', flame: 'red', peak: 'violet', trophy: 'cyan' };
+const chip = (ic, cls = '') => `<span class="kind ${cls}">${icon(ic)}</span>`;
+const phaseIcon = key => chip(PHASE_ICON[key], `fill h-${HUE[PHASE_ICON[key]]}`);
 const kindIcon = (i, cls = '') => chip(KIND_ICON[i.kind] || 'peak', cls);
 const PHASE_ICON = { base: 'stack', strength: 'bell', power: 'bolt', pe: 'flame', perform: 'peak', taper: 'trophy' };
 const tape = (g, cls = '') => `<span class="tape ${cls}"${hue(g)}>${esc(g)}</span>`;
@@ -96,7 +96,7 @@ const tileAct = (act, id, ic, title, sub) => `<button type="button" class="tile 
 const tiles = l => (l.filter(Boolean).length ? `<div class="tiles two">${l.filter(Boolean).join('')}</div>` : '');
 
 const newDraft = () => ({ attempts: 1, pitches: 1, wheel: false, name: '', notes: '', stars: null, photos: [], videos: [], open: false });
-const ui = { type: null, range: 'all', draft: newDraft(), start: null, folds: new Set(), setup: null, question: '', prof: null, cat: CATEGORIES[0], level: '', q: '', full: false, pairs: {}, rest: 180 };
+const ui = { type: null, range: 'all', draft: newDraft(), start: null, folds: new Set(), setup: null, question: '', prof: null, level: '', q: '', pairs: {}, rest: 180 };
 
 /* ---------- Plumbing ---------- */
 function commit(rerender = true) {
@@ -184,7 +184,7 @@ const reviewNote = () => { const n = toReview().length; return n ? `<a class="no
 const isNew = () => !state.sessions.length && !state.plan && !state.profile;
 const isAdult = () => (state.profile?.birth ? ageFrom(state.profile.birth, today()) >= 18 : !!state.profile?.adult);
 const vWelcome = () => `<section class="welcome"><div class="wall"><svg class="topo" viewBox="0 0 200 400" aria-hidden="true"><path d="M118 390C104 344 146 318 136 270S84 206 96 158s48-50 40-92S112 26 116 10"/>${[[118, 390], [136, 270], [96, 158], [136, 66], [116, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</svg></div>
-  <div class="intro"><h1 class="brand">${APP}</h1><p>Log your climbs. Train for the next grade.</p>
+  <div class="intro"><h1 class="brand">${APP}</h1><p class="slogan">${SLOGAN}</p><p>Your climbing log, plan and coach.</p>
   <a class="btn primary" href="#start">Get started</a><label class="btn glass">I have a backup<input type="file" accept=".json,application/json" data-file="restore" class="vh"></label></div></section>`;
 
 /* ---------- Getting started ---------- */
@@ -249,7 +249,7 @@ function thisWeek() {
   const cells = Array.from({ length: 7 }, (_, k) => {
     const d = addDays(from, k), did = logged.some(s => s.date === d) || items.some(i => i.date === d && i.status === 'done'), due = items.some(i => i.date === d && i.status === 'planned');
     const item = items.find(i => i.date === d && ['planned', 'done'].includes(i.status));
-    return `<li class="${did ? 'did' : due ? 'due' : ''}${d === now ? ' now' : ''}"><i class="${item && !did ? `h-${HUE[KIND_ICON[item.kind]] || 'slate'}` : ''}">${did ? icon('check') : item ? icon(KIND_ICON[item.kind]) : ''}</i><span aria-hidden="true">${fmt(d, { weekday: 'narrow' })}</span><span class="vh">${fmt(d, { weekday: 'long' })}: ${did ? 'trained' : due ? 'planned' : 'rest'}</span></li>`;
+    return `<li class="${did ? 'did' : due ? 'due' : ''}${d === now ? ' now' : ''}"><i>${did ? icon('check') : item ? icon(KIND_ICON[item.kind]) : ''}</i><span aria-hidden="true">${fmt(d, { weekday: 'narrow' })}</span><span class="vh">${fmt(d, { weekday: 'long' })}: ${did ? 'trained' : due ? 'planned' : 'rest'}</span></li>`;
   });
   const n = logged.length, climbs = logged.reduce((a, s) => a + s.climbs.length, 0), planned = items.filter(i => ['planned', 'done'].includes(i.status)).length;
   return `<section class="card week"><div class="cardhead"><h2>This week</h2><span class="fine">${planned ? `${items.filter(i => i.status === 'done').length} of ${planned} planned` : plural(n, 'session')}${climbs ? `, ${plural(climbs, 'climb')}` : ''}</span></div><ul>${cells.join('')}</ul></section>`;
@@ -579,25 +579,29 @@ const CAT_ICON = { 'Start here': 'compass', Footwork: 'shoe', Movement: 'move', 
 const CAT_SHORT = { 'Holds and grips': 'Holds', 'Walls and styles': 'Walls', 'Body and recovery': 'Recovery' };
 const topicById = id => TOPICS.find(t => t.id === id);
 function vTopic(id, from) {
-  const t = topicById(id), back = from ? `#item/${from}` : '#coach';
+  const t = topicById(id), back = !from ? '#coach' : from.startsWith('in-') ? `#library/${from.slice(3)}` : `#item/${from}`;
   if (!t) return `${head('Advice', '', back)}<p class="muted">This topic is no longer in the library</p>`;
   const on = state.saved.includes(t.id);
   return `${head(esc(t.t), `<button class="iconbtn save" data-act="save-topic" data-id="${t.id}" aria-pressed="${on}" aria-label="Save this topic">${icon('star')}</button>`, back)}<p class="muted lead">${esc(t.cat)} · ${LEVELS[t.level]}</p>${chunks(t.b)}
   <div class="list">${t.v?.length ? `<details><summary><span>Watch on YouTube<small>${plural(t.v.length, 'video')}</small></span>${icon('next')}</summary><div class="more">${links(t.v)}</div></details>` : ''}<details><summary><span>Read more<small>${plural(t.s.length, 'source')}</small></span>${icon('next')}</summary><div class="more">${links(t.s)}</div></details></div>`;
 }
-const topicRow = (t, sub) => `<a class="row" href="#topic/${t.id}"><span class="grow"><b>${esc(t.t)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${icon('next')}</a>`;
+const topicRow = (t, sub, from = '') => `<a class="row" href="#topic/${t.id}${from && `/in-${from}`}"><span class="grow"><b>${esc(t.t)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${icon('next')}</a>`;
 const levelPick = () => `<select id="topiclevel" aria-label="Level">${[['', 'Any level'], ...Object.entries(LEVELS).slice(1)].map(([v, t]) => `<option value="${v}" ${v === ui.level ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+const fits = t => !ui.level || t.level === 'all' || t.level === ui.level;
+const savedTopics = () => state.saved.map(topicById).filter(Boolean);
 const topicsHTML = () => {
-  const words = ui.q.toLowerCase().split(/\s+/).filter(w => w.length > 1), fits = t => !ui.level || t.level === 'all' || t.level === ui.level;
+  const words = ui.q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
   if (words.length) {
     const hits = TOPICS.filter(t => fits(t) && words.every(w => `${t.t} ${t.k} ${t.cat} ${t.b.join(' ')}`.toLowerCase().includes(w)));
-    return hits.length ? `<div class="list">${hits.map(t => topicRow(t, `${t.cat}${t.level === 'all' ? '' : `, ${LEVELS[t.level].toLowerCase()}`}`)).join('')}</div>` : '<p class="muted">Nothing matches. Try another word or any level.</p>';
+    return levelPick() + (hits.length ? `<div class="list">${hits.map(t => topicRow(t, `${t.cat}${t.level === 'all' ? '' : `, ${LEVELS[t.level].toLowerCase()}`}`)).join('')}</div>` : '<p class="muted">Nothing matches. Try another word or any level.</p>');
   }
-  const saved = state.saved.map(topicById).filter(Boolean), cats = [...CATEGORIES, ...(saved.length ? ['Saved'] : [])], cat = cats.includes(ui.cat) ? ui.cat : CATEGORIES[0];
-  const l = (cat === 'Saved' ? saved : TOPICS.filter(t => t.cat === cat)).filter(fits), show = ui.full || l.length <= 4 ? l : l.slice(0, 3);
-  return `<div class="tiles cats">${cats.map(c => `<button type="button" class="tile" data-act="cat" data-v="${c}" aria-pressed="${c === cat}">${chip(CAT_ICON[c])}<span>${CAT_SHORT[c] || c}</span></button>`).join('')}</div>
-  <div class="list" id="catlist" aria-label="${cat}">${show.map(t => topicRow(t, t.level === 'all' ? '' : LEVELS[t.level])).join('') || '<p class="solo muted">Nothing at this level here.</p>'}${show.length < l.length ? `<button type="button" class="row" data-act="cat-all"><span class="grow">See all ${l.length}</span>${icon('down')}</button>` : ''}</div>`;
+  return `<div class="tiles cats">${[...CATEGORIES, ...(savedTopics().length ? ['Saved'] : [])].map(c => `<a class="tile" href="#library/${c === 'Saved' ? 'saved' : CATEGORIES.indexOf(c)}">${chip(CAT_ICON[c])}<span>${CAT_SHORT[c] || c}</span></a>`).join('')}</div>`;
 };
+// One tile of the library, opened: every topic in it.
+function vLibrary(k) {
+  const cat = CATEGORIES[k], all = cat ? TOPICS.filter(t => t.cat === cat) : savedTopics(), l = all.filter(fits);
+  return `${head(cat || 'Saved', '', '#coach')}${all.length ? levelPick() : ''}<div class="list">${l.map(t => topicRow(t, t.level === 'all' ? '' : LEVELS[t.level], cat ? k : 'saved')).join('') || `<p class="solo muted">${all.length ? 'Nothing at this level here.' : 'Nothing saved yet. Open a topic and tap the star.'}</p>`}</div>`;
+}
 const barsHTML = l => l.map(r => `<div class="meter"><span class="py-g"${hue(r.grade)}>${r.grade}</span><span class="py-track"><i style="width:${Math.min(100, (r.have / r.need) * 100)}%"></i></span><span class="py-n">${r.have} of ${r.need}</span></div>`).join('');
 // One thing from the log: a line in the list that opens for the numbers, the reason and what to do.
 const insightHTML = i => `<details class="step"><summary>${chip(i.icon)}<span class="grow">${esc(i.title)}<small>${esc(i.sub)}</small></span>${icon('next')}</summary><div class="inside"><p>${esc(i.text)}</p>${i.bars ? `<div>${barsHTML(i.bars)}</div>${i.note ? `<p class="fine">${i.note}</p>` : ''}` : ''}${i.climbs ? `<div>${i.climbs.map(c => `<a class="row" href="#session/${esc(c.session)}">${tape(c.grade, 'sm')}<span class="grow"><b>${esc(c.name)}</b><small>${plural(c.tries, 'try').replace('trys', 'tries')}, last ${relative(c.date)}</small></span>${icon('next')}</a>`).join('')}</div>` : ''}
@@ -615,14 +619,14 @@ function vCoach() {
   return `${head('Coach')}
   ${p ? '' : '<a class="note" href="#start/1"><span>Set a goal to get coaching for every session</span><b>Set goal</b></a>'}
   <div class="cols"><div>${logTile(ins)}</div>
-  <div><section><h2>Advice library</h2><div class="find"><input type="search" id="topicq" value="${esc(ui.q)}" placeholder="Search topics" aria-label="Search advice">${levelPick()}</div><div id="topics">${topicsHTML()}</div></section></div>
-  <div class="span"><section><h2>Your tools</h2>${tiles([
+  <div><section><h2>Advice library</h2><input type="search" id="topicq" value="${esc(ui.q)}" placeholder="Search topics" aria-label="Search advice"><div id="topics">${topicsHTML()}</div></section></div>
+  <div class="span"><details class="weekfold toolbox" data-fold="tools"${ui.folds.has('tools') ? ' open' : ''}><summary>${chip('tools')}<span class="grow"><b>Toolbox</b><small>Videos, warm-up, AI and more</small></span>${icon('next')}</summary>${tiles([
     tileLink('#videos', 'camera', 'Videos', films ? plural(films, 'clip') : 'Review, compare'),
-    tileLink('#warmup', 'flame', 'My warm-up', state.warmup?.steps.length ? plural(state.warmup.steps.length, 'exercise') : `${EXERCISES.length} exercises`),
+    tileLink('#warmup', 'flame', 'Warm&#8209;up', state.warmup?.steps.length ? plural(state.warmup.steps.length, 'exercise') : `${EXERCISES.length} exercises`),
     ...bases.map(([goal, base], k) => layer(`base${k}`, 'bars', `Base for ${goal}`, 'Your sends', `<div class="stack">${barsHTML(base)}<p class="fine">Many coaches like a wide base below a goal. These counts are rough targets, not tested ones.</p></div>`)),
     forYou.length && layer('foryou', 'user', 'For you', plural(forYou.length, 'note'), `<div class="list">${forYou.map(n => `<details><summary><span>${esc(n.title)}</span>${icon('next')}</summary><p>${esc(n.text)}</p>${n.s?.length ? `<div class="more">${links(n.s)}</div>` : ''}</details>`).join('')}</div>`),
     tileAct('ask', '', 'coach', 'Ask an AI', 'With your data'),
-    layer('studies', 'book', 'Studies', 'Behind the plan', `<div class="stack"><div class="list"><div class="more pads">${links(SOURCES)}</div></div><p class="fine">Set counts and grade ranges are starting points, not medical advice.</p></div>`)])}</section></div></div>`;
+    layer('studies', 'book', 'Studies', 'Behind the plan', `<div class="stack"><div class="list"><div class="more pads">${links(SOURCES)}</div></div><p class="fine">Set counts and grade ranges are starting points, not medical advice.</p></div>`)])}</details></div></div>`;
 }
 
 /* ---------- Timer ---------- */
@@ -665,7 +669,7 @@ function vSettings() {
   ${standalone ? '' : `<section class="card"><h2>Put it on your Home Screen</h2><ol><li>Open this page in Safari</li><li>Tap Share, then Add to Home Screen</li><li>Open ${APP} from the new icon and log there</li></ol><p class="fine">The Home Screen app keeps its own data, separate from Safari. Install first, then start logging.</p></section>`}
   <div class="list">${row('Find your way', 'What each tab is for', 'href="#guide"')}</div>
   <div class="list">${state.sessions.some(s => s.demo) || !state.sessions.length || VERSION.endsWith('-test') ? row('Sample climbers', 'See how the plan changes', 'data-act="samples"') : ''}${state.sessions.some(s => s.demo) ? '<button class="row" data-act="undemo">Remove sample data</button>' : ''}<button class="row bad" data-act="wipe">Delete everything</button></div>
-  <p class="fine center">${APP} ${VERSION}</p>`;
+  <div class="about"><b class="brand">${APP}</b><p>${SLOGAN}</p><p class="fine">Version ${VERSION}</p></div>`;
 }
 
 /* ---------- Mountain Project import ---------- */
@@ -729,8 +733,6 @@ const A = {
   close: closeSheet,
   type: el => { ui.type = el.dataset.v; render(); },
   layer: el => { const [title, html] = layers.get(el.dataset.v) || []; if (title) openSheet(title, html); },
-  cat: el => { ui.cat = el.dataset.v; ui.full = false; $('#topics').innerHTML = topicsHTML(); $(`[data-act=cat][data-v="${CSS.escape(ui.cat)}"]`)?.focus({ preventScroll: true }); $('#catlist').scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' }); },
-  'cat-all': () => { ui.full = true; $('#topics').innerHTML = topicsHTML(); $('#catlist .row').focus({ preventScroll: true }); },
   'save-topic': el => { const id = el.dataset.id, on = !state.saved.includes(id); state.saved = on ? [...state.saved, id] : state.saved.filter(x => x !== id); commit(); toast(on ? 'Saved. Find it under Saved in the library.' : 'Removed from saved'); },
   ask: () => openSheet('Ask an AI coach', `<div class="stack">${chunks(['This copies your goal, plan, age, injuries and last eight sessions with your question. Paste it into Claude or any assistant.', 'Nothing is sent from this app.'])}${field('Your question', `<textarea id="question" rows="3" placeholder="What should I change this month?">${esc(ui.question)}</textarea>`)}<button class="btn primary" data-act="copy-ai">Copy question with my data</button></div>`),
   adult: el => {
@@ -1063,7 +1065,7 @@ const readProfile = t => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.draft) ui.draft[t.dataset.draft] = t.value;
-  else if (['topicq', 'topiclevel'].includes(t.id)) { ui[{ topicq: 'q', topiclevel: 'level' }[t.id]] = t.value; $('#topics').innerHTML = topicsHTML(); }
+  else if (['topicq', 'topiclevel'].includes(t.id)) { ui[{ topicq: 'q', topiclevel: 'level' }[t.id]] = t.value; if ($('#topics')) $('#topics').innerHTML = topicsHTML(); else render(); if (t.id === 'topiclevel') $('#topiclevel')?.focus({ preventScroll: true }); }
   else if (t.id === 'warmname') { state.warmup ??= { name: '', steps: [], on: true }; state.warmup.name = t.value; save(); }
   else if (t.form?.dataset.form === 'profile' && ui.prof) readProfile(t);
   else if (t.id === 'coverpos') { state.cover.pos = +t.value; $$('img.bg').forEach(b => { b.style.objectPosition = `${t.value}% ${t.value}%`; }); save(); }
@@ -1091,11 +1093,11 @@ document.addEventListener('change', e => { if (e.target.dataset.file) takeFiles(
 
 const route = () => (location.hash.slice(1) || 'stats').split('/');
 const go = r => { if (location.hash === `#${r}`) render(true); else location.hash = r; };
-const VIEWS = { stats: vStats, history: vHistory, review: vReview, log: vLog, session: vSession, plan: vPlan, setup: vSetup, item: vItem, coach: vCoach, timer: vTimer, settings: vSettings, profile: vProfile, warmup: vWarmup, injury: vInjury, topic: vTopic, start: vStart, ready: vReady, guide: vGuide,
+const VIEWS = { stats: vStats, history: vHistory, review: vReview, log: vLog, session: vSession, plan: vPlan, setup: vSetup, item: vItem, coach: vCoach, timer: vTimer, settings: vSettings, profile: vProfile, warmup: vWarmup, injury: vInjury, topic: vTopic, library: vLibrary, start: vStart, ready: vReady, guide: vGuide,
   videos: () => `${head('Videos', '', '#coach')}${clipTools.clipsView()}`, clip: id => `${head(clipTools.clipTitle(id), '', '#videos')}${clipTools.clipView(id)}`,
   compare: (a, b) => `${head('Compare tries', '', `#clip/${esc(a)}`)}${clipTools.compareView(a, b)}`, beta: id => `${head('Beta card', '', betaBack(id))}${clipTools.betaView(id)}` };
 const betaBack = id => { const s = state.sessions.find(x => x.climbs.some(c => c.id === id)); return s ? (s.id === state.activeId ? '#log' : `#session/${s.id}`) : '#videos'; };
-const TAB_OF = { history: 'stats', review: 'stats', session: 'stats', settings: 'stats', profile: 'stats', setup: 'plan', item: 'plan', injury: 'plan', warmup: 'plan', topic: 'coach', start: 'stats', ready: 'plan', guide: 'stats', videos: 'coach', clip: 'coach', compare: 'coach', beta: 'coach' };
+const TAB_OF = { history: 'stats', review: 'stats', session: 'stats', settings: 'stats', profile: 'stats', setup: 'plan', item: 'plan', injury: 'plan', warmup: 'plan', topic: 'coach', library: 'coach', start: 'stats', ready: 'plan', guide: 'stats', videos: 'coach', clip: 'coach', compare: 'coach', beta: 'coach' };
 function centre(smooth) {
   for (const s of $$('.strip')) {
     const b = $('[aria-pressed=true]', s);

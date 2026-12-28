@@ -4,14 +4,15 @@ Every release, newest first. The version matches the git tag.
 
 ## Unreleased
 
-- The app shows the name Edge. Your saved data, backups and the web address keep working as before.
+- The app shows the name EDGE, with the slogan "Hone your edge." Your saved data, backups and the web address keep working as before.
 - A new start: build a plan, log climbs or explore with sample data. Building a plan asks only what the plan needs, one step at a time, and ends on your first week.
 - One "I am 18 or over" switch replaces the date of birth in the plan questions. A date of birth in your profile still wins.
-- Every kind of training has its own icon and color, the same on every screen. Icons are larger colored lines, and only the plan phases are filled. New climbing shoe and finger strength icons.
+- Every kind of training has its own icon, the same on every screen. Icons are larger. Only the plan phases have color.
+- Grades are plain text in their own color instead of a ticket. A grade you have not sent yet is gray. New climbing shoe and finger strength icons.
 - Session pages list numbered steps that open for detail. Why, focus, related advice and changes are tiles.
 - The Plan opens on this week. The rest is grouped by phase, each with its own icon, with the weeks inside.
 - From your log is one tile that names what to work on. It opens to a list, and each line opens to your numbers, the reason and related advice. New in the list: the next grade up, sends by grade, and climbs you have not sent yet.
-- The Coach has a grid of topics, tiles for tools, and topics split into short pieces. Nothing was removed.
+- The Coach has nine topic tiles that each open their own page, one Toolbox tile, and topics split into short pieces. Nothing was removed.
 - Videos: play a clip slowly or one picture at a time, mark the first move and the end, and note how the try ended and what to do next.
 - Compare two tries side by side from the first move, or your try with a clip from Photos.
 - Beta card: number the holds on a picture, with a hand or foot and a note for each move. The note box is above the picture, and a dot marks holds that have one. Beta cards are part of backups. Press and hold for a magnifier that helps you place a hold exactly.
