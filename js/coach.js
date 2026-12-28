@@ -2,6 +2,7 @@ import { gradeIndex, gradeAt, isSend, counted, firstTry, STATUS } from './grades
 import { addDays, diffDays, weekday } from './dates.js';
 import { assess, itemTitle, goalsOf, discLabel, ropeName, logTypesOf, PHASES, LOADS } from './plan.js';
 import { ageFrom } from './profile.js';
+import { WHY } from './store.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -13,6 +14,15 @@ export function goalBase(sessions, inp) {
   return BASE.map((need, k) => ({ i: g - 1 - k, need })).filter(r => r.i >= 0)
     .map(r => ({ grade: gradeAt(inp.type, r.i), need: r.need, have: idx.filter(x => x === r.i).length }));
 }
+
+// The last ten falls you reviewed on video, and what you most often said went first.
+export function fallStats(sessions) {
+  const falls = sessions.flatMap(s => s.climbs.flatMap(c => (c.videos || []).filter(v => v.result === 'fell' && v.why).map(v => ({ why: v.why, date: s.date, at: c.at || 0 }))))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at).slice(0, 10);
+  const count = Object.keys(WHY).map(k => [k, falls.filter(f => f.why === k).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
+  return { n: falls.length, count, top: count.find(([k]) => k !== 'unsure')?.[0] || null };
+}
+const FELL = { foot: ['a foot came off', 'silent-feet'], hand: ['a hand came off', 'grip-economy'], swing: ['you swung off', 'straight-arms'], pump: ['you were pumped', 'pump'], nerves: ['nerves got in the way', 'fear'] };
 
 export function insights(state, now) {
   const out = [], add = (tone, title, text, act) => out.push({ tone, title, text, act });
@@ -39,6 +49,8 @@ export function insights(state, now) {
       else add('good', `Your ${label} mix`, `${Math.round(first * 100)}% first try and ${Math.round((sends.length / climbs.length) * 100)}% sent over the last six weeks.`);
     }
   }
+  const falls = fallStats(state.sessions), most = falls.count.find(([k]) => k === falls.top)?.[1] || 0;
+  if (falls.n >= 5 && most / falls.n >= .5) add('info', `${most} of your last ${falls.n} reviewed falls: ${FELL[falls.top][0]}`, 'This counts what you tapped after each fall. It shows a pattern, not a proven cause.', { act: 'topic', v: FELL[falls.top][1], label: 'Read the related advice' });
   if (plan) {
     // The same weekday keeps falling through: the schedule is the problem, not the climber.
     const byDay = {};

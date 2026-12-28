@@ -22,7 +22,7 @@ export const putPhoto = p => run('readwrite', s => s.put(p));
 export const getPhoto = id => run('readonly', s => s.get(id));
 const keys = () => run('readonly', s => s.getAllKeys());
 
-async function jpeg(src, w, h, max = 1400) {
+export async function jpeg(src, w, h, max = 1400) {
   const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);

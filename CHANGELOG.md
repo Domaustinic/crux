@@ -2,6 +2,23 @@
 
 Every release, newest first. The version matches the git tag.
 
+## Unreleased
+
+- The app shows the name Edge. Your saved data, backups and the web address keep working as before.
+- A new start: build a plan, log climbs or explore with sample data. Building a plan asks only what the plan needs, one step at a time, and ends on your first week.
+- One "I am 18 or over" switch replaces the date of birth in the plan questions. A date of birth in your profile still wins.
+- Every kind of training has its own icon.
+- Session pages list numbered steps that open for detail. Why, focus, related advice and changes are tiles.
+- The Plan opens on this week. Later weeks fold away, and the background sits in tiles.
+- The Coach has a grid of topics, tiles for tools, and topics split into short pieces. Nothing was removed.
+- Videos: play a clip slowly or one picture at a time, mark the first move and the end, and note how the try ended and what to do next.
+- Compare two tries side by side from the first move, or your try with a clip from Photos.
+- Beta card: number the holds on a picture, with a hand or foot and a note for each move. Beta cards are part of backups.
+- Picture sheet: twelve stills from a clip on one page.
+- After five reviewed falls, the Coach tells you if one reason keeps coming back.
+- Find your way: one page that says what each tab is for.
+- Two columns on iPad and other wide screens.
+
 ## 1.2.0 (December 25, 2026)
 
 - Import your ticks from a Mountain Project CSV file. You see a preview first, ticks already in Crux are skipped, and one tap undoes the whole import.

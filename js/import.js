@@ -1,4 +1,5 @@
 // Reads a Mountain Project ticks export into new sessions. Pure: saving is up to the caller.
+import { APP } from './name.js';
 import { BOULDER, SPORT } from './grades.js';
 import { isDate, today } from './dates.js';
 
@@ -80,7 +81,7 @@ export function importTicks(text, sessions, { uid, batch }) {
     const skip = why => skipped.push({ line: i + 2, route: name.slice(0, 120), why });
     if (!isDate(date)) return skip('The date is missing or wrong');
     if (date > today()) return skip('The date is in the future');
-    if (!grade) return skip(rating.trim() ? `No matching grade in Crux: ${rating.trim().slice(0, 20)}` : 'No grade given');
+    if (!grade) return skip(rating.trim() ? `No matching grade in ${APP}: ${rating.trim().slice(0, 20)}` : 'No grade given');
 
     const style = get('Style').trim(), lead = get('Lead Style').trim(), url = get('URL').trim();
     const route = url.match(/\/route\/(\d+)/)?.[1] ?? name.toLowerCase();

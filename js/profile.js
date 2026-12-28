@@ -44,13 +44,14 @@ export function ageFrom(birth, now) {
 
 export function profileRules(profile, years, now) {
   const p = profile || {}, age = ageFrom(p.birth, now), notes = [];
-  const group = age === null ? null : age < TEEN ? 'child' : age < ADULT ? 'teen' : age < OLDER ? 'adult' : 'older';
+  // Someone who only confirmed they are 18 or over gets the adult plan. A date of birth always wins.
+  const group = age === null ? (p.adult === true ? 'adult' : null) : age < TEEN ? 'child' : age < ADULT ? 'teen' : age < OLDER ? 'adult' : 'older';
   const minor = group === 'child' || group === 'teen';
   const note = (id, use, title, text, ...s) => notes.push({ id, title, text, use, s });
   let climbed = num(years);
   if (climbed !== null && age !== null && climbed > age) climbed = null;
 
-  if (age === null) note('age-missing', 'coach', 'Add your birth date', 'Climbers under 18 get a different plan because their finger bones are still growing. Until you add a valid birth date, this plan leaves out hangboard work, small-edge crimping, explosive moves and added weights.', S.bmcCampus, S.uiaa);
+  if (group === null) note('age-missing', 'coach', 'Add your birth date', 'Climbers under 18 get a different plan because their finger bones are still growing. Until you add a valid birth date, this plan leaves out hangboard work, small-edge crimping, explosive moves and added weights.', S.bmcCampus, S.uiaa);
 
   if (minor) {
     note('growth-plates', 'plan', 'Your fingers are still growing', 'This plan leaves out hangboard work, small-edge crimping and explosive or campus-style moves until you are 18. Growing bone is weakest at the growth plate, and climbing can injure it in the fingers. The BMC and UIAA advise against dynamic or feet-off campusing under 18. Climbing doctors also advise waiting to train with added weight until the growth plates close. The app cannot see your growth plates, so it leaves out all hangs, which is more cautious than the sources. This is caution, not proof: one study of injured young climbers found no clear link with campus boards, added weight or training hours.', S.bmcCampus, S.bmcGrowth, S.registry, S.youthInjury);

@@ -10,7 +10,7 @@ export const mustSeeFirst = inp => (inp.injuries || []).map(injuryById).filter(i
 export function limitsFor(inp, profile, now) {
   const p = profileRules(profile || {}, inp.years, now), chosen = (inp.injuries || []).map(injuryById).filter(Boolean);
   // Age unknown: they may still be growing, so stay on the careful side until they say.
-  const aged = p.age === null ? ['hang', 'crimp', 'dynamic'] : p.omit;
+  const aged = p.group === null ? ['hang', 'crimp', 'dynamic'] : p.omit;
   const omit = new Set([...aged, ...chosen.flatMap(i => (i.first && inp.cleared ? i.omit.filter(t => t !== 'climb') : i.omit)), ...((inp.injuries || []).includes('custom') ? inp.customInjury?.omit || [] : [])]);
   const names = [...chosen.map(i => i.name), ...((inp.injuries || []).includes('custom') ? [inp.customInjury?.name || 'your injury'] : [])];
   return {

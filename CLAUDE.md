@@ -1,4 +1,4 @@
-# Crux
+# Crux (shown as Edge)
 
 Offline climbing log, training planner and advice library. Mobile-first PWA for iPhone. Plain HTML, CSS and ES modules: no build step, dependencies, account or server.
 
@@ -29,7 +29,9 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 | `js/rules.js` | Turns profile + injuries into plan limits (`limitsFor`, `withLimits`, `refit`) |
 | `js/profile.js`, `js/injuries.js`, `js/warmup.js`, `js/library.js` | Researched content |
 | `js/import.js` | Mountain Project CSV: reading, grade matching, duplicates (tests in `tests/import.js`) |
-| `js/coach.js` | Insights from the log, copyable AI prompt |
+| `js/coach.js` | Insights from the log (`fallStats` counts reviewed falls), copyable AI prompt |
+| `js/clips.js` | Video tools: review, compare, beta card, picture sheet. Its actions are added to `A` |
+| `js/text.js`, `js/name.js` | Splits a text into title and rest; the visible app name |
 | `js/grades.js`, `js/dates.js`, `js/charts.js`, `js/timer.js`, `js/photos.js`, `js/theme.js` | Small helpers |
 | `sw.js` | Offline cache |
 
@@ -40,6 +42,10 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 - **Storage:** `localStorage` holds `crux.v1` (data), `crux.theme` and `crux.grades`. Photos are in IndexedDB (`crux-photos`), videos in their own database (`crux-videos`), unshrunk and never in backups. A climb's `videos` entry points to its still in `crux-photos`. `state.cover` is the Dashboard photo. Every photo id must be in `usedPhotos()`, or it is deleted at the next launch.
 - **New saved fields must be added to `clean()` in `store.js`**, or they vanish on the next load. Old saves and backups must still load.
 - **Imported climbs** carry `src` (used to skip duplicates), and their sessions share a `batch` (used to undo). A climb with `review: true` never counts: use `isSend` or `counted` from `grades.js`.
+- **Name:** only what people see is "Edge" (`APP` in `name.js`, `index.html`, manifest). Storage keys, the backup marker `app: 'crux'`, databases and the address stay "crux", or saved data is lost.
+- **Layers:** `layer(key, icon, title, sub, html)` makes a tile that opens a sheet. `chunks([...])` splits long text. Never shorten advice to fit: move it a layer down. Warnings (`stop`, `leave`, holds) stay visible.
+- **Start:** `#start` and `#start/N` ask the questions in `START`, and `#setup` is Edit plan. `profile.adult` is the 18+ switch; a birth date wins over it. Sample data sets `plan.demo`.
+- **Clips:** `clips.js` keeps the video element across renders (`mount`). Review fields live on the clip (`first`, `end`, `result`, `why`, `next`, `diff`), the beta card on the climb (`beta`). A clip chosen from Photos to compare is never saved.
 - **Session types** are in `TYPES` (`boulder`, `sport`, `trad`). Trad uses the sport grades. Rope climbs have `pitches` (1 to 100). Onsight and flash both count as first try (`firstTry`).
 - **Dates** are local `YYYY-MM-DD` strings. Use the helpers in `dates.js`.
 - **Security policy** in `index.html` allows no inline scripts and no outside requests.
@@ -64,4 +70,4 @@ The Claude desktop app's built-in browser can't register the offline worker on t
 
 Version 1.2.0: stars, Mountain Project CSV import, a time for each weekday, onsight, trad sessions and plans, pitches. Tried on a real iPhone over Wi-Fi. Not yet done: calendar import on a phone, VoiceOver, extra-large text. Nobody has watched the linked videos; only their titles and channels were checked.
 
-Next: 1.3 (video coach), on the `video-coach` branch and still being tested.
+Next: the clean update with video tools, on `claude/project-thread-llzupw`, waiting for the user's review. The automatic video coach (`video-coach` branch) is on hold and must not ship.

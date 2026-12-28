@@ -2,6 +2,7 @@ import { gradesFor, isRope, STATUS, TYPES } from './grades.js';
 import { isDate, today } from './dates.js';
 import { KINDS, PHASES, LOADS } from './plan.js';
 import { upgradeInput } from './rules.js';
+import { APP } from './name.js';
 
 const KEY = 'crux.v1';
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -11,6 +12,21 @@ const str = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 const isId = v => typeof v === 'string' && /^[\w-]{1,80}$/.test(v);
 const id = v => (isId(v) ? v : uid());
 const int = (v, lo, hi, dflt) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, Math.round(+v))) : dflt);
+
+// What a climber noted about a clip. first and end are seconds into it.
+export const RESULTS = { sent: 'Sent', fell: 'Fell', off: 'Stepped off' };
+export const WHY = { foot: 'Foot', hand: 'Hand', swing: 'Swing', pump: 'Pumped', nerves: 'Nerves', unsure: 'Not sure' };
+export const LIMBS = { lh: 'Left hand', rh: 'Right hand', lf: 'Left foot', rf: 'Right foot' };
+const secs = v => (typeof v === 'number' && v >= 0 && v <= 3600 ? v : null);
+const cleanClip = v => ({
+  id: v.id, secs: int(v.secs, 0, 3600, 0), size: int(v.size, 0, 1e11, 0), still: isId(v.still) ? v.still : null,
+  ...(secs(v.first) !== null && { first: v.first }), ...(secs(v.end) !== null && { end: v.end }),
+  ...(Object.hasOwn(RESULTS, v.result) && { result: v.result }), ...(Object.hasOwn(WHY, v.why) && { why: v.why }),
+  ...(str(v.next, 200) && { next: str(v.next, 200) }), ...(str(v.diff, 200) && { diff: str(v.diff, 200) }),
+});
+// Holds marked on a picture. x and y run from 0 to 1 across it, so any screen size works.
+const part = v => typeof v === 'number' && v >= 0 && v <= 1;
+const cleanBeta = b => (isId(b?.photo) ? { beta: { photo: b.photo, holds: (Array.isArray(b.holds) ? b.holds : []).filter(h => part(h?.x) && part(h?.y)).slice(0, 60).map(h => ({ x: h.x, y: h.y, limb: Object.hasOwn(LIMBS, h.limb) ? h.limb : 'rh', note: str(h.note, 80) })) } } : {});
 
 const routeLink = v => (str(v, 200).startsWith('https://www.mountainproject.com/') ? str(v, 200) : '');
 
@@ -29,7 +45,7 @@ function cleanSession(s) {
         name: str(c.name, 120), notes: str(c.notes), at: int(c.at, 0, 1e14, null),
         stars: Number.isInteger(c.stars) && c.stars >= 1 && c.stars <= 5 ? c.stars : null, orig: str(c.orig, 20), url: routeLink(c.url), tag: str(c.tag, 80), src: str(c.src, 160), ...(c.review === true && { review: true }),
         photos: (Array.isArray(c.photos) ? c.photos : []).filter(isId),
-        videos: (Array.isArray(c.videos) ? c.videos : []).filter(v => isId(v?.id)).map(v => ({ id: v.id, secs: int(v.secs, 0, 3600, 0), size: int(v.size, 0, 1e11, 0), still: isId(v.still) ? v.still : null })),
+        videos: (Array.isArray(c.videos) ? c.videos : []).filter(v => isId(v?.id)).map(cleanClip), ...cleanBeta(c.beta),
       })),
   };
 }
@@ -46,7 +62,7 @@ function cleanInjuries(raw) {
 }
 const num = (v, lo, hi) => (typeof v === 'number' && v >= lo && v <= hi ? v : null);
 const cleanProfile = p => (p && typeof p === 'object' ? {
-  name: str(p.name, 60), birth: isDate(p.birth) ? p.birth : null, sex: ['female', 'male'].includes(p.sex) ? p.sex : null, heightCm: num(p.heightCm, 60, 260), weightKg: num(p.weightKg, 10, 300), spanCm: num(p.spanCm, 60, 280),
+  name: str(p.name, 60), ...(p.adult === true && { adult: true }), birth: isDate(p.birth) ? p.birth : null, sex: ['female', 'male'].includes(p.sex) ? p.sex : null, heightCm: num(p.heightCm, 60, 260), weightKg: num(p.weightKg, 10, 300), spanCm: num(p.spanCm, 60, 280),
   photo: typeof p.photo === 'string' && /^[\w-]{1,80}$/.test(p.photo) ? p.photo : null, units: p.units === 'metric' ? 'metric' : 'imperial',
 } : null);
 const cleanWarmup = w => (w && Array.isArray(w.steps) ? {
@@ -69,7 +85,7 @@ function cleanPlan(p) {
   const time = (t, d) => (/^\d{2}:\d{2}$/.test(t) ? t : d);
   return {
     id: id(p.id), phases: (Array.isArray(p.phases) ? p.phases : []).filter(x => PHASES[x?.key]).map(x => ({ key: str(x.key, 20), from: int(x.from, 0, 500, 0), to: int(x.to, 0, 500, 0) })),
-    weeks: int(p.weeks, 1, 500, 1),
+    weeks: int(p.weeks, 1, 500, 1), ...(p.demo === true && { demo: true }),
     ...(Array.isArray(p.track) && { track: p.track.map(t => int(t, 0, 500, 0)) }),
     input: {
       type: hybrid ? 'hybrid' : type, goal: n.goal, current: n.current, ...(hybrid && { goal2: n.goal2, current2: n.current2, rope: ['sport', 'trad', 'both'].includes(n.rope) ? n.rope : 'sport', ...(['boulder', 'sport'].includes(n.early?.type) && isDate(n.early.date) && n.early.date < n.target && { early: { type: n.early.type, date: n.early.date } }) }), start: n.start, target: n.target,
@@ -89,7 +105,7 @@ function cleanPlan(p) {
 }
 
 export function clean(raw) {
-  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sessions)) throw new Error('Not a Crux backup');
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sessions)) throw new Error(`Not a backup from ${APP}`);
   const sessions = raw.sessions.map(cleanSession).filter(Boolean);
   const lastGrade = {};
   for (const t of Object.keys(TYPES)) if (gradesFor(t).includes(raw.lastGrade?.[t])) lastGrade[t] = raw.lastGrade[t];

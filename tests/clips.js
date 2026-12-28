@@ -1,0 +1,69 @@
+// Run from the project folder: jsc -m tests/clips.js
+globalThis.localStorage ??= { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
+globalThis.structuredClone ??= o => JSON.parse(JSON.stringify(o));
+const S = await import('../js/store.js');
+const C = await import('../js/coach.js');
+const R = await import('../js/rules.js');
+const { split } = await import('../js/text.js');
+const { APP } = await import('../js/name.js');
+const { TOPICS } = await import('../js/library.js');
+const V = await import('../js/clips.js');
+const log = globalThis.print ?? console.log;
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; log('FAIL ' + m); } };
+const same = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: ${JSON.stringify(a)}`);
+const reload = raw => S.clean(JSON.parse(JSON.stringify(raw)));
+const climb = (videos, o) => ({ id: 'c1', name: '', grade: 'V3', status: 'project', attempts: 2, photos: [], videos, ...o });
+const ses = (climbs, o) => ({ id: 's1', date: '2026-01-02', type: 'boulder', climbs, ...o });
+const one = c => reload({ sessions: [ses([c])] }).sessions[0].climbs[0];
+
+// Saved clip notes
+const full = { id: 'v1', secs: 12, size: 9, still: 'p1', first: 1.25, end: 9.5, result: 'fell', why: 'foot', next: 'Right foot first', diff: 'Hips closer' };
+same(one(climb([full])).videos[0], full, 'clip notes survive a reload');
+same(one(climb([{ id: 'v1', secs: 12, size: 9, still: null }])).videos[0], { id: 'v1', secs: 12, size: 9, still: null }, 'old clips are unchanged');
+same(one(climb([{ id: 'v1', secs: 1, size: 1, still: null, first: -1, end: 'x', result: 'toString', why: 'constructor', next: 5 }])).videos[0], { id: 'v1', secs: 1, size: 1, still: null }, 'bad clip notes are dropped');
+same(one(climb([{ ...full, next: 'x'.repeat(500) }])).videos[0].next.length, 200, 'long note is cut');
+const beta = { photo: 'p1', holds: [{ x: .5, y: .25, limb: 'lh', note: 'Side pull' }] };
+same(one(climb([], { beta })).beta, beta, 'beta survives a reload');
+ok(!('beta' in one(climb([], { beta: { photo: '../x', holds: [] } }))) && !('beta' in one(climb([]))), 'no beta without a picture');
+same(one(climb([], { beta: { photo: 'p1', holds: [{ x: 2, y: 0 }, { x: 0, y: 1, limb: 'toString', note: 3 }, null] } })).beta.holds, [{ x: 0, y: 1, limb: 'rh', note: '' }], 'bad holds are dropped');
+
+// 18 or over
+const inp = { years: 5, injuries: [] }, now = '2026-06-01';
+same(R.limitsFor(inp, {}, now).omit, ['crimp', 'hang', 'dynamic'], 'unknown age stays careful');
+same([R.limitsFor(inp, { adult: true }, now).omit, R.limitsFor(inp, { adult: true }, now).forAge], [[], false], 'confirmed adult has no age limits');
+ok(R.limitsFor(inp, { adult: true, birth: '2012-01-01' }, now).youth && R.limitsFor(inp, { adult: true, birth: '2012-01-01' }, now).omit.length === 3, 'a birth date under 18 beats the tick');
+same(R.limitsFor(inp, { adult: 'yes' }, now).omit.length, 3, 'only true counts');
+same([reload({ sessions: [], profile: { adult: true } }).profile.adult, 'adult' in reload({ sessions: [], profile: { adult: 1 } }).profile], [true, false], 'adult is saved');
+
+// Falls
+const fell = (why, k) => ses([climb([{ ...full, id: `v${k}`, why }])], { id: `s${k}`, date: `2026-01-${String(k + 1).padStart(2, '0')}` });
+const falls = ['hand', 'hand', 'foot', 'foot', 'foot', 'unsure', 'foot', 'foot', 'foot', 'hand', 'foot', 'foot'].map(fell);
+same(C.fallStats(falls), { n: 10, count: [['foot', 8], ['hand', 1], ['unsure', 1]], top: 'foot' }, 'last ten falls');
+same(C.fallStats([]), { n: 0, count: [], top: null }, 'no falls');
+same(C.fallStats([fell('unsure', 1)]).top, null, 'not sure is never the top reason');
+const tips = l => C.insights({ sessions: l, plan: null }, '2026-01-20').filter(i => i.act?.act === 'topic');
+same([tips(falls).length, tips(falls)[0].title, tips(falls.slice(0, 4)).length], [1, '8 of your last 10 reviewed falls: a foot came off', 0], 'fall insight needs five');
+for (const why of Object.keys(S.WHY).filter(k => k !== 'unsure')) ok(TOPICS.some(t => t.id === tips([1, 2, 3, 4, 5].map(k => fell(why, k)))[0]?.act.v), `topic for ${why}`);
+
+// Choosing and lining up two clips
+const v = id => ({ id, secs: 10, size: 1, still: null });
+const lib = [ses([climb([v('a'), v('b')], { name: 'Arete' })]), ses([climb([v('c')], { id: 'c2', name: 'arete ' }), climb([v('d')], { id: 'c3' })], { id: 's2', date: '2026-02-01' })];
+same(V.others(lib, 'a').map(x => x.v.id), ['b', 'c', 'd'], 'same climb first, then same name and grade');
+same(V.others(lib, 'zz').map(x => x.v.id).length, 4, 'unknown clip lists all');
+same(V.span([{ first: 2, dur: 10 }, { first: 0, dur: 5 }]), 8, 'span runs to the longer one');
+same([V.at({ first: 2, dur: 10 }, 3), V.at({ first: 2, dur: 10 }, 99), V.at({ first: 0, dur: 5 }, -1)], [5, 10, 0], 'place in a clip');
+same([V.stamp(0), V.stamp(4.26), V.stamp(59.97), V.stamp(75.5)], ['0:00.0', '0:04.3', '1:00.0', '1:15.5'], 'time text');
+same(V.shots(2, 10, 5), [2, 4, 6, 8, 10], 'pictures spread evenly');
+
+// Text pieces use only the source words
+same(split('Common mistake: copying others. They rest more.'), ['Common mistake', 'Copying others. They rest more.'], 'label');
+same(split('Go up to 5.10 first. Then stop.'), ['Go up to 5.10 first.', 'Then stop.'], 'grades do not end a sentence');
+same(split('One sentence.'), ['One sentence.', ''], 'one sentence');
+const words = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+ok(TOPICS.every(t => t.b.every(b => words(split(b).join(' ')) === words(b))), 'no word is lost in any topic');
+
+// The name
+const read = globalThis.read ?? globalThis.readFile;
+if (read) ok(read('index.html').includes(`<title>${APP}</title>`) && JSON.parse(read('manifest.webmanifest')).short_name === APP, 'the name matches everywhere');
+log(`clips: ${pass} passed, ${fail} failed.`);
