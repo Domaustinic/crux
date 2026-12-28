@@ -74,6 +74,22 @@ const stuck = [tried('A', 'project', '2026-01-09')], about = p => C.insights({ s
 ok(about(null), 'still to send is listed');
 for (const i of C.insights({ sessions: [...falls, ...stuck], plan: null }, '2026-01-20')) ok(i.icon && i.sub && (!i.topic || TOPICS.some(t => t.id === i.topic)), `parts of ${i.title}`);
 
+// Sample climbers: every plan builds, survives a reload and differs from the others
+const M = await import('../js/samples.js'), usual = { minutes: 90, time: '18:00', years: 0, weakness: 'none', weakText: '', weakFocus: 'technique', injuries: [], customInjury: { name: '', omit: [] }, cleared: false, hangboard: false, weights: false };
+const all = M.SAMPLES.map(x => [x, M.sample(x.id, '2026-12-27', usual, i => R.withLimits(i, { adult: true }, '2026-12-27'))]);
+for (const [x, m] of all) {
+  const back = reload({ sessions: m.sessions, plan: m.plan });
+  ok(back.plan.demo && back.plan.id === `demo-${x.id}` && back.plan.items.length === m.plan.items.length && back.sessions.length === m.sessions.length, `${x.name} reloads`);
+  same(back.sessions.flatMap(s => s.climbs).length, m.sessions.flatMap(s => s.climbs).length, `${x.name}: every grade is real`);
+  ok(m.sessions.every(s => s.demo && s.date < '2026-12-27'), `${x.name}: marked as sample, in the past`);
+  ok(C.insights({ sessions: m.sessions, plan: m.plan }, '2026-12-27').every(i => i.icon && i.sub && !/undefined|NaN/.test(i.title + i.text + i.sub)), `${x.name}: coach`);
+}
+same(new Set(all.map(([, m]) => m.plan.items.map(i => i.kind + i.date).join())).size, M.SAMPLES.length, 'every sample plan is different');
+const by = id => all.find(([x]) => x.id === id)[1].plan;
+ok(by('hold').input.load.hold && by('elbow').input.load.omit.length && !by('elbow').input.load.hold && by('hybrid').input.early, 'injury, hold and two dates');
+ok(R.refit(by('halfway'), { ...by('halfway').input, days: [2, 4] }, '2026-12-27').demo, 'an adjusted sample stays a sample');
+ok(['done', 'missed', 'planned'].every(k => by('halfway').items.some(i => i.status === k)), 'a plan under way');
+
 // Text pieces use only the source words
 same(split('Common mistake: copying others. They rest more.'), ['Common mistake', 'Copying others. They rest more.'], 'label');
 same(split('Go up to 5.10 first. Then stop.'), ['Go up to 5.10 first.', 'Then stop.'], 'grades do not end a sentence');

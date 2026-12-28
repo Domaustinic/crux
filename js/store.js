@@ -110,7 +110,7 @@ export function clean(raw) {
   const lastGrade = {};
   for (const t of Object.keys(TYPES)) if (gradesFor(t).includes(raw.lastGrade?.[t])) lastGrade[t] = raw.lastGrade[t];
   return {
-    ...empty(), sessions, plan: cleanPlan(raw.plan), profile: cleanProfile(raw.profile), warmup: cleanWarmup(raw.warmup), lastGrade,
+    ...empty(), sessions, plan: cleanPlan(raw.plan), ownPlan: cleanPlan(raw.ownPlan), profile: cleanProfile(raw.profile), warmup: cleanWarmup(raw.warmup), lastGrade,
     saved: [...new Set((Array.isArray(raw.saved) ? raw.saved : []).filter(x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x)))].slice(0, 200),
     lastBackup: isDate(raw.lastBackup) ? raw.lastBackup : null,
     cover: isId(raw.cover?.photo) ? { photo: raw.cover.photo, pos: int(raw.cover.pos, 0, 100, 50) } : null,
@@ -155,21 +155,3 @@ export function toCSV(sessions) {
   return '\uFEFF' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
-export function demoSessions(now = today(), add) {
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const names = ['Slab with the volume', 'Blue compression', 'Cave roof', 'Crimp ladder', 'Corner dyno', 'Arete'];
-  const out = [];
-  for (let i = 0; i < 26; i++) {
-    const sport = i % 5 === 3, top = sport ? 10 + Math.floor(i / 6) : 4 + Math.floor(i / 9);
-    const s = { id: uid(), date: add(now, -(26 - i) * 6 - 1), type: sport ? 'sport' : 'boulder', location: i % 4 ? 'Main gym' : 'Board room', notes: '', startedAt: null, endedAt: 1, rpe: 5 + Math.floor(rnd() * 4), planItemId: null, demo: true, climbs: [] };
-    const n = 5 + Math.floor(rnd() * 4);
-    for (let k = 0; k < n; k++) {
-      const drop = k === n - 1 ? 0 : Math.min(top, Math.floor(rnd() * 4) + 1);
-      const status = drop >= 3 ? (rnd() < .75 ? 'flash' : 'redpoint') : drop === 0 ? (rnd() < .5 ? 'redpoint' : 'project') : rnd() < .3 ? 'flash' : 'redpoint';
-      s.climbs.push({ id: uid(), grade: gradesFor(s.type)[top - drop], status, attempts: status === 'flash' ? 1 : 2 + Math.floor(rnd() * 5), name: rnd() < .3 ? names[Math.floor(rnd() * names.length)] : '', notes: '', photos: [], videos: [], at: null });
-    }
-    out.push(s);
-  }
-  return out;
-}

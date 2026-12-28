@@ -1,7 +1,8 @@
 import { gradesFor, gradeIndex, STATUS, TYPES, isRope, triesFor, firstTry, isSend, hue } from './grades.js';
 import { importTicks, readGrade } from './import.js';
 import { today, addDays, addMonths, diffDays, fmt, relative, isDate, weekday } from './dates.js';
-import { state, load, save, replaceState, clean, uid, sessionById, sortedSessions, toCSV, demoSessions, loadedClean } from './store.js';
+import { state, load, save, replaceState, clean, uid, sessionById, sortedSessions, toCSV, loadedClean } from './store.js';
+import { SAMPLES, sample } from './samples.js';
 import * as photos from './photos.js';
 import { generatePlan, shiftPlan, missSessions, neighbours, describe, itemTitle, assess, toICS, PHASES, KINDS, HARD, LOADS, setOwnWarmup, timeFor, goalsOf, goalText, discOf, discLabel, ropeName, logTypeOf, logTypesOf, shiftProblem, joinDates, drillName } from './plan.js';
 import { INJURIES } from './injuries.js';
@@ -36,9 +37,9 @@ const PATHS = {
   play: '<path d="M8 5l11 7-11 7z"/>', star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/>', share: '<path d="M12 15V4M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   note: '<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',
-  peak: '<path d="M3 20l7-13 4 7 2-3 5 9z"/><path d="M10 7V3l4 1.5L10 6"/>', finger: '<path d="M4 8h16v4H4z"/><path d="M7 12v7M10.3 12v9M13.7 12v9M17 12v7"/>',
+  peak: '<path d="M3 20l7-13 4 7 2-3 5 9z"/><path d="M10 7V3l4 1.5L10 6"/>', finger: '<path d="M2.500 13.500h19v5h-19z"/><path d="M4.600 13.500V8.300a1.850 1.850 0 0 1 3.700 0v5.200M8.300 13.500V6.200a1.850 1.850 0 0 1 3.700 0v7.300M12 13.500V5.600a1.850 1.850 0 0 1 3.700 0v7.900M15.700 13.500V7.600a1.850 1.850 0 0 1 3.700 0v5.900"/>',
   stack: '<rect x="4" y="15" width="16" height="5" rx="1"/><rect x="6" y="9.5" width="12" height="5" rx="1"/><rect x="8" y="4" width="8" height="5" rx="1"/>', bell: '<path d="M8 12h8M5 7v10M8 5v14M16 5v14M19 7v10M2.5 10v4M21.5 10v4"/>',
-  shoe: '<path d="M4 6v11c0 1 .7 2 2 2h13c1.3 0 2-.8 2-2 0-2-2-3.2-5-4l-5-6-3 2z"/><path d="M4 15.5h17"/>', flame: '<path d="M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 1.500 2C10.500 8.500 10.500 6 12 3z"/>',
+  shoe: '<path d="M4.500 4.500c-.9 3-1.500 6.500-.9 9.100.5 2.100 2.500 2.900 4.500 2.200 2.900-1 4.900.3 7 1.900 2.300 1.800 5.200 2.400 7 1.300.4-2.300-1.400-4.200-3.900-5.500-3.100-1.700-4.800-4.200-5.500-7.900"/><path d="M4.500 4.500c2.600 1.500 5.400 1.700 8.200 1.100M13.600 9.200l-4.500 2.100M15.900 12.300L12 15.100"/>', flame: '<path d="M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 1.500 2C10.500 8.500 10.500 6 12 3z"/>',
   bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', loop: '<path d="M5 11a7 7 0 0 1 12-4l2 2M19 13a7 7 0 0 1-12 4l-2-2M19 4.500V9h-4.500M5 19.500V15h4.500"/>', gauge: '<path d="M4 18a8.500 8.500 0 1 1 16 0M12 15l4-5"/><circle cx="12" cy="15" r="1"/>',
   move: '<path d="M5 19c0-8 14-4 14-13M15 8l4-3 2 4"/><circle cx="5" cy="19" r="1.500"/>', hold: '<path d="M4 14c0-6 5-9 9-8s8 4 7 8-6 5-9 5-7-1-7-5z"/><circle cx="12" cy="12" r="1.500"/>', wall: '<path d="M3.500 21h17M6 21L9.500 3H19v18"/><circle cx="12.500" cy="7" r="1.300"/><circle cx="16" cy="10.500" r="1.300"/><circle cx="11.500" cy="13" r="1.300"/><circle cx="15.500" cy="16.500" r="1.300"/>', trophy: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 15v4M8 20h8"/>',
   flag: '<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>', head: '<path d="M9 21v-3H6v-4l-2-1 2-4c0-4 3-6 7-6s7 3 7 7c0 3-2 4-2 6v5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/>',
@@ -50,8 +51,10 @@ const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATH
 // One icon for each kind of training, always shown with its name.
 const KIND_ICON = { limit: 'peak', project: 'peak', fingers: 'finger', easyfingers: 'finger', power: 'bolt', pe: 'flame', endurance: 'loop', test: 'gauge', volume: 'stack', technique: 'shoe', strength: 'bell', recovery: 'moon', hold: 'pause' };
 // One color for each icon, so the same thing looks the same on every screen. The name is always next to it.
+// Icons are colored lines. Only the plan phases are filled, so a filled box always means a phase.
 const HUE = { peak: 'violet', head: 'violet', finger: 'orange', hold: 'orange', beta: 'orange', timer: 'orange', bolt: 'yellow', compass: 'yellow', log: 'yellow', star: 'yellow', warn: 'yellow', flame: 'red', flag: 'red', loop: 'teal', move: 'teal', coach: 'teal', compare: 'teal', stack: 'green', wall: 'green', bars: 'green', grid: 'green', shoe: 'blue', camera: 'blue', plan: 'blue', stats: 'blue', bell: 'pink', user: 'pink', rope: 'pink', trophy: 'cyan', moon: 'indigo', book: 'indigo' };
 const chip = (ic, cls = '') => `<span class="kind h-${HUE[ic] || 'slate'} ${cls}">${icon(ic)}</span>`;
+const phaseIcon = key => chip(PHASE_ICON[key], 'fill');
 const kindIcon = (i, cls = '') => chip(KIND_ICON[i.kind] || 'peak', cls);
 const PHASE_ICON = { base: 'stack', strength: 'bell', power: 'bolt', pe: 'flame', perform: 'peak', taper: 'trophy' };
 const tape = (g, cls = '') => `<span class="tape ${cls}"${hue(g)}>${esc(g)}</span>`;
@@ -188,7 +191,7 @@ const vWelcome = () => `<section class="welcome"><div class="wall"><svg class="t
 // First what you came for, then only the questions a plan cannot do without. One question group a screen.
 const newProfile = o => ({ name: '', birth: null, sex: null, heightCm: null, weightKg: null, spanCm: null, photo: null, units: 'imperial', ...state.profile, ...o });
 const newInput = () => ({ type: null, goal: null, current: null, start: today(), target: addMonths(today(), 6), days: [], minutes: 90, time: '18:00', years: null, weakness: 'none', weakText: '', weakFocus: 'technique', injuries: [], customInjury: { name: '', omit: [] }, cleared: false, hangboard: false, weights: false });
-const pick = (k, opts, val, cls = '') => `<div class="pick ${cls}" role="group">${opts.map(([v, t, ic]) => `<button type="button" data-act="answer" data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(val)}">${ic ? icon(ic) : ''}${t}</button>`).join('')}</div>`;
+const pick = (k, opts, val, cls = '') => `<div class="pick ${cls}" role="group">${opts.map(([v, t, ic]) => `<button type="button" data-act="answer" data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(val)}">${ic ? chip(ic) : ''}${t}</button>`).join('')}</div>`;
 const gradeStrip = (k, list, val, label) => `<div class="strip loose" role="group" aria-label="${label}">${list.map(g => `<button type="button" data-act="answer" data-k="${k}" data-v="${g}" aria-pressed="${g === val}"${hue(g)}>${g}</button>`).join('')}</div>`;
 const START = {
   climb: { title: 'What do you climb?', ok: n => !!n.type || 'Pick what you climb', html: n => pick('type', [['boulder', 'Bouldering', 'hold'], ['sport', 'Sport', 'rope'], ['trad', 'Trad', 'cam'], ['hybrid', 'Boulders and ropes', 'compare']], n.type, 'two tall') },
@@ -231,7 +234,7 @@ function vReady() {
 }
 // Where things are, in one screen. It is also in Settings.
 const vGuide = () => `${head('Find your way', '', '#stats')}<div class="list">${[['stats', 'stats', 'Dashboard', 'Today, your week, your progress'], ['plan', 'plan', 'Plan', 'What to do on each day'], ['log', 'log', 'Log', 'Pick a grade, then tap how it went'], ['coach', 'coach', 'Coach', 'Advice, and what your log shows'], ['timer', 'timer', 'Timer', 'Rests, hangs and circuits'], ['videos', 'camera', 'Videos', 'Review and compare your tries']].map(([h, ic, t, x]) => `<a class="row" href="#${h}">${chip(ic)}<span class="grow"><b>${t}</b><small>${x}</small></span>${icon('next')}</a>`).join('')}</div>
-  ${state.sessions.some(x => x.demo) ? '<div class="note"><span>You are looking at sample data</span><button class="link" data-act="undemo">Remove it</button></div>' : ''}
+  ${sampleNote()}
   ${state.plan && !state.plan.demo ? '' : '<a class="btn primary" href="#start/1">Build my plan</a>'}`;
 
 /* ---------- Dashboard ---------- */
@@ -258,6 +261,7 @@ const nextCard = i => {
   const now = i.date === today();
   return `<section class="card next"><a class="hrow" href="#item/${i.id}">${kindIcon(i)}<div class="grow"><p class="fine">${relative(i.date)}</p><h2>${esc(itemTitle(i))}</h2></div><span class="muted">${i.minutes} min</span></a>${now && i.kind !== 'hold' ? `<button class="btn primary" data-act="start-item" data-id="${i.id}">Start</button>` : `<div class="btns"><a class="btn" href="#item/${i.id}">See it</a><a class="btn" href="#log">Log a climb</a></div>`}</section>`;
 };
+const sampleNote = () => (state.plan?.demo || state.sessions.some(s => s.demo) ? `<div class="note sample"><span>Sample: ${SAMPLES.find(x => state.plan?.id === `demo-${x.id}`)?.name || 'climbs'}</span><button class="link" data-act="samples">Change</button><button class="link" data-act="undemo">Remove</button></div>` : '');
 function vStats() {
   if (isNew()) return vWelcome();
   const ss = state.sessions, nxt = nextItem(), next = nextCard(nxt);
@@ -275,7 +279,7 @@ function vStats() {
   const tr = trend(inRange, type);
   const nag = ss.filter(s => !s.demo).length >= 5 && (!state.lastBackup || diffDays(state.lastBackup, now) > 30);
   return `${cover(top ? `<div class="hero"><div class="grow"><p>Hardest ${kind} send</p>${tape(top.grade, 'xl')}<p>${top.name ? `<b>${esc(top.name)}</b><br>` : ''}${top.status === 'onsight' ? 'Onsighted' : top.status === 'flash' ? 'Flashed' : `Sent in ${plural(top.attempts, 'try').replace('trys', 'tries')}`}, ${relative(top.date)}</p></div>${top.photos[0] ? thumb(top.photos[0]) : ''}</div>` : `<p>No ${kind} sends in this period</p>`)}
-  ${ss.some(s => s.demo) ? '<div class="note">Showing sample data<button class="link" data-act="undemo">Remove</button></div>' : ''}
+  ${sampleNote()}
   ${reviewNote()}<div class="cols"><div>${checkIn()}${next}${thisWeek()}</div>
   <div><section><h2>Progress</h2><div class="filters">${seg('type', [['boulder', 'Boulder'], ['sport', 'Sport'], ['trad', 'Trad']], type, 'Discipline')}${seg('range', [['q', '90 d'], ['year', 'Year'], ['all', 'All']], ui.range, 'Period')}</div>
   <dl class="nums"><div><dt>Sends</dt><dd>${sends.length}</dd></div><div><dt>First try</dt><dd>${first}%</dd></div><div><dt>Sessions</dt><dd>${inRange.filter(s => s.type === type).length}</dd></div></dl></section>
@@ -468,14 +472,15 @@ function vPlan() {
   <section class="card goalcard">${n.early ? `<div class="pairs">${goalsOf(n).sort((a, b) => a.target.localeCompare(b.target)).map(g => { const d = diffDays(now, g.target); return `<div>${tape(g.goal, 'xl pair')}<p><b>${d >= 0 ? `${plural(d, 'day')} left` : 'Goal date passed'}</b><span class="muted">${fmt(g.target, { month: 'long', day: 'numeric', year: 'numeric' })}</span></p></div>`; }).join('')}</div>`
     : `<div class="hero"><div class="goals">${goalsOf(n).map(g => tape(g.goal, n.type === 'hybrid' ? 'xl pair' : 'xl')).join('')}</div><div class="grow"><b>${left >= 0 ? `${plural(left, 'day')} left` : 'Goal date passed'}</b><p class="muted">${fmt(n.target, { month: 'long', day: 'numeric', year: 'numeric' })}</p></div></div>`}
   <div class="phases" role="img" aria-label="Phases: ${p.phases.map(f => PHASES[f.key]?.name).join(', ')}">${p.phases.map(f => `<i style="flex:${f.to - f.from + 1}" class="h-${HUE[PHASE_ICON[f.key]]}${cur > f.to ? ' past' : cur >= f.from ? ' now' : ''}"></i>`).join('')}</div>
-  <div class="phaseline">${curPhase ? chip(PHASE_ICON[curPhase.key]) : ''}<b>${curPhase ? PHASES[curPhase.key]?.name : 'Finished'}</b><span class="fine">${curPhase ? `Week ${cur + 1} of ${p.weeks}, ` : ''}${done} of ${p.items.length} done</span></div>
+  <div class="phaseline">${curPhase ? phaseIcon(curPhase.key) : ''}<b>${curPhase ? PHASES[curPhase.key]?.name : 'Finished'}</b><span class="fine">${curPhase ? `Week ${cur + 1} of ${p.weeks}, ` : ''}${done} of ${p.items.length} done</span></div>
   </section>
+  ${sampleNote()}
   ${limitsCard(p)}
   ${checkIn()}
-  ${open === undefined ? '<p class="muted">No sessions ahead. Build a new plan when you are ready.</p>' : `<section><div class="phaseline">${phaseAt(open) && open !== cur ? chip(PHASE_ICON[phaseAt(open).key]) : ''}<h2>${nameOf(open)}</h2><span class="fine">${lighter(open)}${from(open)}</span></div>${rows(open)}</section>`}
+  ${open === undefined ? '<p class="muted">No sessions ahead. Build a new plan when you are ready.</p>' : `<section><div class="phaseline">${phaseAt(open) && open !== cur ? phaseIcon(phaseAt(open).key) : ''}<h2>${nameOf(open)}</h2><span class="fine">${lighter(open)}${from(open)}</span></div>${rows(open)}</section>`}
   <section><h2>The whole plan</h2>${parts.map(f => {
     const ks = keys.filter(k => k >= f.from && k <= f.to), l = ks.flatMap(k => groups[k]), n = l.filter(i => i.status === 'done').length, ph = PHASES[f.key];
-    return !ks.length ? '' : `<details class="weekfold phase${cur > f.to ? ' past' : ''}" ${fold(`p${f.from}`)}><summary>${chip(PHASE_ICON[f.key] || 'plan')}<span><b>${ph?.name || 'After the goal date'}</b><small>${ph ? `${f.from === f.to ? `Week ${f.from + 1}` : `Weeks ${f.from + 1} to ${f.to + 1}`}, from ${from(f.from)}` : `From ${from(ks[0])}`}</small></span><em>${cur >= f.from && cur <= f.to ? 'Now' : cur > f.to ? `${n} of ${l.length}` : ''}</em>${icon('next')}</summary>
+    return !ks.length ? '' : `<details class="weekfold phase${cur > f.to ? ' past' : ''}" ${fold(`p${f.from}`)}><summary>${ph ? phaseIcon(f.key) : chip('plan')}<span><b>${ph?.name || 'After the goal date'}</b><small>${ph ? `${f.from === f.to ? `Week ${f.from + 1}` : `Weeks ${f.from + 1} to ${f.to + 1}`}, from ${from(f.from)}` : `From ${from(ks[0])}`}</small></span><em>${cur >= f.from && cur <= f.to ? 'Now' : cur > f.to ? `${n} of ${l.length}` : ''}</em>${icon('next')}</summary>
     ${ph ? `<p class="why">${esc(ph.why)}</p>` : ''}${ks.map(k => `<details class="week1" ${fold(`w${k}`)}><summary><span><b>${nameOf(k)}</b><small>${lighter(k)}${from(k)}</small></span><em>${plural(groups[k].length, 'session')}</em>${icon('next')}</summary>${rows(k)}</details>`).join('')}</details>`;
   }).join('')}</section>
   <section><h2>About this plan</h2>${tiles([
@@ -603,9 +608,7 @@ function logTile(ins) {
   const l = TONES.flatMap(([t]) => ins.filter(i => i.tone === t)), top = l[0], bar1 = top?.bars?.find(b => top.title.endsWith(b.grade));
   if (!top) return '';
   layers.set('log', ['From your log', `<div class="stack">${TONES.map(([t, name]) => [name, ins.filter(i => i.tone === t)]).filter(([, x]) => x.length).map(([name, x]) => `<section><h3>${name}</h3><div class="list">${x.map(insightHTML).join('')}</div></section>`).join('')}<p class="fine">This reads your own log and plan. The targets are coaching ideas, not tested ones.</p></div>`]);
-  const rest = l.slice(1, 3);
-  return `<section><h2>From your log</h2><button type="button" class="card logtile" data-act="layer" data-v="log"><span class="hrow">${chip(top.icon, 'big')}<span class="grow"><small>${TONES.find(([t]) => t === top.tone)[1]}</small><b>${esc(top.title)}</b><small>${esc(top.sub)}</small></span>${icon('next')}</span>${bar1 ? `<span class="py-track"><i style="width:${Math.min(100, (bar1.have / bar1.need) * 100)}%"></i></span>` : ''}
-  ${rest.map(i => `<span class="then">${chip(i.icon)}<span class="grow">${esc(i.title)}</span></span>`).join('')}${l.length > 3 ? `<small>${l.length - 3} more inside</small>` : ''}</button></section>`;
+  return `<section><div class="cardhead"><h2>From your log</h2>${l.length > 1 ? `<span class="fine">${l.length} things</span>` : ''}</div><button type="button" class="card logtile" data-act="layer" data-v="log"><span class="hrow">${chip(top.icon, 'big')}<span class="grow"><small>${TONES.find(([t]) => t === top.tone)[1]}</small><b>${esc(top.title)}</b><small>${esc(top.sub)}</small></span>${icon('next')}</span>${bar1 ? `<span class="py-track"><i style="width:${Math.min(100, (bar1.have / bar1.need) * 100)}%"></i></span>` : ''}</button></section>`;
 }
 function vCoach() {
   const p = state.plan, bases = p ? goalsOf(p.input).map(g => [g.goal, goalBase(state.sessions, g)]).filter(([, b]) => b.length) : [], ins = insights(state, today()), forYou = rulesNow().notes, films = clipTools.allClips().length;
@@ -661,7 +664,7 @@ function vSettings() {
   ${foot(`${plural(state.sessions.length, 'session')} logged.${l.length ? ' Videos are not in backups.' : ''}`)}</section>
   ${standalone ? '' : `<section class="card"><h2>Put it on your Home Screen</h2><ol><li>Open this page in Safari</li><li>Tap Share, then Add to Home Screen</li><li>Open ${APP} from the new icon and log there</li></ol><p class="fine">The Home Screen app keeps its own data, separate from Safari. Install first, then start logging.</p></section>`}
   <div class="list">${row('Find your way', 'What each tab is for', 'href="#guide"')}</div>
-  <div class="list">${state.sessions.some(s => s.demo) ? '<button class="row" data-act="undemo">Remove sample data</button>' : ''}<button class="row bad" data-act="wipe">Delete everything</button></div>
+  <div class="list">${state.sessions.some(s => s.demo) || !state.sessions.length || VERSION.endsWith('-test') ? row('Sample climbers', 'See how the plan changes', 'data-act="samples"') : ''}${state.sessions.some(s => s.demo) ? '<button class="row" data-act="undemo">Remove sample data</button>' : ''}<button class="row bad" data-act="wipe">Delete everything</button></div>
   <p class="fine center">${APP} ${VERSION}</p>`;
 }
 
@@ -715,8 +718,13 @@ const makePlan = () => {
   try { state.plan = state.plan ? refit(state.plan, inp, today()) : generatePlan(inp, uid()); } catch (e) { return toast(e.message); }
   ui.setup = null; ui.folds.clear(); save(); go(first ? 'ready' : 'plan'); if (!first) toast('Plan updated');
 };
-// A plan to look around in. It goes when the sample data goes, and making your own replaces it.
-const demoPlan = () => { if (!state.plan) try { state.plan = { ...generatePlan(planFor({ ...newInput(), type: 'boulder', current: 'V6', goal: 'V7', target: addMonths(today(), 3), days: [1, 3, 5, 6], years: 4, hangboard: true, weights: true }), uid()), demo: true }; commit(); } catch { /* looking around works without one */ } };
+// Swaps in a sample climber. Sessions with your own clips or pictures stay, and your own plan waits in ownPlan.
+function useSample(id) {
+  const next = sample(id, today(), newInput(), planFor), mine = s => !s.demo || s.id === state.activeId || s.climbs.some(c => c.videos.length || c.photos.length || c.beta);
+  if (state.plan && !state.plan.demo) state.ownPlan = state.plan;
+  state.sessions = [...state.sessions.filter(mine), ...next.sessions]; state.plan = next.plan;
+  ui.type = null; ui.folds.clear(); commit();
+}
 const A = {
   close: closeSheet,
   type: el => { ui.type = el.dataset.v; render(); },
@@ -736,7 +744,7 @@ const A = {
     save();
     if (el.dataset.v === 'plan') return go(state.plan ? 'setup' : 'start/1');
     if (el.dataset.v === 'log') return go('log');
-    if (!state.sessions.length) { A.demo(); demoPlan(); }
+    if (!state.sessions.length) useSample('boulder');
     go('guide');
   },
   answer: el => {
@@ -750,8 +758,9 @@ const A = {
     render();
   },
   range: el => { ui.range = el.dataset.v; render(); },
-  demo: () => { state.sessions.push(...demoSessions(today(), addDays)); ui.type = 'boulder'; commit(); },
-  undemo: () => { state.sessions = state.sessions.filter(s => !s.demo); if (state.plan?.demo) state.plan = null; if (!sessionById(state.activeId)) state.activeId = null; ui.type = null; commit(); },
+  samples: () => openSheet('Sample climbers', `<div class="stack"><p class="muted">Pick one to see its plan, log and Coach.</p><div class="list">${SAMPLES.map(x => `<button type="button" class="row" data-act="sample" data-v="${x.id}">${chip(x.icon)}<span class="grow"><b>${x.name}</b><small>${x.sub}</small></span>${icon(state.plan?.id === `demo-${x.id}` ? 'check' : 'next')}</button>`).join('')}</div><p class="fine">Your own sessions stay. Your own plan comes back when you remove the sample data.</p></div>`),
+  sample: el => { const { sessions, plan, ownPlan } = state, x = SAMPLES.find(y => y.id === el.dataset.v); closeSheet(); useSample(x.id); toast(`Showing: ${x.name}`, () => { Object.assign(state, { sessions, plan, ownPlan }); ui.type = null; commit(); }); },
+  undemo: () => { state.sessions = state.sessions.filter(s => !s.demo); if (!state.plan || state.plan.demo) state.plan = state.ownPlan || null; state.ownPlan = null; if (!sessionById(state.activeId)) state.activeId = null; ui.type = null; commit(); toast('Sample data removed'); },
   csv: async () => { if (!state.sessions.length) return toast('Nothing to export yet'); if (await deliver(`edge-climbs-${today()}.csv`, 'text/csv', toCSV(state.sessions))) toast('CSV exported'); },
   grade: el => {
     const { g, type } = el.dataset, cs = climbsOf(state.sessions, type).filter(c => c.grade === g).sort((a, b) => b.date.localeCompare(a.date));

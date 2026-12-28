@@ -90,6 +90,8 @@ const fromPhotos = cls => `<label class="btn ${cls}">Choose from Photos<input ty
 /* ---------- Beta card ---------- */
 const climbById = id => { for (const s of state.sessions) for (const c of s.climbs) if (c.id === id) return { s, c }; return null; };
 let limb = 'rh', chosen = -1;
+// The note for the hold you last touched, right above the picture.
+const noteBar = b => { const h = b.holds[chosen]; return h ? `<label class="field"><span>Note for move ${chosen + 1}, ${LIMBS[h.limb].toLowerCase()}</span><input data-note="${chosen}" maxlength="80" value="${H.esc(h.note)}" placeholder="Side pull, foot up first" autocomplete="off"></label>` : `<p class="fine">${b.holds.length ? 'Tap a number to read or change its note.' : 'After each tap, a box opens here for your note.'}</p>`; };
 export function betaView(id) {
   const x = climbById(id);
   if (!x) return none('Climb not found', 'It may have been deleted.');
@@ -102,9 +104,9 @@ export function betaView(id) {
   }
   const pt = h => `${(h.x * 100).toFixed(2)},${(h.y * 100).toFixed(2)}`;
   return `<div class="who">${line}</div><div class="cols"><div>
-  <p class="muted">${b.holds.length ? 'Tap the next hold. Drag a number to move it.' : 'Tap where each hand or foot goes, in order.'} Press and hold for a magnifier.</p><div class="pick four">${picks('limb', LIMBS, limb)}</div>
-  <div class="betapic" data-zoom="beta" data-act="beta-add" data-id="${H.esc(id)}"><div class="zoomer"><img data-photo="${H.esc(b.photo)}" alt="Your picture of the climb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${b.holds.map(pt).join(' ')}"/></svg>${b.holds.map((h, i) => `<button type="button" class="dotmark ${h.limb}${i === chosen ? ' on' : ''}" data-hold="${i}" style="left:${h.x * 100}%;top:${h.y * 100}%" aria-label="Move ${i + 1}, ${LIMBS[h.limb].toLowerCase()}. Drag or use the arrow keys to move it">${i + 1}</button>`).join('')}</div><canvas class="loupe" width="360" height="360" hidden></canvas></div>
-  <div class="zoombar"><button type="button" class="btn small" data-act="zoom-by" data-v="0.5" aria-label="Zoom out">−</button><span class="fine">Pinch to zoom, drag to move</span><button type="button" class="btn small" data-act="zoom-by" data-v="2" aria-label="Zoom in">+</button></div></div>
+  <ol class="how"><li><i class="num">1</i><span><b>Tap each hold</b> in the order you use it.</span></li><li><i class="num">2</i><span><b>Add a note</b> to any hold, such as how to grip it.</span></li></ol><div class="pick four">${picks('limb', LIMBS, limb)}</div><div id="holdnote">${noteBar(b)}</div>
+  <div class="betapic" data-zoom="beta" data-act="beta-add" data-id="${H.esc(id)}"><div class="zoomer"><img data-photo="${H.esc(b.photo)}" alt="Your picture of the climb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${b.holds.map(pt).join(' ')}"/></svg>${b.holds.map((h, i) => `<button type="button" class="dotmark ${h.limb}${i === chosen ? ' on' : ''}${h.note ? ' noted' : ''}" data-hold="${i}" style="left:${h.x * 100}%;top:${h.y * 100}%" aria-label="Move ${i + 1}, ${LIMBS[h.limb].toLowerCase()}. Drag or use the arrow keys to move it">${i + 1}</button>`).join('')}</div><canvas class="loupe" width="360" height="360" hidden></canvas></div>
+  <div class="zoombar"><button type="button" class="btn small" data-act="zoom-by" data-v="0.5" aria-label="Zoom out">−</button><span class="fine">Pinch to zoom, drag to move. Press and hold for a magnifier.</span><button type="button" class="btn small" data-act="zoom-by" data-v="2" aria-label="Zoom in">+</button></div></div>
   <div>${b.holds.length ? `<ol class="list moves">${b.holds.map((h, i) => `<li class="row${i === chosen ? ' on' : ''}"><i class="num ${h.limb}">${i + 1}</i><span class="grow"><select data-move="${i}" aria-label="Move ${i + 1} uses">${Object.entries(LIMBS).map(([k, t]) => `<option value="${k}" ${k === h.limb ? 'selected' : ''}>${t}</option>`).join('')}</select><input data-note="${i}" maxlength="80" value="${H.esc(h.note)}" placeholder="Side pull, foot up first" aria-label="Note for move ${i + 1}" autocomplete="off"></span><button type="button" class="iconbtn" data-act="beta-del" data-id="${H.esc(id)}" data-v="${i}" aria-label="Remove move ${i + 1}">${H.icon('close')}</button></li>`).join('')}</ol>` : ''}
   <div class="btns"><button type="button" class="btn" data-act="beta-mid" data-id="${H.esc(id)}">Add a move</button><button type="button" class="btn" data-act="beta-new" data-id="${H.esc(id)}">Change picture</button></div></div></div>`;
 }
@@ -308,7 +310,7 @@ if (globalThis.addEventListener && globalThis.document?.querySelector) {
     if (t.id === 'scrub' && S) { if (S.playing) pause(); moveTo(to); }
     else if (d.first !== undefined && S) { pause(); const side = S.sides[d.first]; side.first = Math.min(to, Math.max(0, side.dur - .1)); moveTo(0); }
     else if (d.clip) { const v = clipOf(t); if (!v) return; if (t.value.trim()) v[d.clip] = t.value.slice(0, 200); else delete v[d.clip]; store(); }
-    else if (d.note !== undefined) { climbById(location.hash.split('/')[1]).c.beta.holds[d.note].note = t.value.slice(0, 80); store(); }
+    else if (d.note !== undefined) { climbById(location.hash.split('/')[1]).c.beta.holds[d.note].note = t.value.slice(0, 80); document.querySelectorAll(`[data-note="${d.note}"]`).forEach(x => { if (x !== t) x.value = t.value; }); $(`[data-hold="${d.note}"]`)?.classList.toggle('noted', !!t.value.trim()); store(); }
   });
   document.addEventListener('change', e => {
     const t = e.target, d = t.dataset;
@@ -340,7 +342,7 @@ if (globalThis.addEventListener && globalThis.document?.querySelector) {
       const h = beta().holds[el.dataset.hold], [x, y] = spot(e);
       drag = { el, from: [h.x, h.y], dx: h.x - x, dy: h.y - y, x: e.clientX, y: e.clientY }; zoom.freeze(true);
       el.setPointerCapture(e.pointerId); chosen = +el.dataset.hold;
-      document.querySelectorAll('.betapic .on, .moves .on').forEach(x => x.classList.remove('on')); el.classList.add('on'); document.querySelectorAll('.moves .row')[chosen]?.classList.add('on');
+      document.querySelectorAll('.betapic .on, .moves .on').forEach(x => x.classList.remove('on')); el.classList.add('on'); document.querySelectorAll('.moves .row')[chosen]?.classList.add('on'); $('#holdnote').innerHTML = noteBar(beta());
     } else if (box) {
       const me = press0 = { x: e.clientX, y: e.clientY, last: e, id: box.dataset.id };
       me.timer = setTimeout(() => { if (press0 !== me) return; me.on = true; zoom.freeze(true); loupe(me.last, ...spot(me.last)); }, 350);

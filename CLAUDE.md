@@ -24,7 +24,8 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 | File | Job |
 |---|---|
 | `js/app.js` | All screens, sheets, events and routing |
-| `js/store.js` | State, saving, backup cleaning (`clean`), CSV, demo data |
+| `js/store.js` | State, saving, backup cleaning (`clean`), CSV |
+| `js/samples.js` | Sample climbers: made-up logs and plans to look around with |
 | `js/plan.js` | Phases, weekly templates, plan generation, missed and shifted sessions, session text, calendar export |
 | `js/rules.js` | Turns profile + injuries into plan limits (`limitsFor`, `withLimits`, `refit`) |
 | `js/profile.js`, `js/injuries.js`, `js/warmup.js`, `js/library.js` | Researched content |
@@ -45,9 +46,9 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 - **Imported climbs** carry `src` (used to skip duplicates), and their sessions share a `batch` (used to undo). A climb with `review: true` never counts: use `isSend` or `counted` from `grades.js`.
 - **Name:** only what people see is "Edge" (`APP` in `name.js`, `index.html`, manifest). Storage keys, the backup marker `app: 'crux'`, databases and the address stay "crux", or saved data is lost.
 - **Layers:** `layer(key, icon, title, sub, html)` makes a tile that opens a sheet. `chunks([...])` splits long text. Never shorten advice to fit: move it a layer down. Warnings (`stop`, `leave`, holds) stay visible.
-- **Icons:** `chip(name)` draws an icon on its color from `HUE`. One icon keeps one color everywhere, and its name is always next to it. `PHASE_ICON` holds the plan phases.
+- **Icons:** `chip(name)` draws an icon as colored lines from `HUE`. Only plan phases are filled (`phaseIcon`). One icon keeps one color everywhere, and its name is always next to it. `PHASE_ICON` holds the plan phases.
 - **From your log:** `insights()` returns `tone`, `title`, `text`, `sub`, `icon`, and optional `act`, `bars`, `climbs`, `topic`. `logTile` puts the first one on the Coach and the rest in its sheet.
-- **Start:** `#start` and `#start/N` ask the questions in `START`, and `#setup` is Edit plan. `profile.adult` is the 18+ switch; a birth date wins over it. Sample data sets `plan.demo`.
+- **Start:** `#start` and `#start/N` ask the questions in `START`, and `#setup` is Edit plan. `profile.adult` is the 18+ switch; a birth date wins over it. `samples.js` holds the sample climbers. Sample data sets `plan.demo`, and the user's own plan waits in `state.ownPlan`.
 - **Clips:** `clips.js` keeps the video element across renders (`mount`). Review fields live on the clip (`first`, `end`, `result`, `why`, `next`, `diff`), the beta card on the climb (`beta`). A clip chosen from Photos to compare is never saved.
 - **Session types** are in `TYPES` (`boulder`, `sport`, `trad`). Trad uses the sport grades. Rope climbs have `pitches` (1 to 100). Onsight and flash both count as first try (`firstTry`).
 - **Dates** are local `YYYY-MM-DD` strings. Use the helpers in `dates.js`.

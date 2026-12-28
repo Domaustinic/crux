@@ -290,7 +290,7 @@ export function rebuildPlan(old, input, now, track = old.track) {
   const fresh = next.items.filter(i => i.date >= now && !busy.has(i.date)).map(i => ({ ...i, id: ids.has(i.id) ? `${i.id}-r${seq}` : i.id, seq }));
   const items = [...kept, ...fresh].sort((a, b) => a.date.localeCompare(b.date));
   separate(items, input, now);
-  return { ...next, items };
+  return { ...next, items, ...(old.demo && { demo: true }) };
 }
 
 /* ---------- Missed sessions ---------- */

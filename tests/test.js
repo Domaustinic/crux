@@ -311,7 +311,7 @@ ok((cal.match(/BEGIN:VEVENT/g) || []).length === p.items.length - 1 && cal.start
 ok(cal.replace(/\r\n /g, '').includes('Bring tape\\; brush\\, chalk\\né'), 'ics escaping survives folding');
 ok(/DTSTART:20261224T180000/.test(cal), 'ics start');
 
-const ss = S.demoSessions('2026-12-24', D.addDays);
+const ss = (await import('../js/samples.js')).sample('boulder', '2026-12-24', { minutes: 90, time: '18:00', injuries: [], weakness: 'none' }, x => x).sessions;
 ss[0].climbs[0].notes = 'He said "go",\nthen fell'; ss.push({ ...ss[0], id: 'empty', climbs: [] });
 const csv = S.toCSV(ss);
 ok(csv.includes('"He said ""go"",\nthen fell"') && csv.split('\r\n').length === ss.flatMap(s => s.climbs.length || 1).reduce((a, b) => a + b, 0) + 2, 'csv quoting and row count');

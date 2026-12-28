@@ -77,7 +77,8 @@ same(H.hardest(load(ses('trad', [climb('5.9', 'onsight'), climb('5.10a', 'redpoi
 same([H.hardest(sends, 'trad').grade, H.hardest(sends, 'sport').grade], ['5.9', '5.10a'], 'trad is separate from sport');
 
 // Demo data still loads unchanged
-const demo = S.demoSessions('2026-01-01', (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10));
+const { sample } = await import('../js/samples.js');
+const demo = sample('boulder', '2026-01-01', { minutes: 90, time: '18:00', injuries: [], weakness: 'none' }, x => x).sessions;
 const kept = load(...demo);
 same([kept.length, kept.flatMap(s => s.climbs).length], [26, demo.flatMap(s => s.climbs).length], 'demo data');
 log(`log: ${pass} passed, ${fail} failed.`);
