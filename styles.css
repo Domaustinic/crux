@@ -82,7 +82,7 @@ section > button.link, section > a.link { justify-self: start; }
 .form .unit { display: flex; align-items: center; gap: 6px; margin-left: auto; } .form .unit i { position: static; } .form .unit input { width: 72px; padding: 0 !important; }
 .form label { position: relative; } :root:not(.drawn-switch) label:has([data-empty])::after { content: 'Optional'; position: absolute; right: 16px; color: var(--mute); pointer-events: none; } /* Safari shows an empty date as nothing at all */
 .form .line .unit { margin-left: 0; } .form .line .unit input { width: 40px; }
-.sw > span { flex: 1 !important; padding: 10px 0; } .sw input { flex: none; accent-color: var(--tape); }
+.sw > span { flex: 1 !important; padding: 10px 0; } .sw input { flex: none; accent-color: var(--tape); } .row.sw > span { padding: 0; }
 .drawn-switch .sw input { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; border-radius: 16px; background: var(--s3); position: relative; cursor: pointer; transition: background-color .2s var(--ease); } .drawn-switch .sw input::before { content: ''; position: absolute; inset: 2px auto auto 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .3); transition: transform .2s var(--ease); } .drawn-switch .sw input:checked { background: var(--tape); } .drawn-switch .sw input:checked::before { transform: translateX(20px); }
 .foot { padding: 0 16px; } .stack > .foot { margin-top: -8px; } .row.bad { color: var(--bad); } .row { position: relative; min-height: 56px; } .row > .ic { width: 18px; color: var(--mute); }
 #sheet .list select, #sheet .form { border-color: transparent; }

@@ -109,7 +109,19 @@ same(split('One sentence.'), ['One sentence.', ''], 'one sentence');
 const words = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 ok(TOPICS.every(t => t.b.every(b => words(split(b).join(' ')) === words(b))), 'no word is lost in any topic');
 
+// Dictionary
+const { TERMS, findTerms } = await import('../js/dictionary.js');
+ok(new Set(TERMS.map(t => t[0])).size === TERMS.length && TERMS.every(t => t.length === 4 && t.every(x => typeof x === 'string') && t[1].length > 10 && !/—|!|<[a-z]/.test(t[1])), 'dictionary entries');
+for (const [t, , topic] of TERMS) ok(!topic || TOPICS.some(x => x.id === topic), `the topic for ${t} exists`);
+const abc = TERMS.map(t => t[0].toLowerCase().replace(/[^a-z]/g, ''));
+same(abc, [...abc].sort(), 'dictionary is in order');
+if (globalThis.read) ok(TERMS.every(([t]) => read('docs/evidence/dictionary.md').includes(`| ${t} |`)), 'every word has an evidence row');
+same([findTerms('fingerboard')[0][0], findTerms('gast')[0][0], findTerms('').length, findTerms('zzqx').length, findTerms('elevator', true).length], ['Hangboard', 'Gaston', TERMS.length, 0, 0], 'dictionary search');
+
+// Backup setting
+same([reload({ sessions: [], autoBackup: true }).autoBackup, reload({ sessions: [], autoBackup: 'yes' }).autoBackup, reload({ sessions: [] }).autoBackup], [true, false, false], 'backup after each session is remembered');
+
 // The name
-const read = globalThis.read ?? globalThis.readFile;
-if (read) ok(read('index.html').includes(`<title>${APP}</title>`) && JSON.parse(read('manifest.webmanifest')).short_name === APP, 'the name matches everywhere');
+const file = globalThis.read ?? globalThis.readFile;
+if (file) ok(file('index.html').includes(`<title>${APP}</title>`) && JSON.parse(file('manifest.webmanifest')).short_name === APP, 'the name matches everywhere');
 log(`clips: ${pass} passed, ${fail} failed.`);

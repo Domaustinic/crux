@@ -4,6 +4,8 @@ Every release, newest first. The version matches the git tag.
 
 ## Unreleased
 
+## 1.3.0 (December 27, 2026)
+
 - The app shows the name EDGE, with the slogan "Hone your edge." Your saved data, backups and the web address keep working as before.
 - A new start: build a plan, log climbs or explore with sample data. Building a plan asks only what the plan needs, one step at a time, and ends on your first week.
 - The plan questions no longer ask your age. Until your profile has a birth date, the plan leaves out hangboard, small crimps, explosive moves and added weights, as before.
@@ -30,6 +32,10 @@ Every release, newest first. The version matches the git tag.
 - Eight sample climbers with different goals, levels and injuries, to see how the plan and the Coach change. Your own plan and sessions are kept.
 - Find your way: one page that says what each tab is for.
 - Two columns on iPad and other wide screens.
+- The advice library grows from 64 to 107 topics, most of them on movement, tactics and walls. Every line has a source on file.
+- A dictionary of 120 climbing words, with search. Words link to the topic that goes deeper, and the library search finds them too.
+- Back up after each session: a switch in Settings that opens the save sheet each time you finish.
+- Safety copies: the app keeps a copy of your log for each of the last 7 days you opened it, so you can go back after a mistake.
 
 ## 1.2.0 (December 25, 2026)
 

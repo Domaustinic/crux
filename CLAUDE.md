@@ -29,6 +29,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 | `js/plan.js` | Phases, weekly templates, plan generation, missed and shifted sessions, session text, calendar export |
 | `js/rules.js` | Turns profile + injuries into plan limits (`limitsFor`, `withLimits`, `refit`) |
 | `js/profile.js`, `js/injuries.js`, `js/warmup.js`, `js/library.js` | Researched content |
+| `js/dictionary.js` | Climbing words: meaning, linked topic, other search words. Each has a row in `docs/evidence/dictionary.md` |
 | `js/import.js` | Mountain Project CSV: reading, grade matching, duplicates (tests in `tests/import.js`) |
 | `js/coach.js` | Insights from the log (`fallStats` counts reviewed falls), copyable AI prompt |
 | `js/zoom.js` | Pinch zoom and drag for anything marked `data-zoom` |
@@ -43,6 +44,8 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 - **Back:** `track()` keeps visited pages and scroll positions. A page's `back` link in `head()` is only the fallback. Use `go(r, true)` to replace a finished or deleted page.
 - **Events:** delegated. `data-act="x"` runs `A.x`, and `data-form="x"` runs `F.x`. Temporary screen state lives in `ui`; saved state lives in `state`. Call `commit()` after changing `state`.
 - **Storage:** `localStorage` holds `crux.v1` (data), `crux.draft`, `crux.theme` and `crux.grades`. Photos are in IndexedDB (`crux-photos`), videos in their own database (`crux-videos`), unshrunk and never in backups. A climb's `videos` entry points to its still in `crux-photos`. `state.cover` is the Dashboard photo. Every photo id must be in `usedPhotos()`, or it is deleted at the next launch.
+- **Safety copies:** `keepCopy()` puts the whole state in IndexedDB `crux-copies`, one a day (7 kept) plus `before`, made just before a restore. Photos used by a copy survive the sweep; videos do not. Delete everything removes them too.
+- **Backup after each session:** `state.autoBackup` opens the share sheet after Finish. iPhone only allows sharing right after a tap, so `deliver` falls back to a "File ready" sheet.
 - **New saved fields must be added to `clean()` in `store.js`**, or they vanish on the next load. Old saves and backups must still load.
 - **Imported climbs** carry `src` (used to skip duplicates), and their sessions share a `batch` (used to undo). A climb with `review: true` never counts: use `isSend` or `counted` from `grades.js`.
 - **Name:** only what people see is "EDGE" (`APP` and `SLOGAN` in `name.js`, `index.html`, manifest). Storage keys, the backup marker `app: 'crux'`, databases and the address stay "crux", or saved data is lost.
@@ -71,8 +74,8 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 
 The Claude desktop app's built-in browser can't register the offline worker on the live site. Regular Chrome can.
 
-## Status (December 25, 2026)
+## Status (December 27, 2026)
 
-Version 1.2.0: stars, Mountain Project CSV import, a time for each weekday, onsight, trad sessions and plans, pitches. Tried on a real iPhone over Wi-Fi. Not yet done: calendar import on a phone, VoiceOver, extra-large text. Nobody has watched the linked videos; only their titles and channels were checked.
+Version 1.3.0: the clean update, video tools, 107 topics, a dictionary, backup after each session and safety copies. Checked: updating from 1.2.0 with a log, offline use in Chrome, backup and restore. Not yet done: calendar import on a phone, VoiceOver by ear, larger text (sizes are fixed, so the iPhone text size setting has no effect). Nobody has watched the linked videos; only their titles and channels were checked.
 
-Next: the clean update with video tools, on `claude/project-thread-llzupw`, waiting for the user's review. The automatic video coach (`video-coach` branch) is on hold and must not ship.
+The automatic video coach (`video-coach` branch) is on hold and must not ship.

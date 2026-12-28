@@ -11,6 +11,7 @@ import { injuryById, mustSeeFirst, withLimits, sameLimits, upgradeInput, refit }
 import { PHASES as WARM_PHASES, EXERCISES, buildWarmup, WARMUP_SOURCES } from './warmup.js';
 import { insights, goalBase, SOURCES, aiPrompt } from './coach.js';
 import { TOPICS, CATEGORIES, topicsFor } from './library.js';
+import { TERMS, findTerms } from './dictionary.js';
 import { pyramid, trend, hardest, climbsOf } from './charts.js';
 import * as T from './timer.js';
 import * as clipTools from './clips.js';
@@ -18,7 +19,7 @@ import { split, findTopics } from './text.js';
 import { APP, SLOGAN } from './name.js';
 
 // The same number is in sw.js and the git tag.
-const VERSION = '1.3.0-test';
+const VERSION = '1.3.0';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const view = $('#view'), sheet = $('#sheet');
@@ -31,6 +32,7 @@ const PATHS = {
   plan: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',
   log: '<path d="M12 5v14M5 12h14"/>',
   coach: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+  letters: '<path d="M3 18L7.500 6 12 18M4.600 14h5.800M20.500 11v7"/><circle cx="17" cy="14.500" r="3.500"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
   gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>', moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
@@ -97,7 +99,7 @@ const tileAct = (act, id, ic, title, sub) => `<button type="button" class="tile 
 const tiles = l => (l.filter(Boolean).length ? `<div class="tiles two">${l.filter(Boolean).join('')}</div>` : '');
 
 const newDraft = () => ({ attempts: 1, pitches: 1, wheel: false, name: '', notes: '', stars: null, photos: [], videos: [], open: false });
-const ui = { type: null, range: 'all', draft: newDraft(), start: null, folds: new Set(), setup: null, question: '', prof: null, level: '', q: '', pairs: {}, rest: 180 };
+const ui = { type: null, range: 'all', draft: newDraft(), start: null, folds: new Set(), setup: null, question: '', prof: null, level: '', q: '', term: '', pairs: {}, rest: 180 };
 
 /* ---------- Plumbing ---------- */
 function commit(rerender = true) {
@@ -117,7 +119,7 @@ function toast(msg, undo) {
 }
 function openSheet(title, html) {
   document.body.append($('#toast'));
-  sheet.innerHTML = `<div class="sheet-in"><i class="grab"></i><header><h2>${title}</h2><button type="button" class="iconbtn" data-act="close" aria-label="Close">${icon('close')}</button></header>${html}</div>`;
+  sheet.innerHTML = `<div class="sheet-in"><i class="grab"></i><header><h2 id="sheet-title">${title}</h2><button type="button" class="iconbtn" data-act="close" aria-label="Close">${icon('close')}</button></header>${html}</div>`;
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
   hydrate(sheet);
@@ -247,7 +249,7 @@ function vReady() {
   <p class="fine foot">Edit plan also has a weak spot to work on, a start time for each day and more.</p>`;
 }
 // Where things are, in one screen. It is also in Settings.
-const vGuide = () => `${head('Find your way', '', '#stats')}<div class="list">${[['stats', 'stats', 'Dashboard', 'Today, your week, your progress'], ['plan', 'plan', 'Plan', 'What to do on each day'], ['log', 'log', 'Log', 'Pick a grade, then tap how it went'], ['coach', 'coach', 'Coach', 'Advice, and what your log shows'], ['timer', 'timer', 'Timer', 'Rests, hangs and circuits'], ['videos', 'camera', 'Videos', 'Review and compare your tries']].map(([h, ic, t, x]) => `<a class="row" href="#${h}">${chip(ic)}<span class="grow"><b>${t}</b><small>${x}</small></span>${icon('next')}</a>`).join('')}</div>
+const vGuide = () => `${head('Find your way', '', '#stats')}<div class="list">${[['stats', 'stats', 'Dashboard', 'Today, your week, your progress'], ['plan', 'plan', 'Plan', 'What to do on each day'], ['log', 'log', 'Log', 'Pick a grade, then tap how it went'], ['coach', 'coach', 'Coach', 'Advice, a dictionary and what your log shows'], ['timer', 'timer', 'Timer', 'Rests, hangs and circuits'], ['videos', 'camera', 'Videos', 'Review and compare your tries']].map(([h, ic, t, x]) => `<a class="row" href="#${h}">${chip(ic)}<span class="grow"><b>${t}</b><small>${x}</small></span>${icon('next')}</a>`).join('')}</div>
   ${sampleNote()}
   ${state.plan && !state.plan.demo ? '' : '<a class="btn primary" href="#start/1">Build my plan</a>'}`;
 
@@ -613,7 +615,7 @@ const CAT_ICON = { 'Start here': 'compass', Footwork: 'shoe', Movement: 'move', 
 const CAT_SHORT = { 'Holds and grips': 'Holds', 'Walls and styles': 'Walls', 'Body and recovery': 'Recovery' };
 const topicById = id => TOPICS.find(t => t.id === id);
 function vTopic(id, from) {
-  const t = topicById(id), back = !from ? '#coach' : from.startsWith('in-') ? `#library/${from.slice(3)}` : `#item/${from}`;
+  const t = topicById(id), back = !from ? '#coach' : from === 'dict' ? '#dictionary' : from.startsWith('in-') ? `#library/${from.slice(3)}` : `#item/${from}`;
   if (!t) return `${head('Advice', '', back)}<p class="muted">This topic is no longer in the library</p>`;
   const on = state.saved.includes(t.id);
   return `${head(esc(t.t), `<button class="iconbtn save" data-act="save-topic" data-id="${t.id}" aria-pressed="${on}" aria-label="Save this topic">${icon('star')}</button>`, back)}<p class="muted lead">${esc(t.cat)} · ${LEVELS[t.level]}</p>${chunks(t.b)}
@@ -625,15 +627,24 @@ const fits = t => !ui.level || t.level === 'all' || t.level === ui.level;
 const savedTopics = () => state.saved.map(topicById).filter(Boolean);
 const topicsHTML = () => {
   if (ui.q.trim().length > 1) {
-    const hits = findTopics(TOPICS.filter(fits), ui.q);
-    return levelPick() + (hits.length ? `<div class="list">${hits.map(t => topicRow(t, `${t.cat}${t.level === 'all' ? '' : `, ${LEVELS[t.level].toLowerCase()}`}`)).join('')}</div>` : '<p class="muted">Nothing matches. Try another word or any level.</p>');
+    const hits = findTopics(TOPICS.filter(fits), ui.q), words = findTerms(ui.q, true).slice(0, 3);
+    return levelPick() + (words.length ? `<div class="list">${words.map(termRow).join('')}</div>` : '') + (hits.length ? `<div class="list">${hits.map(t => topicRow(t, `${t.cat}${t.level === 'all' ? '' : `, ${LEVELS[t.level].toLowerCase()}`}`)).join('')}</div>` : words.length ? '' : '<p class="muted">Nothing matches. Try another word or any level.</p>');
   }
-  return `<div class="tiles cats">${[...CATEGORIES, ...(savedTopics().length ? ['Saved'] : [])].map(c => `<a class="tile" href="#library/${c === 'Saved' ? 'saved' : CATEGORIES.indexOf(c)}">${chip(CAT_ICON[c])}<span>${CAT_SHORT[c] || c}</span></a>`).join('')}</div>`;
+  return `<div class="tiles cats">${[...CATEGORIES, ...(savedTopics().length ? ['Saved'] : [])].map(c => `<a class="tile" href="#library/${c === 'Saved' ? 'saved' : CATEGORIES.indexOf(c)}">${chip(CAT_ICON[c])}<span>${CAT_SHORT[c] || c}</span></a>`).join('')}</div><div class="list"><a class="row" href="#dictionary">${chip('letters')}<span class="grow"><b>Dictionary</b><small>${TERMS.length} climbing words</small></span>${icon('next')}</a></div>`;
 };
+// A word and its meaning. It leads to the topic that goes deeper, when there is one.
+const termRow = ([t, d, topic]) => { const at = topic ? 'a' : 'div'; return `<${at} class="row wrap"${topic ? ` href="#topic/${topic}/dict"` : ''}><span class="grow"><b>${esc(t)}</b><small>${esc(d)}</small></span>${topic ? icon('next') : ''}</${at}>`; };
+const termsHTML = () => {
+  const l = findTerms(ui.term);
+  if (ui.term.trim()) return l.length ? `<div class="list">${l.map(termRow).join('')}</div>` : '<p class="muted">Nothing matches. Try another word.</p>';
+  return [...new Set(l.map(([t]) => t[0]))].map(a => `<section><h2>${a}</h2><div class="list">${l.filter(([t]) => t[0] === a).map(termRow).join('')}</div></section>`).join('');
+};
+const search = (id, val, label) => `<div class="search"><input type="search" id="${id}" value="${esc(val)}" placeholder="${label}" aria-label="${label}"><button type="button" class="iconbtn" data-act="q-clear" aria-label="Clear search"${val ? '' : ' hidden'}>${icon('close')}</button></div>`;
+const vDictionary = () => `${head('Dictionary', '', '#coach')}${search('termq', ui.term, 'Search words')}<div id="terms" class="stack">${termsHTML()}</div>`;
 // One tile of the library, opened: every topic in it.
 function vLibrary(k) {
   const cat = CATEGORIES[k], all = cat ? TOPICS.filter(t => t.cat === cat) : savedTopics(), l = all.filter(fits);
-  return `${head(cat || 'Saved', '', '#coach')}${all.length ? levelPick() : ''}<div class="list">${l.map(t => topicRow(t, t.level === 'all' ? '' : LEVELS[t.level], cat ? k : 'saved')).join('') || `<p class="solo muted">${all.length ? 'Nothing at this level here.' : 'Nothing saved yet. Open a topic and tap the star.'}</p>`}</div>`;
+  return `${head(cat || 'Saved', '', '#coach')}${all.length ? levelPick() : ''}${Object.entries(LEVELS).map(([v, name]) => [name, l.filter(t => t.level === v)]).filter(([, x]) => x.length).map(([name, x]) => `<section><h2>${name}</h2><div class="list">${x.map(t => topicRow(t, '', cat ? k : 'saved')).join('')}</div></section>`).join('') || `<div class="list"><p class="solo muted">${all.length ? 'Nothing at this level here.' : 'Nothing saved yet. Open a topic and tap the star.'}</p></div>`}`;
 }
 const barsHTML = l => l.map(r => `<div class="meter"><span class="py-g"${hue(r.grade)}>${r.grade}</span><span class="py-track"><i style="width:${Math.min(100, (r.have / r.need) * 100)}%"></i></span><span class="py-n">${r.have} of ${r.need}</span></div>`).join('');
 // One thing from the log: a line in the list that opens for the numbers, the reason and what to do.
@@ -652,7 +663,7 @@ function vCoach() {
   return `${head('Coach')}
   ${p ? '' : '<a class="note" href="#start/1"><span>Set a goal to get coaching for every session</span><b>Set goal</b></a>'}
   <div class="cols"><div>${logTile(ins)}</div>
-  <div><section><h2>Advice library</h2><div class="search"><input type="search" id="topicq" value="${esc(ui.q)}" placeholder="Search topics" aria-label="Search advice"><button type="button" class="iconbtn" data-act="q-clear" aria-label="Clear search"${ui.q ? '' : ' hidden'}>${icon('close')}</button></div><div id="topics">${topicsHTML()}</div></section></div>
+  <div><section><h2>Advice library</h2>${search('topicq', ui.q, 'Search topics and words')}<div id="topics">${topicsHTML()}</div></section></div>
   <div class="span"><details class="weekfold toolbox" data-fold="tools"${ui.folds.has('tools') ? ' open' : ''}><summary>${chip('tools')}<span class="grow"><b>Toolbox</b><small>Videos, warm-up, AI and more</small></span>${icon('next')}</summary>${tiles([
     tileLink('#videos', 'camera', 'Videos', films ? plural(films, 'clip') : 'Review, compare'),
     tileLink('#warmup', 'flame', 'Warm&#8209;up', state.warmup?.steps.length ? plural(state.warmup.steps.length, 'exercise') : `${EXERCISES.length} exercises`),
@@ -692,12 +703,12 @@ function vSettings() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone, age = ageFrom(state.profile?.birth, today()), p = state.plan?.input, l = clips(), unsure = toReview().length;
   const row = (title, sub, at, end = icon('next')) => `<${at.startsWith('href') ? 'a' : 'button'} class="row" ${at}><span class="grow"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${end}</${at.startsWith('href') ? 'a' : 'button'}>`;
   return `${head('Settings', '', '#stats')}${updateNote()}
-  ${loadedClean ? '' : '<p class="note warn"><span>Saved data could not be read, so a copy was set aside on this device. Restore a backup to continue where you were.</span></p>'}
+  ${loadedClean ? '' : '<p class="note warn"><span>Saved data could not be read, so a copy was set aside on this device. Restore a safety copy or a backup to continue where you were.</span></p>'}
   <div class="list"><a class="row" href="#profile">${avatar()}<span class="grow"><b>${esc(state.profile?.name || 'Your profile')}</b><small>${age !== null ? `Age ${age}` : 'Optional details'}</small></span>${icon('next')}</a></div>
   <section><h2>Training</h2><div class="list">${row(p ? 'Edit plan' : 'Build a plan', p ? `${esc(goalText(p))}, ${plural(p.days.length, 'day')} a week at ${p.times ? 'different times' : clockTime(p.time)}` : 'Pick a grade and a date', `href="#${p ? 'setup' : 'start/1'}"`)}${row('Warm-up', state.warmup?.steps.length ? plural(state.warmup.steps.length, 'exercise') : 'Build your own routine', 'href="#warmup"')}</div></section>
   <section><h2>Appearance</h2><div class="list form">${cell('Theme', `<select id="theme">${THEMES.map(([v, t]) => `<option value="${v}" ${v === cruxLook.theme ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}${toggle('Colored grades', 'data-act="grades"', cruxLook.grades === 'color')}${row('Dashboard photo', '', 'data-act="cover"', `<span class="muted">${state.cover ? 'Your photo' : 'Rock'}</span>${icon('next')}`)}</div><div class="swatches">${['V0', 'V4', 'V8', 'V12', 'V16'].map(g => tape(g, 'sm')).join('')}</div></section>
-  <section><h2>Your data</h2><div class="list">${row('Back up', state.lastBackup ? `Last backup ${relative(state.lastBackup)}` : 'No backup yet', 'data-act="backup"')}<label class="row"><span class="grow"><b>Restore a backup</b></span>${icon('next')}<input type="file" accept=".json,application/json" data-file="restore" class="vh"></label>${row('Export climbs as CSV', '', 'data-act="csv"')}<label class="row"><span class="grow"><b>Import from Mountain Project</b></span>${icon('next')}<input type="file" accept=".csv,text/csv" data-file="ticks" class="vh"></label>${lastBatch() ? row('Undo last import', '', 'data-act="unimport"') : ''}${unsure ? row('To review', plural(unsure, 'climb'), 'href="#review/settings"') : ''}${l.length ? row('Videos', `${plural(l.length, 'video')}, ${mb(clipSize())}`, 'data-act="clips"') : ''}</div>
-  ${tiles([layer('where', 'info', 'Where it is kept', 'Only on this phone', chunks(['Everything is stored on this phone only.', 'A backup holds your log, plan, photos and beta cards.', 'Videos are not in backups. To keep a copy, open one and tap Save or share.', 'Backups made with Crux still work here.'])), layer('howto', 'share', 'How to import', 'Mountain Project', chunks(['Open your ticks on Mountain Project.', 'Choose View all, then Export CSV.', 'Come back here and tap Import from Mountain Project.']))])}
+  <section><h2>Your data</h2><div class="list">${row('Back up', state.lastBackup ? `Last backup ${relative(state.lastBackup)}` : 'No backup yet', 'data-act="backup"')}<label class="row sw"><span class="grow"><b>Back up after each session</b><small>You pick where it goes</small></span><input type="checkbox" switch data-act="auto-backup"${state.autoBackup ? ' checked' : ''}></label>${row('Safety copies', 'Made for you every day', 'data-act="copies"')}<label class="row"><span class="grow"><b>Restore a backup</b></span>${icon('next')}<input type="file" accept=".json,application/json" data-file="restore" class="vh"></label>${row('Export climbs as CSV', '', 'data-act="csv"')}<label class="row"><span class="grow"><b>Import from Mountain Project</b></span>${icon('next')}<input type="file" accept=".csv,text/csv" data-file="ticks" class="vh"></label>${lastBatch() ? row('Undo last import', '', 'data-act="unimport"') : ''}${unsure ? row('To review', plural(unsure, 'climb'), 'href="#review/settings"') : ''}${l.length ? row('Videos', `${plural(l.length, 'video')}, ${mb(clipSize())}`, 'data-act="clips"') : ''}</div>
+  ${tiles([layer('where', 'info', 'Where it is kept', 'Only on this phone', chunks(['Everything is stored on this phone only.', 'A backup is a file with your log, plan, photos and beta cards. Save it to iCloud Drive or send it to yourself, so it survives a lost phone.', 'Your phone always asks where to save a backup. A web app is not allowed to do that silently.', 'Safety copies are made every day you open the app. They stay on this phone and undo mistakes, not a lost phone.', 'Videos are not in backups. To keep a copy, open one and tap Save or share.', 'Backups made with Crux still work here.'])), layer('howto', 'share', 'How to import', 'Mountain Project', chunks(['Open your ticks on Mountain Project.', 'Choose View all, then Export CSV.', 'Come back here and tap Import from Mountain Project.']))])}
   ${foot(`${plural(state.sessions.length, 'session')} logged.${l.length ? ' Videos are not in backups.' : ''}`)}</section>
   ${standalone ? '' : `<section class="card"><h2>Put it on your Home Screen</h2><ol><li>Open this page in Safari</li><li>Tap Share, then Add to Home Screen</li><li>Open ${APP} from the new icon and log there</li></ol><p class="fine">The Home Screen app keeps its own data, separate from Safari. Install first, then start logging.</p></section>`}
   <div class="list">${row('Find your way', 'What each tab is for', 'href="#guide"')}</div>
@@ -765,7 +776,7 @@ function useSample(id) {
 const A = {
   close: closeSheet,
   type: el => { ui.type = el.dataset.v; render(); },
-  'q-clear': () => { const q = $('#topicq'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); },
+  'q-clear': () => { const q = $('.search input'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); },
   layer: el => { const [title, html] = layers.get(el.dataset.v) || []; if (title) openSheet(title, html); },
   'save-topic': el => { const id = el.dataset.id, on = !state.saved.includes(id); state.saved = on ? [...state.saved, id] : state.saved.filter(x => x !== id); commit(); toast(on ? 'Saved. Find it under Saved in the library.' : 'Removed from saved'); },
   ask: () => openSheet('Ask an AI coach', `<div class="stack">${chunks(['This copies your goal, plan, age, injuries and last eight sessions with your question. Paste it into Claude or any assistant.', 'Nothing is sent from this app.'])}${field('Your question', `<textarea id="question" rows="3" placeholder="What should I change this month?">${esc(ui.question)}</textarea>`)}<button class="btn primary" data-act="copy-ai">Copy question with my data</button></div>`),
@@ -940,16 +951,26 @@ const A = {
   't-stop': () => { T.stop(); render(); },
 
   backup: async () => {
-    toast('Preparing backup');
+    toast('Preparing backup'); pendingFile = null;
     const ids = usedPhotos();
     try {
-      const ok = await deliver(`edge-backup-${today()}.json`, 'application/json', JSON.stringify({ app: 'crux', ...state, photos: await photos.exportPhotos(ids) }));
-      if (ok) { state.lastBackup = today(); commit(); toast('Backup saved'); }
+      const ok = await deliver(`edge-backup-${today()}.json`, 'application/json', JSON.stringify({ app: 'crux', ...state, lastBackup: today(), photos: await photos.exportPhotos(ids) }));
+      if (ok) { state.lastBackup = today(); commit(); toast('Backup saved'); } else if (!pendingFile) toast('No backup was saved');
     } catch { toast('The photos could not be read, so no backup was made'); }
   },
   'save-pending': async () => { const f = pendingFile; closeSheet(); if (f && await deliver(f.name, f.type, f.text)) { if (f.name.includes('backup')) { state.lastBackup = today(); commit(); } toast('Saved'); } pendingFile = null; },
-  wipe: () => openSheet('Delete everything?', '<div class="stack"><p>This removes every session, photo, video and plan from this phone. It cannot be undone, so back up first if you might want them.</p><button class="btn danger" data-act="wipe-yes">Delete everything</button><button class="btn" data-act="close">Keep my data</button></div>'),
-  'wipe-yes': async () => { replaceState(clean({ sessions: [] })); await photos.sweep(new Set()).catch(() => {}); await photos.sweepVideos(new Set()).catch(() => {}); ui.type = null; noSetup(); dropDraft(); closeSheet(); go('stats'); toast('Everything was deleted'); },
+  'auto-backup': el => { state.autoBackup = el.checked; commit(false); toast(el.checked ? 'On. After each session, pick where to save the backup.' : 'Off'); },
+  copies: async () => {
+    let l = [];
+    try { l = await photos.copies(); } catch { return toast('The safety copies could not be read'); }
+    openSheet('Safety copies', `<div class="stack"><p class="muted">${APP} saves a copy on each day you open it and keeps the last ${photos.KEEP}. Use one if you delete or change something by mistake.</p>${l.length ? `<div class="list">${l.map(c => `<button type="button" class="row" data-act="copy" data-id="${esc(c.id)}"><span class="grow"><b>${c.id === 'before' ? 'Before your last restore' : relative(c.id)}</b><small>${plural(c.state.sessions?.length || 0, 'session')}${c.id === 'before' ? '' : `, saved at ${clockTime(new Date(c.at).toTimeString().slice(0, 5))}`}</small></span>${icon('next')}</button>`).join('')}</div>` : '<p>No copies yet. The first one is made after you log something.</p>'}<p class="note"><span>These live on this phone. If you lose it or delete the app, only a backup file saved somewhere else can help.</span></p></div>`);
+  },
+  copy: async el => {
+    const c = (await photos.copies().catch(() => [])).find(x => x.id === el.dataset.id);
+    try { askRestore(clean(c.state), null, c.id === 'before' ? 'Go back to before your last restore?' : `Go back to ${relative(c.id).toLowerCase()}?`); } catch { toast('That copy could not be read'); }
+  },
+  wipe: () => openSheet('Delete everything?', '<div class="stack"><p>This removes every session, photo, video, plan and safety copy from this phone. It cannot be undone, so back up first if you might want them.</p><button class="btn danger" data-act="wipe-yes">Delete everything</button><button class="btn" data-act="close">Keep my data</button></div>'),
+  'wipe-yes': async () => { replaceState(clean({ sessions: [] })); await photos.dropCopies().catch(() => {}); await photos.sweep(new Set()).catch(() => {}); await photos.sweepVideos(new Set()).catch(() => {}); ui.type = null; noSetup(); dropDraft(); closeSheet(); go('stats'); toast('Everything was deleted'); },
   'import-yes': () => {
     const r = importing;
     if (!r?.added) return;
@@ -966,14 +987,29 @@ const A = {
     openSheet('Undo last import?', `<div class="stack"><p>This removes ${plural(ss.length, 'session')} and ${plural(climbs.length, 'climb')}, including any changes you made to them.</p>${own ? `<p>${plural(own, 'climb')} you logged yourself in these sessions will go too.</p>` : ''}${media ? '<p class="note warn"><span>Some of these climbs have photos or videos you added. They are removed too.</span></p>' : ''}<button class="btn danger" data-act="unimport-yes" data-id="${esc(batch)}">Remove the import</button><button class="btn" data-act="close">Keep it</button></div>`);
   },
   'unimport-yes': el => { const back = removeBatch(el.dataset.id); closeSheet(); commit(); toast('Import removed', () => { back(); commit(); }); },
-  'restore-yes': async () => { const r = restoring; if (!r) return; try { await photos.importPhotos(r.photos); } catch { return toast('The photos in this backup could not be restored'); } const ok = replaceState(r.next); restoring = null; ui.type = null; refreshLimits(); save(); closeSheet(); go('stats'); toast(ok ? 'Backup restored' : 'Not enough storage to save this backup'); },
+  'restore-yes': async () => { const r = restoring; if (!r) return; await keepCopy('before'); try { await photos.importPhotos(r.photos); } catch { return toast('The photos in this backup could not be restored'); } const ok = replaceState(r.next); restoring = null; ui.type = null; refreshLimits(); save(); closeSheet(); go('stats'); toast(ok ? 'Backup restored' : 'Not enough storage to save this backup'); },
 };
 Object.assign(A, clipTools.actions);
 clipTools.setup({ esc, icon, chip, tape, toast, go: r => go(r), openSheet, closeSheet, deliver, relative, plural, mb, commit, render });
 let restoring = null;
+function askRestore(next, pics, title) {
+  // These two are about this phone, not about the log, so an older copy does not change them.
+  if (pics === null) next.lastBackup = state.lastBackup;
+  next.autoBackup ||= state.autoBackup;
+  restoring = { next, photos: pics };
+  openSheet(title, `<div class="stack"><p>It holds ${plural(next.sessions.length, 'session')}${next.plan ? ` and a ${goalText(next.plan.input)} plan` : ''}. It replaces the ${plural(state.sessions.length, 'session')} on this phone now.</p><button class="btn primary" data-act="restore-yes">Replace with ${pics === null ? 'this copy' : 'backup'}</button><button class="btn" data-act="close">Cancel</button></div>`);
+}
+// Safety copies: the whole log as it was, one a day. An empty or unreadable log never replaces a good copy.
+async function keepCopy(id = today()) {
+  if (!loadedClean || !(state.sessions.length || state.plan || state.profile)) return;
+  await photos.putCopy({ id, at: Date.now(), state: structuredClone(state) }).catch(() => {});
+}
+async function dailyCopy() {
+  try { if (!(await photos.copies()).some(c => c.id === today())) await keepCopy(); } catch { /* storage unavailable */ }
+}
 const clips = () => state.sessions.flatMap(s => s.climbs.flatMap(c => c.videos.map(v => ({ s, c, v }))));
 const clipSize = () => clips().reduce((n, x) => n + x.v.size, 0);
-const usedPhotos = () => [...state.sessions.flatMap(s => s.climbs.flatMap(c => [...c.photos, ...c.videos.map(v => v.still).filter(Boolean), ...(c.beta ? [c.beta.photo] : [])])), ...(state.profile?.photo ? [state.profile.photo] : []), ...(state.cover ? [state.cover.photo] : [])];
+const usedPhotos = (x = state) => [...x.sessions.flatMap(s => s.climbs.flatMap(c => [...c.photos, ...c.videos.map(v => v.still).filter(Boolean), ...(c.beta ? [c.beta.photo] : [])])), ...(x.profile?.photo ? [x.profile.photo] : []), ...(x.cover ? [x.cover.photo] : [])];
 
 const F = {
   profile: () => {
@@ -1000,7 +1036,9 @@ const F = {
     Object.assign(s, { rpe, notes: d.get('notes').trim(), endedAt: Date.now() });
     if (item) Object.assign(item, { status: 'done', sessionId: s.id, rpe, date: item.date > s.date ? s.date : item.date });
     if (item) sortPlan();
-    state.activeId = null; ui.start = null; ui.finished = s.id; closeSheet(); save(); go(`session/${s.id}`); toast('Session saved');
+    state.activeId = null; ui.start = null; ui.finished = s.id; closeSheet(); save(); go(`session/${s.id}`); toast('Session saved'); keepCopy();
+    // Sharing has to follow a tap closely, so this starts once the page has changed.
+    if (state.autoBackup) setTimeout(A.backup, 50);
   },
   done: (d, f) => withItem(f, i => { Object.assign(i, { status: 'done', rpe: +d.get('rpe') || null, date: i.date > today() ? today() : i.date }); sortPlan(); closeSheet(); commit(); }),
   plan: () => makePlan(),
@@ -1045,8 +1083,7 @@ async function takeFiles(input) {
   if (kind === 'restore') {
     try {
       const raw = JSON.parse(await files[0].text()), next = clean(raw);
-      restoring = { next, photos: raw.photos };
-      openSheet('Restore this backup?', `<div class="stack"><p>It holds ${plural(next.sessions.length, 'session')}${next.plan ? ` and a ${goalText(next.plan.input)} plan` : ''}. It replaces the ${plural(state.sessions.length, 'session')} on this phone now.</p><button class="btn primary" data-act="restore-yes">Replace with backup</button><button class="btn" data-act="close">Cancel</button></div>`);
+      askRestore(next, raw.photos || [], 'Restore this backup?');
     } catch { toast(`That file is not a backup from ${APP}`); }
     input.value = '';
     return;
@@ -1111,6 +1148,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.draft) ui.draft[t.dataset.draft] = t.value;
   else if (['topicq', 'topiclevel'].includes(t.id)) { ui[{ topicq: 'q', topiclevel: 'level' }[t.id]] = t.value; if ($('#topics')) $('#topics').innerHTML = topicsHTML(); else render(); if ($('[data-act=q-clear]')) $('[data-act=q-clear]').hidden = !ui.q; if (t.id === 'topiclevel') $('#topiclevel')?.focus({ preventScroll: true }); }
+  else if (t.id === 'termq') { ui.term = t.value; $('#terms').innerHTML = termsHTML(); $('[data-act=q-clear]').hidden = !ui.term; }
   else if (t.id === 'warmname') { state.warmup ??= { name: '', steps: [], on: true }; state.warmup.name = t.value; save(); }
   else if (t.form?.dataset.form === 'profile' && ui.prof) readProfile(t);
   else if (t.id === 'coverpos') { state.cover.pos = +t.value; $$('img.bg').forEach(b => { b.style.objectPosition = `${t.value}% ${t.value}%`; }); save(); }
@@ -1156,11 +1194,11 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-back]'); if (!b) return;
   e.preventDefault(); if (trail[at - 1]) history.back(); else go(b.getAttribute('href').slice(1), true);
 });
-const VIEWS = { stats: vStats, history: vHistory, review: vReview, log: vLog, session: vSession, plan: vPlan, setup: vSetup, item: vItem, coach: vCoach, timer: vTimer, settings: vSettings, profile: vProfile, warmup: vWarmup, injury: vInjury, topic: vTopic, library: vLibrary, start: vStart, ready: vReady, guide: vGuide,
+const VIEWS = { stats: vStats, history: vHistory, review: vReview, log: vLog, session: vSession, plan: vPlan, setup: vSetup, item: vItem, coach: vCoach, timer: vTimer, settings: vSettings, profile: vProfile, warmup: vWarmup, injury: vInjury, topic: vTopic, library: vLibrary, dictionary: vDictionary, start: vStart, ready: vReady, guide: vGuide,
   videos: () => `${head('Videos', '', '#coach')}${clipTools.clipsView()}`, clip: id => `${head(clipTools.clipTitle(id), '', '#videos')}${clipTools.clipView(id)}`,
   compare: (a, b) => `${head('Compare tries', '', `#clip/${esc(a)}`)}${clipTools.compareView(a, b)}`, beta: id => `${head('Beta card', '', betaBack(id))}${clipTools.betaView(id)}` };
 const betaBack = id => { const s = state.sessions.find(x => x.climbs.some(c => c.id === id)); return s ? (s.id === state.activeId ? '#log' : `#session/${s.id}`) : '#videos'; };
-const TAB_OF = { history: 'stats', review: 'stats', session: 'stats', settings: 'stats', profile: 'stats', setup: 'plan', item: 'plan', injury: 'plan', warmup: 'plan', topic: 'coach', library: 'coach', start: 'stats', ready: 'plan', guide: 'stats', videos: 'coach', clip: 'coach', compare: 'coach', beta: 'coach' };
+const TAB_OF = { history: 'stats', review: 'stats', session: 'stats', settings: 'stats', profile: 'stats', setup: 'plan', item: 'plan', injury: 'plan', warmup: 'plan', topic: 'coach', library: 'coach', dictionary: 'coach', start: 'stats', ready: 'plan', guide: 'stats', videos: 'coach', clip: 'coach', compare: 'coach', beta: 'coach' };
 function centre(smooth) {
   for (const s of $$('.strip')) {
     const b = $('[aria-pressed=true]', s);
@@ -1196,7 +1234,7 @@ addEventListener('hashchange', () => {
 addEventListener('storage', e => { if (e.key === 'crux.v1') { load(); render(); } });
 // Reopened from the background on a later day: refresh "today" everywhere.
 let shown = today();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); ui.start = null; if (!sheet.open && !['setup', 'start', 'clip', 'compare'].includes(route()[0])) render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); dailyCopy(); ui.start = null; if (!sheet.open && !['setup', 'start', 'clip', 'compare'].includes(route()[0])) render(); } });
 
 // Folds stay open when you come back to the plan.
 document.addEventListener('toggle', e => { const k = e.target.dataset?.fold; if (k) ui.folds[e.target.open ? 'add' : 'delete'](k); }, true);
@@ -1212,7 +1250,8 @@ if (state.activeId && !location.hash) history.replaceState(null, '', '#log');
 trail[at] = { hash: location.hash, y: 0 }; history.replaceState({ n: at }, '');
 render(true);
 navigator.storage?.persist?.().catch(() => {});
-if (loadedClean && !Object.keys(localStorage).some(k => k.startsWith('crux.v1.unreadable'))) { photos.sweep(new Set(usedPhotos())).catch(() => {}); photos.sweepVideos(new Set(clips().map(x => x.v.id))).catch(() => {}); }
+// Photos in a safety copy stay too, so going back brings them with it. If the copies cannot be read, nothing is deleted.
+if (loadedClean && !Object.keys(localStorage).some(k => k.startsWith('crux.v1.unreadable'))) dailyCopy().then(() => photos.copies()).then(l => { photos.sweep(new Set([...usedPhotos(), ...l.flatMap(c => usedPhotos(clean(c.state)))])).catch(() => {}); photos.sweepVideos(new Set(clips().map(x => x.v.id))).catch(() => {}); }).catch(() => {});
 // Safari draws its own switch. Other browsers get one from the stylesheet.
 document.documentElement.classList.toggle('drawn-switch', !('switch' in HTMLInputElement.prototype));
 

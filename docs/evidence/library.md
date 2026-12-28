@@ -1,6 +1,6 @@
 # Advice library: evidence notes
 
-Covers every point in `js/library.js`. Checked 24 December 2026.
+Covers every point in `js/library.js`. Checked 24 December 2026. The topics added on 27 December 2026 have their own table, "Claims in the added topics".
 
 How to read this page:
 
@@ -41,6 +41,11 @@ Two links to theclimbingdoctor.com were dropped because the site refuses scripte
 - Training with a fever: the Olympic consensus paper covers it, but only its abstract was open, and that gives no rule. Mayo Clinic refused access.
 - UKClimbing pages refused scripted access and are not cited.
 - Forums, shops and content farms were skipped, including for board climbing.
+- Breathing methods in climbers: no trial found that compares them. The topic gives coaching advice only.
+- Training in climbers over 50: no training trial found. The topic uses injury records, one case report and quotes from older climbers, and says so.
+- Off-fingers and the figure four: one written source each.
+- Chalk and temperature on real climbs: one lab friction study is cited. No study of climbers was read, so the topic gives no numbers.
+- American Alpine Club publications, the NIH supplement pages and hardclimbs.info refused scripted access or did not answer. They are not cited.
 
 ## Claims
 
@@ -398,6 +403,268 @@ Two links to theclimbingdoctor.com were dropped because the site refuses scripte
 | young-climbers | Put the time into movement, coordination and flexibility. That pays off more at this age. | https://www.thebmc.co.uk/campus-boards-guidance-on-use | national body guidance approved by the UIAA medical commission | moderate | full article |
 | young-climbers | Finger joint pain in a growing climber needs a doctor, not a few days of waiting. Tell a parent or coach. | none | precaution | not an evidence claim | n/a |
 
+## Claims in the added topics
+
+Added 27 December 2026. Support is weak for one instruction source and moderate for two or more that agree, or for a study, within the limits its wording gives.
+
+| Topic | Claim as written in the app | Source | Study type | Support | Read |
+|---|---|---|---|---|---|
+| kinds | Bouldering: short climbs without a rope, above pads. You can go alone and need only shoes. | https://www.thebmc.co.uk/en/the-basics-climbing-indoors | national body article | weak | most of the article |
+| kinds | Top rope: the rope runs through an anchor above you, so falls are usually short. It is the usual start on ropes. | https://www.thebmc.co.uk/en/the-basics-climbing-indoors | national body article | weak | most of the article |
+| kinds | Lead climbing: you bring the rope up with you and clip it as you go. Falls are longer. | https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/ | glossary article | weak | full article |
+| kinds | Sport climbing: leading on bolts that are already in the rock. | https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | open encyclopedia glossary | weak | entry |
+| kinds | Trad climbing: the leader places their own gear in the rock and usually has no bolts. | https://www.vdiffclimbing.com/trad-climbing/ | instruction article | weak | full article |
+| kinds | Multi-pitch: a climb done in sections, with a belay between them. | https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure | national body article | weak | full article |
+| kinds | Free climbing still uses a rope. It means the gear only catches falls and does not help you up. | https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | open encyclopedia glossary | weak | entry |
+| gym-etiquette | Never sit, stand or walk under someone who is climbing, or between a belayer and the wall. | https://gripped.com/indoor-climbing/10-rules-for-indoor-route-climbing-etiquette/ | instruction article | weak | most of the article |
+| gym-etiquette | Look up before you start. If someone is close, wait until they are down. | https://movementgyms.com/blog/how-not-to-be-that-climber-a-beginner-s-guide-to-gym-etiquette/ | gym article | weak | full article |
+| gym-etiquette | Keep bottles, shoes and bags out of landing zones and away from belayers. | https://gripped.com/indoor-climbing/10-rules-for-indoor-route-climbing-etiquette/<br>https://movementgyms.com/blog/how-not-to-be-that-climber-a-beginner-s-guide-to-gym-etiquette/ | instruction article; gym article | moderate | most of the article; full article |
+| gym-etiquette | Ask before you give tips. Many people want to solve the climb themselves. | https://movementgyms.com/blog/how-not-to-be-that-climber-a-beginner-s-guide-to-gym-etiquette/ | gym article | weak | full article |
+| gym-etiquette | Do not chat to a belayer while their climber is on the wall. | https://gripped.com/indoor-climbing/10-rules-for-indoor-route-climbing-etiquette/ | instruction article | weak | most of the article |
+| gym-etiquette | Tell staff about a loose hold instead of marking it with chalk. Take your climbing shoes off before you go to the bathroom. | https://movementgyms.com/blog/how-not-to-be-that-climber-a-beginner-s-guide-to-gym-etiquette/ | gym article | weak | full article |
+| partner-check | This is a reminder, not a lesson. Learn to tie in and belay from a qualified instructor. | none | precaution | not an evidence claim | n/a |
+| partner-check | Check each other before every climb, however long you have both been climbing. | https://www.climbing.com/skills/belaying/how-to-toprope-belay/<br>https://www.climbing.com/skills/10-key-habits-to-keep-you-safe-on-the-wall/ | instruction article; article by a Yosemite guide | moderate | most of the article; first half |
+| partner-check | On the climber: harness buckles are done up, and the knot goes through both tie-in points and is neat. | https://www.climbing.com/skills/belaying/how-to-toprope-belay/ | instruction article | weak | most of the article |
+| partner-check | On the belayer: the rope runs the right way through the device, and the carabiner is locked. | https://www.climbing.com/skills/belaying/how-to-toprope-belay/ | instruction article | weak | most of the article |
+| partner-check | Pull on both strands. The belayer should feel it on the belay loop. | https://www.climbing.com/skills/belaying/how-to-toprope-belay/ | instruction article | weak | most of the article |
+| partner-check | The brake hand never leaves the rope, and the belayer watches the climber the whole time. | https://www.climbing.com/skills/belaying/how-to-toprope-belay/ | instruction article | weak | most of the article |
+| partner-check | Agree what happens at the top before you leave the ground. Mix-ups about lowering cause serious accidents. | https://www.climbing.com/skills/10-key-habits-to-keep-you-safe-on-the-wall/ | article by a Yosemite guide | weak | first half |
+| footwork-drills | Do these on climbs two or three grades below your best. | https://www.99boulders.com/bouldering-footwork-drills | instruction article | weak | full article |
+| footwork-drills | Sticky feet: once a foot touches a hold, you may turn it but not move it. If you do, go back and place it again. | https://www.99boulders.com/bouldering-footwork-drills | instruction article | weak | full article |
+| footwork-drills | Stare: look at the exact spot, place the foot, and keep looking for two seconds before you go on. | https://gripped.com/indoor-climbing/five-fun-drills-to-improve-your-climbing-footwork/ | instruction article | weak | most of the article |
+| footwork-drills | Foot switches: traverse and swap feet on each hold. Start on big holds, then use smaller ones. | https://gripped.com/indoor-climbing/five-fun-drills-to-improve-your-climbing-footwork/ | instruction article | weak | most of the article |
+| footwork-drills | No hands: on an easy slab, stay low and see how far you get with feet only. | https://www.99boulders.com/bouldering-footwork-drills | instruction article | weak | full article |
+| footwork-drills | Climb down everything in your warm-up. It makes your feet lead. | https://gripped.com/indoor-climbing/five-fun-drills-to-improve-your-climbing-footwork/<br>https://www.99boulders.com/bouldering-footwork-drills | instruction article | moderate | most of the article; full article |
+| heel-toe-cam | A heel-toe cam wedges your foot between two surfaces, with the heel on one and the toe on the other. | https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/ | glossary article | weak | full article |
+| heel-toe-cam | In a wide crack, point the toe down against one side, lower the heel until it jams on the other side, and push down. | https://www.climbing.com/skills/dont-just-wing-it/ | instruction article | weak | most of the article |
+| heel-toe-cam | On steep ground it can hold a swing while you turn over a lip. | https://www.climbing.com/skills/scum/ | instruction article | weak | full article |
+| heel-toe-cam | It can tip you onto your back if you fall, so ask for a spotter and keep it low while you learn. | https://www.climbing.com/skills/boulder-safely/ | instruction article | weak | most of the article |
+| heel-toe-cam | Plan how the foot comes out before you commit. A foot that stays stuck in a fall can be hurt. | none | precaution | not an evidence claim | n/a |
+| body-tension | Tension means keeping your body firm so your feet stay on. It uses more than your core: the back, hips, legs and toes all work. | https://www.climbing.com/gym-climbing/keep-your-feet-on-11-tension-drills/ | coach article | weak | most of the article |
+| body-tension | It is part strength and part timing, so practice it on the wall as well as off it. | https://www.climbing.com/gym-climbing/keep-your-feet-on-11-tension-drills/ | coach article | weak | most of the article |
+| body-tension | On steep walls, claw at the footholds with your toes as if pulling them toward you. | https://www.climbfit.com.au/how-to-climb-overhangs/<br>https://www.climbing.com/gym-climbing/keep-your-feet-on-11-tension-drills/ | gym coaching article; coach article | moderate | full article; most of the article |
+| body-tension | When a foot slips as you catch a hold, poor timing is a common cause. Press through your toes at the moment your hand lands. | https://www.climbing.com/skills/why-to-train-dynamic-climbing/ | coach article | weak | full article |
+| body-tension | Drill: traverse a gently overhanging wall using only low feet, and keep both feet on. | https://www.climbing.com/gym-climbing/keep-your-feet-on-11-tension-drills/ | coach article | weak | most of the article |
+| body-tension | Drill: on good holds, drop a knee and reach slowly while you press through both feet. Repeat on the other side. | https://www.climbing.com/gym-climbing/keep-your-feet-on-11-tension-drills/ | coach article | weak | most of the article |
+| hips | Your hips are close to your center of gravity. Where they go decides how much weight your arms carry. | https://www.climbing.com/skills/hips-climbing-training/ | coach article | weak | full article |
+| hips | Open hips: you face the wall with both knees out, like a frog. Closed hips: one hip is turned in against the wall. | https://www.climbing.com/skills/hips-climbing-training/ | coach article | weak | full article |
+| hips | Most climbers favor one of the two. Learn both, because the angle of the wall and the direction of the hold decide which works. | https://www.climbing.com/skills/hips-climbing-training/ | coach article | weak | full article |
+| hips | Turning a hip in raises that shoulder, so the same arm reaches higher. | https://www.99boulders.com/climbing-moves-holds-and-technique | instruction article | weak | moves section |
+| hips | Drill: climb something easy with open hips only. Climb it again with closed hips only, and notice which moves felt better. | https://www.climbing.com/skills/hips-climbing-training/ | coach article | weak | full article |
+| momentum | Static means slow and in control. Dynamic means using speed to reach. Good climbers use both. | https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/<br>https://www.climbing.com/skills/why-to-train-dynamic-climbing/ | glossary article; coach article | moderate | full article |
+| momentum | Slow lock-offs suit easy ground and poor protection. On hard sections they waste energy. | https://www.climbing.com/skills/why-to-train-dynamic-climbing/ | coach article | weak | full article |
+| momentum | Order of a dynamic move: sink your hips away from the target, push with the legs, bring the hips in, and pull last. | https://www.climbing.com/skills/hips-climbing-training/ | coach article | weak | full article |
+| momentum | For a hold straight above, lean out and drive your chest in. For a hold to the side, swing your hips like a pendulum. | https://www.climbing.com/skills/why-to-train-dynamic-climbing/ | coach article | weak | full article |
+| momentum | Bounce once at most, then go. | https://www.climbing.com/skills/why-to-train-dynamic-climbing/ | coach article | weak | full article |
+| momentum | Under 18: this app leaves explosive moves out of your plan. Keep these small and controlled, on big holds, with a coach. | none | precaution | not an evidence claim | n/a |
+| cross-through | A cross-through reaches one arm past the other to take the next hold. It saves you matching hands. | https://www.99boulders.com/climbing-moves-holds-and-technique | instruction article | weak | moves section |
+| cross-through | Your outside edge is the natural choice for the foot that steps through. | https://www.climbing.com/skills/whispers-of-wisdom/ | article by a professional climber | weak | full article |
+| cross-through | Drill: traverse near the ground and cross hands and feet as often as you can. | none | app note | not an evidence claim | n/a |
+| cross-through | A rose move is an extreme cross, where the arm goes so far under the other that your body turns away from the wall. | https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/<br>https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | glossary article; open encyclopedia glossary | moderate | full article; entry |
+| cross-through | A deep cross loads a twisted shoulder. Back off if it hurts. | none | precaution | not an evidence claim | n/a |
+| matching | Matching means putting both hands, or both feet, on the same hold. | https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/<br>https://www.99boulders.com/climbing-moves-holds-and-technique | glossary article; instruction article | moderate | full article; moves section |
+| matching | Use it to free the hand you need next. | https://www.99boulders.com/climbing-moves-holds-and-technique | instruction article | weak | moves section |
+| matching | Plan for it. Place the first hand to one side so there is room for the second. | none | app note | not an evidence claim | n/a |
+| matching | On a small hold, lift one finger at a time and slide the other hand in. | none | app note | not an evidence claim | n/a |
+| matching | If a match feels desperate, look for a cross-through or a hold you missed. | none | app note | not an evidence claim | n/a |
+| hand-foot-match | A hand-foot match puts a foot on the hold your hand is using. It helps when footholds are scarce, above all outdoors. | https://www.climbing.com/skills/bouldering/tom-randall-four-exercises-to-train-bouldering-technique-on-the-first-move/ | coach article | weak | full article |
+| hand-foot-match | Learn it on big holds, not on small crimps or poor slopers. | https://www.climbing.com/skills/bouldering/tom-randall-four-exercises-to-train-bouldering-technique-on-the-first-move/ | coach article | weak | full article |
+| hand-foot-match | Leave room for the foot before you lift it. | none | app note | not an evidence claim | n/a |
+| hand-foot-match | Find your balance point over the foot, then stand up. | https://www.climbing.com/skills/bouldering/tom-randall-four-exercises-to-train-bouldering-technique-on-the-first-move/ | coach article | weak | full article |
+| hand-foot-match | Drill: start an easy problem with one foot on the start hold beside your hand. Do it fresh, at least two grades below your usual hard problems. | https://www.climbing.com/skills/bouldering/tom-randall-four-exercises-to-train-bouldering-technique-on-the-first-move/ | coach article | weak | full article |
+| hand-foot-match | It asks a lot of your hips and knees. Warm them up, and back off if a knee hurts. | none | precaution | not an evidence claim | n/a |
+| knee-bars | A knee bar wedges your lower leg between two surfaces: toes on a foothold, and the top of the knee or thigh against a hold. | https://www.climbing.com/skills/climbing-techniques-better-kneebars/ | article by a professional climber | weak | most of the article |
+| knee-bars | Press with your toes and flex your calf. That push is what locks it. | https://www.climbing.com/skills/climbing-techniques-better-kneebars/ | article by a professional climber | weak | most of the article |
+| knee-bars | Look for a foothold opposite a flat surface. They exist at any angle. | https://www.climbing.com/skills/climbing-techniques-better-kneebars/ | article by a professional climber | weak | most of the article |
+| knee-bars | Too long a gap? Point your toes. Too short? Angle your shin to one side. | https://www.climbing.com/skills/climbing-techniques-better-kneebars/ | article by a professional climber | weak | most of the article |
+| knee-bars | Put the other foot on something solid, or press it on the wall, to steady you. | https://www.climbing.com/skills/climbing-techniques-better-kneebars/ | article by a professional climber | weak | most of the article |
+| knee-bars | Coming out is often the hardest part. Tighten your middle and know where your feet go next, so you do not swing. | https://www.climbing.com/skills/climbing-techniques-better-kneebars/ | article by a professional climber | weak | most of the article |
+| knee-bars | A good one can free both hands. A light one, called a knee scum, still takes some weight off. | https://www.climbing.com/skills/climbing-techniques-better-kneebars/<br>https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/ | article by a professional climber; glossary article | moderate | most of the article; full article |
+| knee-bars | Learn it low down. If a knee twists or hurts, come out of it. | none | precaution | not an evidence claim | n/a |
+| scums | A scum presses any part of your body on the rock to take weight off your arms. | https://www.climbing.com/skills/scum/ | instruction article | weak | full article |
+| scums | Shoulder: in a corner, lean the point of your shoulder on one wall and push with a foot on the other. | https://www.climbing.com/skills/scum/ | instruction article | weak | full article |
+| scums | Hip: press a hip on the rock to stop yourself swinging open on an arete or in a flared corner. | https://www.climbing.com/skills/scum/ | instruction article | weak | full article |
+| scums | Head: under a low roof, press the back of your head up while your feet push down. | https://www.climbing.com/skills/scum/ | instruction article | weak | full article |
+| scums | Look behind you as well as in front. The best rest may be the wall at your back. | https://www.climbing.com/skills/scum/ | instruction article | weak | full article |
+| scums | Go easy with your head and neck, and stop if anything hurts. | none | precaution | not an evidence claim | n/a |
+| coordination | A coordination move joins several things at once, such as a jump with a toe hook, or a run across volumes. | https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/<br>https://www.climbing.com/skills/how-to-master-climbing-dynos/ | glossary article; coach article | moderate | full article |
+| coordination | Learn to fall first. You may fall dozens of times on one move. If you have not been taught, leave these alone. | https://gripped.com/sections/training/10-tips-for-comp-style-boulder-problems/ | instruction article | weak | most of the article |
+| coordination | Read the move from the end backward. Find the position you need to finish in, then the one before it. | https://gripped.com/sections/training/10-tips-for-comp-style-boulder-problems/ | instruction article | weak | most of the article |
+| coordination | Plan where to look. You cannot watch your hands and feet at the same time. | https://www.climbing.com/skills/how-to-master-climbing-dynos/ | coach article | weak | full article |
+| coordination | Paddle dyno: you touch a poor hold on the way, only to keep your speed toward the good one. | https://www.climbing.com/competition/olympics/40-climbing-terms-olympics/<br>https://www.climbing.com/skills/how-to-master-climbing-dynos/ | glossary article; coach article | moderate | full article |
+| coordination | Run and jump: keep moving, and learn each step low on an easy angle before you join them. | https://www.climbing.com/skills/how-to-master-climbing-dynos/ | coach article | weak | full article |
+| coordination | Under 18: this app leaves explosive moves out of your plan. Practice these only with a coach. | none | precaution | not an evidence claim | n/a |
+| downclimbing | Climbing down trains your feet, because they have to lead. | https://trainingforclimbing.com/effective-gym-training-strategies-for-route-climbing/<br>https://gripped.com/indoor-climbing/five-fun-drills-to-improve-your-climbing-footwork/ | coach article; instruction article | moderate | full article; most of the article |
+| downclimbing | It feels awkward at first and gets easier as you relax and learn the holds. | https://trainingforclimbing.com/effective-gym-training-strategies-for-route-climbing/ | coach article | weak | full article |
+| downclimbing | Take weight off your arms, let your feet lead, and lower yourself with your legs. | https://gripped.com/indoor-climbing/five-fun-drills-to-improve-your-climbing-footwork/ | instruction article | weak | most of the article |
+| downclimbing | It is safer too. In a survey of 245 people hurt in bouldering falls, nearly half fell from the top part of the wall. | https://pmc.ncbi.nlm.nih.gov/articles/PMC12312403/ | survey of 245 injured adults | moderate | abstract |
+| downclimbing | Start with your warm-up climbs, and go down until a foot can touch the mat. | https://gripped.com/indoor-climbing/five-fun-drills-to-improve-your-climbing-footwork/<br>https://www.99boulders.com/bouldering-footwork-drills | instruction article | moderate | most of the article; full article |
+| pace | Climb quickly through hard sections and slow down at rests. Coach Eric Horst calls speed a skill, not a matter of strength. | https://trainingforclimbing.com/effective-gym-training-strategies-for-route-climbing/ | coach article | weak | full article |
+| pace | Try two feet, then two hands, instead of one of each. This lets your legs drive. | https://trainingforclimbing.com/how-to-improve-climbing-efficiency-and-climb-way-harder/ | coach article | weak | most of the article |
+| pace | Drill: repeat an easy or well known route, about 10 percent faster each lap. Back off when your feet get sloppy. | https://trainingforclimbing.com/effective-gym-training-strategies-for-route-climbing/ | coach article | weak | full article |
+| pace | Tight muscles you are not using cost energy. Check your shoulders, face and free hand as you climb. | https://trainingforclimbing.com/how-to-improve-climbing-efficiency-and-climb-way-harder/ | coach article | weak | most of the article |
+| pace | Speed that makes you miss holds is not faster. | https://trainingforclimbing.com/effective-gym-training-strategies-for-route-climbing/<br>https://www.climbing.com/skills/how-to-relax-while-climbing/ | coach article | moderate | full article; most of the article |
+| breathing | Many climbers hold their breath on hard moves and gasp at the rest. Notice when you do it. | https://www.climbing.com/skills/how-to-relax-while-climbing/ | coach article | weak | most of the article |
+| breathing | Before you start, stop for a breath or two. Drop your shoulders and breathe out slowly. | https://www.climbing.com/skills/breathing-tips-from-ethan-pringle/ | article by a professional climber | weak | most of the article |
+| breathing | Keep it simple on the wall: breathe deeply and regularly. | https://www.climbing.com/skills/how-to-relax-while-climbing/ | coach article | weak | most of the article |
+| breathing | Give yourself a short loop to repeat, such as precise feet, soft grip, straight arms, breathe. | https://www.climbing.com/skills/how-to-relax-while-climbing/ | coach article | weak | most of the article |
+| breathing | Practice in your warm-up on very easy climbs, for one to three minutes at a time with no pump. | https://www.climbing.com/skills/how-to-relax-while-climbing/ | coach article | weak | most of the article |
+| breathing | This is coaching practice. We did not find a trial that tests breathing methods in climbers. | none | app note | not an evidence claim | n/a |
+| pressing | Not every hold is for pulling. Put an open palm on the wall and push. | https://www.vdiffclimbing.com/sport-technique-movement/<br>https://movementgyms.com/blog/climbing-techniques-part-2-7-more-moves-every-climber-should-know/ | instruction article; gym article | moderate | full article |
+| pressing | In a corner, press a palm on each side to push yourself up while your feet move. | https://www.vdiffclimbing.com/sport-technique-movement/ | instruction article | weak | full article |
+| pressing | Push the opposite way to where you want to go. Press down and right to move up and left. | https://gripped.com/indoor-climbing/10-tips-for-how-to-climb-volumes/ | article with input from route setters | weak | most of the article |
+| pressing | Pressing low, near your hip, lets you lean on a straight arm. | none | app note | not an evidence claim | n/a |
+| pressing | It loads a bent wrist. Warm your wrists up, and stop if they hurt. | none | precaution | not an evidence claim | n/a |
+| traversing | A traverse goes sideways instead of up. Low down, it is a simple way to practice without a partner or a long fall. | none | app note | not an evidence claim | n/a |
+| traversing | Go across a quiet stretch of wall three times, and use your upper body less each time. | https://www.99boulders.com/bouldering-footwork-drills | instruction article | weak | full article |
+| traversing | Pick one job for each lap: quiet feet, crossing through, or turning a hip in. | none | app note | not an evidence claim | n/a |
+| traversing | Give way to people climbing up, and check who is above you. | https://gripped.com/indoor-climbing/10-rules-for-indoor-route-climbing-etiquette/<br>https://movementgyms.com/blog/how-not-to-be-that-climber-a-beginner-s-guide-to-gym-etiquette/ | instruction article; gym article | moderate | most of the article; full article |
+| figure-four | In a figure four you hook one leg over the opposite arm and push down with it to reach higher. A figure nine uses the leg on the same side. | https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | open encyclopedia glossary | weak | entry |
+| figure-four | It is mostly used in ice and mixed climbing. On rock there is nearly always a simpler way. | https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | open encyclopedia glossary | weak | entry |
+| figure-four | It needs a very good hold, because one arm carries you. | https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | open encyclopedia glossary | weak | entry |
+| figure-four | It loads the shoulder and wrist, and it is hard to get out of. Learn it low down with someone who knows it. | none | precaution | not an evidence claim | n/a |
+| volumes | Volumes are the big shapes bolted to gym walls. In most gyms they count as part of the wall, so check your gym's rule. | https://movementgyms.com/blog/volumes-the-new-dimensions-of-indoor-climbing/ | gym article | weak | full article |
+| volumes | Hands: hang low with straight arms, and use your whole palm. | https://gripped.com/indoor-climbing/10-tips-for-how-to-climb-volumes/ | article with input from route setters | weak | most of the article |
+| volumes | Look for an edge to pinch or wrap your hand over, and for chalk that shows the best part. | https://gripped.com/indoor-climbing/10-tips-for-how-to-climb-volumes/ | article with input from route setters | weak | most of the article |
+| volumes | Feet: smear with as much rubber as you can. | https://gripped.com/indoor-climbing/10-tips-for-how-to-climb-volumes/<br>https://gripped.com/sections/training/10-tips-for-comp-style-boulder-problems/ | article with input from route setters; instruction article | moderate | most of the article |
+| volumes | Stand on the part farthest from the wall. It feels wrong, but it puts your hips over your feet. | https://gripped.com/indoor-climbing/10-tips-for-how-to-climb-volumes/<br>https://gripped.com/sections/training/10-tips-for-comp-style-boulder-problems/ | article with input from route setters; instruction article | moderate | most of the article |
+| volumes | Go slowly and place each hand and foot with care. Rushing costs skin. | https://gripped.com/indoor-climbing/10-tips-for-how-to-climb-volumes/ | article with input from route setters | weak | most of the article |
+| off-fingers | These cracks are too wide for a finger lock and too thin for a hand jam. Most climbers find them hard and often painful. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| off-fingers | Thin hands: push the hand in as far as it goes and press your fingertips on one side and your knuckles on the other. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| off-fingers | Thumb stack: put the thumb in first, wrap two fingers over it, and drop your elbow to twist it tight. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| off-fingers | Your toes may not fit. Look for wider spots, or use holds on the face. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| off-fingers | These jams load the thumb joints. Stop if a joint hurts. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| off-fingers | Learn on a top rope with someone qualified. | none | precaution | not an evidence claim | n/a |
+| fist-cracks | Slightly too wide for a hand jam? Cup your hand, so the fingertips and palm press one side and the knuckles press the other. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| fist-cracks | Wider still, turn the hand sideways and make a fist, so its two edges press the sides. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| fist-cracks | Look for a narrowing and set the fist just above it. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| fist-cracks | Feet fit well at this size. Turn the foot sideways, slide it in and twist it level. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| fist-cracks | In a leaning crack, keep one hand leading and bring the other up below it. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| fist-cracks | Tape or crack gloves and high shoes save skin. | https://www.vdiffclimbing.com/crack-climbing/ | instruction article | weak | full article |
+| offwidth | An offwidth is too wide for a fist and too narrow to climb inside. | https://www.climbing.com/skills/dont-just-wing-it/<br>https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | instruction article; open encyclopedia glossary | moderate | most of the article; entry |
+| offwidth | Feet first. A heel-toe cam holds you while your upper body moves. | https://www.climbing.com/skills/dont-just-wing-it/ | instruction article | weak | most of the article |
+| offwidth | Arm bar: reach deep inside with one arm and press the palm on one side and the back of the elbow on the other. | https://www.climbing.com/skills/dont-just-wing-it/ | instruction article | weak | most of the article |
+| offwidth | Chicken wing: put a bent elbow in first, with the palm out. It is good for resting, but it can strain the shoulder on steep ground. | https://www.climbing.com/skills/dont-just-wing-it/ | instruction article | weak | most of the article |
+| offwidth | Hand stack: jam two hands side by side in narrower offwidths. A leg must hold you while you move them. | https://www.climbing.com/skills/dont-just-wing-it/ | instruction article | weak | most of the article |
+| offwidth | Make small moves and rest often. Wear long sleeves, long pants and high shoes. | https://www.climbing.com/skills/dont-just-wing-it/<br>https://www.vdiffclimbing.com/crack-climbing/ | instruction article | moderate | most of the article; full article |
+| offwidth | Learn on a top rope with someone qualified. Wide cracks can be hard to protect. | none | precaution | not an evidence claim | n/a |
+| chimneys | A chimney is a gap wide enough for your whole body. | https://www.climbing.com/skills/technique/how-to-climb-chimneys/ | instruction article | weak | full article |
+| chimneys | Squeeze chimneys: make tiny moves, and wedge each foot with the heel on one side and the toe on the other. | https://www.climbing.com/skills/technique/how-to-climb-chimneys/ | instruction article | weak | full article |
+| chimneys | Wider: put your back on one wall and your feet or knees on the other. Push out with low palms and slide your back up. | https://www.climbing.com/skills/technique/how-to-climb-chimneys/ | instruction article | weak | full article |
+| chimneys | Widest: put one hand and foot on each wall. | https://www.climbing.com/skills/technique/how-to-climb-chimneys/ | instruction article | weak | full article |
+| chimneys | Push out, not down. Pushing down is why most people slip. | https://www.climbing.com/skills/technique/how-to-climb-chimneys/ | instruction article | weak | full article |
+| chimneys | Climb from rest to rest. Hang bulky gear below you on a sling. | https://www.climbing.com/skills/technique/how-to-climb-chimneys/ | instruction article | weak | full article |
+| chimneys | Protection can be far apart, so learn with a qualified guide before you lead one. | none | precaution | not an evidence claim | n/a |
+| strength | In a 2023 review of trials, adding climbing strength work beat climbing alone in strength and endurance tests. Only five trials could be combined. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9806751/ | systematic review and meta-analysis | moderate | abstract |
+| strength | The clearest gains were in forearm endurance and in how fast climbers could build force. Some finger tests showed no gain, so it is not a sure thing. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9806751/ | systematic review and meta-analysis | moderate | abstract |
+| strength | Legs count too. One coach calls the squat her top choice off the wall, because the hips start most big moves. | https://www.climbing.com/skills/hips-climbing-training/ | coach article | weak | full article |
+| strength | Climb first, while you are fresh. Lift after, or on another day. | none | app note | not an evidence claim | n/a |
+| strength | Have a coach check your form before you add weight. | https://www.climbing.com/skills/hips-climbing-training/ | coach article | weak | full article |
+| strength | Your plan already leaves out lifts that do not suit your profile or injuries. | none | app note | not an evidence claim | n/a |
+| endurance | Auto-belays are handy for laps. Pick a route you can climb up and down five times without stopping. | https://gripped.com/profiles/indoor-weekly-endurance-and-the-art-of-down-climbing/ | instruction article | weak | full article |
+| endurance | Rest about as long as you climbed, then go again. | https://gripped.com/profiles/indoor-weekly-endurance-and-the-art-of-down-climbing/ | instruction article | weak | full article |
+| endurance | Avoid routes with sharp or awkward holds. Tired fingers are easier to hurt. | https://gripped.com/profiles/indoor-weekly-endurance-and-the-art-of-down-climbing/ | instruction article | weak | full article |
+| endurance | Check that you are clipped in before every lap. | none | precaution | not an evidence claim | n/a |
+| endurance | Finger strength work may help as well. In a 2023 review it improved forearm endurance in some tests and not in others. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9806751/ | systematic review and meta-analysis | moderate | abstract |
+| endurance | Climbing faster with good form helps too. See Pace and rhythm. | https://trainingforclimbing.com/effective-gym-training-strategies-for-route-climbing/ | coach article | weak | full article |
+| flexibility | Hip range helps you stay close to the wall, reach high footholds and sit in a drop knee. | https://www.climbing.com/skills/why-climbers-need-mobility-and-how-to-get-it/ | coach article | weak | most of the article |
+| flexibility | In a study of 60 advanced and elite men, those with a wider straddle tended to climb harder. That is a link, not proof that stretching works. | https://pmc.ncbi.nlm.nih.gov/articles/PMC7178254/ | cross-sectional study, 60 climbers | moderate | abstract |
+| flexibility | Ankles matter on slabs and volumes. Shoulders matter nearly everywhere. | https://www.climbing.com/skills/why-climbers-need-mobility-and-how-to-get-it/ | coach article | weak | most of the article |
+| flexibility | Stretch gently when you are warm. A stretch should not hurt in the joint. | none | precaution | not an evidence claim | n/a |
+| projecting | Split it into three to five parts at the rests, and solve each one on its own. | https://trainingforclimbing.com/projecting-101-6-tips-to-sending-your-project/ | coach article | weak | most of the article |
+| projecting | Try your own ways through the hardest part before you settle on someone else's. | https://trainingforclimbing.com/projecting-101-6-tips-to-sending-your-project/ | coach article | weak | most of the article |
+| projecting | One coach's test: you can climb the hardest part two or three times in a row after hanging on the rope. | https://trainingforclimbing.com/projecting-101-6-tips-to-sending-your-project/ | coach article | weak | most of the article |
+| projecting | Top-down links help on routes with a hard finish. Start near the end, then begin lower each time. | https://www.trainingbeta.com/how-to-approach-routes-systematically/ | coach article | weak | most of the article |
+| projecting | Do not wait forever. Coach Matt Pincus says many climbers put off real tries from the ground too long. | https://www.trainingbeta.com/how-to-approach-routes-systematically/ | coach article | weak | most of the article |
+| projecting | Keep sending easier climbs as well. Finishing builds skill that one long project does not. | https://trainingforclimbing.com/projecting-101-6-tips-to-sending-your-project/ | coach article | weak | most of the article |
+| projecting | Bouldering works the same way: single moves, then links, then the whole thing. | none | app note | not an evidence claim | n/a |
+| onsight-flash | Onsight: you send first try with no information. Flash: you send first try after getting tips or watching someone. | https://gripped.com/profiles/onsight-flash-and-redpoint-defined/<br>https://en.wikipedia.org/wiki/Glossary_of_climbing_terms | instruction article; open encyclopedia glossary | moderate | most of the article; entry |
+| onsight-flash | You get one chance, so read the climb well. Find the rests, the clips and the likely crux. | https://www.thebmc.co.uk/en/get-to-grips-with-route-reading | national body article | weak | full article |
+| onsight-flash | Look at which way holds face, and mime the moves with your hands. | https://www.thebmc.co.uk/en/get-to-grips-with-route-reading | national body article | weak | full article |
+| onsight-flash | In a study of 29 climbers, a three minute preview led to fewer and shorter stops, but not to more finished routes. | https://pubmed.ncbi.nlm.nih.gov/20561271/ | controlled study, 29 climbers | moderate | abstract |
+| onsight-flash | On the wall, decide quickly. Most of us take longer than we need to read a move. | https://www.climbing.com/skills/how-to-relax-while-climbing/ | coach article | weak | most of the article |
+| onsight-flash | Drill: use each hold exactly as you first touch it, with no adjusting. | https://trainingforclimbing.com/effective-gym-training-strategies-for-route-climbing/ | coach article | weak | full article |
+| pads-spotting | Work out where you could fall on every move, including the top. Steep and sideways climbs move the landing. | https://gripped.com/indoor-climbing/bouldering-outside-5-tips-for-a-safer-landing/<br>https://www.climbing.com/skills/boulder-safely/ | instruction article | moderate | most of the article |
+| pads-spotting | Close the gaps. Falling between pads, or on the edge of one, is a common way to hurt an ankle. | https://gripped.com/indoor-climbing/bouldering-outside-5-tips-for-a-safer-landing/<br>https://www.climbing.com/skills/boulder-safely/ | instruction article | moderate | most of the article |
+| pads-spotting | Fill holes in the ground with small or folded pads, then put a big pad on top. Walk on it to test it. | https://gripped.com/indoor-climbing/bouldering-outside-5-tips-for-a-safer-landing/ | instruction article | weak | most of the article |
+| pads-spotting | Pads move. Reset them after every try. | https://www.climbing.com/skills/boulder-safely/<br>https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/ | instruction article | moderate | most of the article; full article |
+| pads-spotting | Spotters guide, they do not catch. Protect the head, and steer the climber onto the pads. | https://www.climbing.com/skills/boulder-safely/<br>https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/<br>https://www.thebmc.co.uk/en/the-basics-climbing-indoors | instruction article; national body article | moderate | most of the article; full article |
+| pads-spotting | Keep your fingers together like mittens. Spread fingers get broken. | https://www.climbing.com/skills/boulder-safely/<br>https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/ | instruction article | moderate | most of the article; full article |
+| pads-spotting | Ask for a spot. Never assume you have one, and agree on the plan first. | https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/<br>https://www.climbing.com/skills/tips-gym-to-crag/ | instruction article; article quoting guides and climbers | moderate | full article |
+| highballs | A highball is a boulder tall enough that a fall can hurt you badly, even with pads. | none | precaution | not an evidence claim | n/a |
+| highballs | Know the way down before you go up. | https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/ | instruction article | weak | full article |
+| highballs | Decide in advance on the height above which you will not accept a fall. Below it, back off if you are unsure. | https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/ | instruction article | weak | full article |
+| highballs | Check for loose or hollow holds. | https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/ | instruction article | weak | full article |
+| highballs | Practice falling from low down first, and build up slowly. | https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/ | instruction article | weak | full article |
+| highballs | Bring more pads and people than you think you need. If that is not possible, choose another climb. | none | precaution | not an evidence claim | n/a |
+| chalk-conditions | Chalk dries your hands. In a lab study of four rock types it mostly helped, and it helped dry fingers more than sweaty ones. | https://eprints.whiterose.ac.uk/id/eprint/214893/ | laboratory friction study | moderate | abstract |
+| chalk-conditions | So dry your hands first, then chalk. More chalk on wet skin is a poor fix. | none | app note | not an evidence claim | n/a |
+| chalk-conditions | Some climbs feel much harder in hot, humid weather. If you keep sliding off, come back on a cooler day. | https://www.climbing.com/skills/how-to-climb-practice-slopers/ | instruction article | weak | most of the article |
+| chalk-conditions | Brush the holds between tries. | none | app note | not an evidence claim | n/a |
+| chalk-conditions | Brush off extra chalk when you finish. | https://www.climbing.com/skills/tips-gym-to-crag/ | article quoting guides and climbers | weak | full article |
+| crag-care | Learn who owns the land and what the local rules are before you go. Access can be lost. | https://www.climbing.com/skills/tips-gym-to-crag/<br>https://www.accessfund.org/get-involved/the-climbers-pact | article quoting guides and climbers; national access group page | moderate | full article; page text |
+| crag-care | Stay on the trail, and put bags and pads on hard ground, not on plants. | https://www.climbing.com/skills/tips-gym-to-crag/<br>https://www.accessfund.org/get-involved/the-climbers-pact | article quoting guides and climbers; national access group page | moderate | full article; page text |
+| crag-care | Take all your trash home, and some of what others left. | https://www.climbing.com/skills/tips-gym-to-crag/ | article quoting guides and climbers | weak | full article |
+| crag-care | Plan your bathroom stop before you need it. | https://www.climbing.com/skills/tips-gym-to-crag/ | article quoting guides and climbers | weak | full article |
+| crag-care | Never chip or change a hold. | https://www.vdiffclimbing.com/trad-climbing/ | instruction article | weak | full article |
+| crag-care | Ask before you play music. | https://www.climbing.com/skills/tips-gym-to-crag/ | article quoting guides and climbers | weak | full article |
+| crag-care | Whoever arrives first climbs first. | https://www.vdiffclimbing.com/trad-climbing/ | instruction article | weak | full article |
+| helmets-rockfall | Wear a helmet when you climb or belay outside. Rock can fall at busy, popular crags too. | https://www.climbing.com/skills/tips-gym-to-crag/<br>https://www.climbing.com/skills/rockfall-risk-safety-tips/ | article quoting guides and climbers; article by a guide with a geologist | moderate | full article; most of the article |
+| helmets-rockfall | It is not only for rockfall. In British rescue figures most injured climbers were hurt in falls, and a helmet may help if you hit something. | https://www.thebmc.co.uk/en/tech-skills-why-to-wear-a-helmet | national body article | weak | most of the article |
+| helmets-rockfall | A helmet lowers the harm. It cannot stop a big rock. | https://www.climbing.com/skills/rockfall-risk-safety-tips/<br>https://www.thebmc.co.uk/en/tech-skills-why-to-wear-a-helmet | article by a guide with a geologist; national body article | moderate | most of the article |
+| helmets-rockfall | Do not sit or leave bags below climbers. | https://www.climbing.com/skills/10-key-habits-to-keep-you-safe-on-the-wall/<br>https://www.climbing.com/skills/tips-gym-to-crag/ | article by a Yosemite guide; article quoting guides and climbers | moderate | first half; full article |
+| helmets-rockfall | Knock on suspect holds. A hollow sound or shaking means leave it alone. Outdoors, a chalk X marks a loose hold. | https://www.climbing.com/skills/rockfall-risk-safety-tips/ | article by a guide with a geologist | weak | most of the article |
+| helmets-rockfall | Take extra care after rain and storms. | https://www.climbing.com/skills/rockfall-risk-safety-tips/ | article by a guide with a geologist | weak | most of the article |
+| helmets-rockfall | If someone shouts rock, do not look up. Keep close to the wall. | https://www.climbing.com/skills/rockfall-risk-safety-tips/ | article by a guide with a geologist | weak | most of the article |
+| first-trad | This is an overview, not a lesson. Learn gear and anchors from a certified guide or an experienced mentor. | none | precaution | not an evidence claim | n/a |
+| first-trad | In trad climbing the leader places gear in cracks, and the partner takes it out on the way up. | https://www.vdiffclimbing.com/trad-climbing/ | instruction article | weak | full article |
+| first-trad | The gear has to hold a fall, so choosing and placing it is part of the climb. | https://www.vdiffclimbing.com/trad-climbing/ | instruction article | weak | full article |
+| first-trad | Follow an experienced leader first. Taking gear out teaches you what a good placement looks like. | none | app note | not an evidence claim | n/a |
+| first-trad | When you do lead, place gear from good stances and plan the next piece before you move. Do not wait until you are scared. | https://www.climbing.com/skills/learn-to-climb-trad-gear-placements-and-anchors/ | instruction article | weak | most of the article |
+| first-trad | Climb well below your sport grade while you learn. | none | app note | not an evidence claim | n/a |
+| first-trad | Choose partners with care. Climb with someone in a gym first, and look at how they check things. | https://www.vdiffclimbing.com/trad-climbing/ | instruction article | weak | full article |
+| first-multi-pitch | Be solid at leading and building anchors on single pitch climbs first, and learn the systems from a qualified guide. | https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure | national body article | weak | full article |
+| first-multi-pitch | Choose two or three pitches, a few grades below your limit, with an easy way down. | https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure | national body article | weak | full article |
+| first-multi-pitch | Look for a clear line and big ledges to belay on. | https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure | national body article | weak | full article |
+| first-multi-pitch | Agree what you will do if you cannot hear each other. | https://www.climbing.com/skills/10-key-habits-to-keep-you-safe-on-the-wall/ | article by a Yosemite guide | weak | first half |
+| first-multi-pitch | Know how to retreat. Weather, injury or a hard section can end the day early. | https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure | national body article | weak | full article |
+| first-multi-pitch | Carry the route description, a light layer and shoes for the walk down. | https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure | national body article | weak | full article |
+| getting-down | This is a reminder, not a lesson. Have a qualified instructor teach you to lower, clean an anchor and rappel. | none | precaution | not an evidence claim | n/a |
+| getting-down | Descents deserve full attention. Rappelling mistakes are a leading cause of climbing deaths, and tired people make more of them. | https://www.climbing.com/skills/rappelling-errors-fatalities/ | safety article | weak | most of the article |
+| getting-down | Tie a knot in each end of a rappel rope, so you cannot slide off it. | https://www.climbing.com/skills/rappelling-errors-fatalities/<br>https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure<br>https://www.climbing.com/skills/10-key-habits-to-keep-you-safe-on-the-wall/ | safety article; national body article; article by a Yosemite guide | moderate | most of the article; full article; first half |
+| getting-down | Tell your belayer before you leave the ground whether you will be lowered or will rappel. | https://www.climbing.com/skills/10-key-habits-to-keep-you-safe-on-the-wall/ | article by a Yosemite guide | weak | first half |
+| getting-down | Look at every anchor yourself. Being there already does not make it safe. | https://www.thebmc.co.uk/en/top-tips-for-your-first-multipitch-adventure<br>https://www.climbing.com/skills/tips-gym-to-crag/ | national body article; article quoting guides and climbers | moderate | full article |
+| getting-down | If a climb has a walk down, find it before you start up. | none | app note | not an evidence claim | n/a |
+| nerves-focus | Leading feels different for a reason. In a study of 32 climbers, moves were less fluent and worry was higher on lead than on top rope at the same difficulty. | https://pubmed.ncbi.nlm.nih.gov/40484106/ | randomized repeated measures study, 32 climbers | moderate | abstract |
+| nerves-focus | Use the same short routine before each try: breathe out slowly, drop your shoulders, picture the first moves. | https://www.climbing.com/skills/breathing-tips-from-ethan-pringle/<br>https://www.climbing.com/skills/how-to-approach-highball-boulder-problems/ | article by a professional climber; instruction article | moderate | most of the article; full article |
+| nerves-focus | Swap a worry for something useful, such as what you can learn from this climb. | https://www.climbing.com/skills/breathing-tips-from-ethan-pringle/ | article by a professional climber | weak | most of the article |
+| nerves-focus | On the wall, think of one job at a time. The next foot placement is a good one. | none | app note | not an evidence claim | n/a |
+| nerves-focus | After a try, remember how the good moves felt, not only what went wrong. | https://trainingforclimbing.com/projecting-101-6-tips-to-sending-your-project/ | coach article | weak | most of the article |
+| nerves-focus | If fear of falling is the real issue, work on that first. | https://www.climbing.com/skills/why-to-train-dynamic-climbing/ | coach article | weak | full article |
+| ankles | In a survey of 245 adults hurt in bouldering falls, two in three injuries were to the leg or foot. Ankle sprains led the list. | https://pmc.ncbi.nlm.nih.gov/articles/PMC12312403/ | survey of 245 injured adults | moderate | abstract |
+| ankles | Most of those falls were not planned, so think about the landing on every climb and not just the scary ones. | https://pmc.ncbi.nlm.nih.gov/articles/PMC12312403/ | survey of 245 injured adults | moderate | abstract |
+| ankles | Climbing down from the top cuts out the longest drop. | https://pmc.ncbi.nlm.nih.gov/articles/PMC12312403/ | survey of 245 injured adults | moderate | abstract |
+| ankles | Acute injuries are rare indoors. One gym counted 30 acute injuries in about 515,000 visits over five years. | https://pubmed.ncbi.nlm.nih.gov/23877045/ | prospective study at one gym | moderate | abstract |
+| ankles | If you cannot put weight on it, or it is badly swollen, numb or out of shape, get medical help. Do not climb on it to test it. | none | precaution | not an evidence claim | n/a |
+| over-50 | There is little research on training for older climbers. Most of what you read, this page included, is experience. | none | app note | not an evidence claim | n/a |
+| over-50 | In US emergency records, climbers of about 65 and over had a larger share of leg and foot injuries than younger ones. Good landings and climbing down matter more. | https://pmc.ncbi.nlm.nih.gov/articles/PMC13307348/ | emergency department records, 1,346 cases | moderate | abstract |
+| over-50 | Many years of hard climbing change the fingers. Signs of joint wear can show up on scans even without pain. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9778768/ | case report with literature review | moderate | abstract |
+| over-50 | Older climbers quoted by Climbing magazine put recovery, mobility and good movement ahead of volume. | https://www.climbing.com/skills/aging-climber-tips-strong-sharp-and-stoked/ | article quoting older climbers | weak | most of the article |
+| over-50 | Compare yourself with this season, not with your best year. | https://www.climbing.com/skills/aging-climber-tips-strong-sharp-and-stoked/ | article quoting older climbers | weak | most of the article |
+| over-50 | New joint pain, chest pain, or a long break from exercise are reasons to see a doctor before you train hard. | none | precaution | not an evidence claim | n/a |
+| womens-health | Missing periods is a warning sign, not a badge of fitness. It can mean you eat too little for your training. See a doctor. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9400828/ | survey of 114 competitors | moderate | abstract |
+| womens-health | It is common at the top. In a survey of 114 elite competitors, about one in six had lost their periods. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9400828/ | survey of 114 competitors | moderate | abstract |
+| womens-health | Pregnant? Talk to your obstetrician before you climb. US guidance says to avoid activities where you may fall. | https://www.acog.org/womens-health/faqs/exercise-during-pregnancy | medical college patient page | moderate | most of the page |
+| womens-health | Research on climbing in pregnancy is very thin. The one survey we found had 32 women, too few to call it safe. | https://pubmed.ncbi.nlm.nih.gov/28103619/ | survey, 32 women | moderate | abstract |
+| womens-health | After a birth, ask your doctor or a pelvic floor physical therapist when and how to start again. This app gives no timeline. | none | precaution | not an evidence claim | n/a |
+| supplements | Food, sleep and training matter far more. The Olympic committee's experts say supplements add little. | https://pmc.ncbi.nlm.nih.gov/articles/PMC5867441/ | consensus statement | moderate | abstract |
+| supplements | Only a few have good evidence in sport, such as caffeine and creatine. | https://pmc.ncbi.nlm.nih.gov/articles/PMC5867441/ | consensus statement | moderate | abstract |
+| supplements | Beta-alanine: in a trial of 15 elite climbers it helped on easy, longer efforts and not on hard ones. | https://pmc.ncbi.nlm.nih.gov/articles/PMC8157844/ | randomized trial, 15 climbers | moderate | abstract |
+| supplements | Some products harm health or contain banned substances. | https://pmc.ncbi.nlm.nih.gov/articles/PMC5867441/ | consensus statement | moderate | abstract |
+| supplements | Under 18, pregnant, or taking medicine? Ask a doctor first. This app does not suggest doses. | none | precaution | not an evidence claim | n/a |
+| campus-moves | One coach's rule for campusing with your feet off: at least two years of bouldering and hangboard work first, and about V6 or V7. Until then those two work better. | https://www.climbing.com/skills/how-to-campus-board/ | coach article | weak | most of the article |
+| campus-moves | Start with one short session a week, never use a full crimp, rest well between sets, and stop when your form slips. | https://www.climbing.com/skills/how-to-campus-board/ | coach article | weak | most of the article |
+
 ## Videos
 
 Each link was confirmed through YouTube oEmbed (title and channel). The videos were chosen by title and channel and were not watched, so no claim rests on them.
@@ -490,3 +757,29 @@ Each link was confirmed through YouTube oEmbed (title and channel). The videos w
 | pump | Sport Climbing: 11. Effective Resting on Routes, Climbing Tech Tips | https://www.youtube.com/watch?v=8Ptbu5H9520 |
 | skin | Ultimate Guide to Climbing Skin Care, Lattice Training | https://www.youtube.com/watch?v=vHtQrfeE4cE |
 | food | Dieting and Weight Management: RED-S In Climbing, Lattice Training | https://www.youtube.com/watch?v=XpkWNOSrLyo |
+| partner-check | Be a Better Climber: how to do a partner check, BMC TV | https://www.youtube.com/watch?v=mNEdmXnWWFk |
+| partner-check | Climb Safe: Partner Check, Deutscher Alpenverein | https://www.youtube.com/watch?v=dSwb9RBG5TY |
+| heel-toe-cam | How to Heel & Toe hook, Emil Abrahamsson | https://www.youtube.com/watch?v=8YsTIMdugmU |
+| body-tension | The Reason You Can't Hold Body Tension, Movement for Climbers | https://www.youtube.com/watch?v=MfOMBr4wB30 |
+| hips | Movement Skills for Climbers: Hip Shapes, Power Company Climbing | https://www.youtube.com/watch?v=QF0OxJk1xs4 |
+| momentum | Use Your Hips As A Fifth Limb While Climbing, Mercedes Pollmeier | https://www.youtube.com/watch?v=ZgEEw7UHIR4 |
+| hand-foot-match | Movement Skills for Climbers: Match Hand/Foot, Power Company Climbing | https://www.youtube.com/watch?v=mI8KcGhVCoY |
+| knee-bars | Kneebar Mastery: Nail Your First Kneebar, Adam Ondra | https://www.youtube.com/watch?v=N0Dn6NJ7jCI |
+| coordination | Tips for Coordination Moves, Movement Gyms | https://www.youtube.com/watch?v=rToclUrm41g |
+| coordination | Don't Sweat the Technique #4: Coordination Moves, Coach Garry Climbing | https://www.youtube.com/watch?v=Og9GkViacJc |
+| downclimbing | Step-by-step Guide for Down Climbing, Geek Climber | https://www.youtube.com/watch?v=MHb7WYn0S0E |
+| breathing | Climbing Movement: 13. Breathing, Climbing Tech Tips | https://www.youtube.com/watch?v=yGPrF9PqVk0 |
+| figure-four | All about Figure 4's and 9's used on dry tooling and mixed climbing, Emma Powell Climbing | https://www.youtube.com/watch?v=aIbVGl-N-m0 |
+| volumes | How to Master Climbing on Volumes, Connective Climbing | https://www.youtube.com/watch?v=ppL4KbazB18 |
+| off-fingers | Crack Climbing 101: Episode 3 Thin Hands and Fingers, Anthony Johnson | https://www.youtube.com/watch?v=18v8hRj-C7w |
+| fist-cracks | Wild Country Crack School - Episode 3 - Fist Cracks, WildCountryClimbing | https://www.youtube.com/watch?v=rVfrh7ggxJc |
+| offwidth | Wild Country Crack School - Episode 4 - Offwidth Cracks, WildCountryClimbing | https://www.youtube.com/watch?v=-XvR4PkzMPA |
+| chimneys | Chimneys, VIDEORACLES | https://www.youtube.com/watch?v=HHDxEcnM1qk |
+| flexibility | Improve Your Hip Flexibility - Yoga for Climbers, Lattice Training | https://www.youtube.com/watch?v=dZ8ZfFImZJc |
+| flexibility | 3 EASY Stretches for INFLEXIBLE Climbers, Lattice Training | https://www.youtube.com/watch?v=6FBEC9SNIbY |
+| projecting | Projecting Boulders: From Beginner to Expert, Lattice Training | https://www.youtube.com/watch?v=dyAvbUvY_PU |
+| projecting | Projecting Tactics: How to Actually Climb at Your Limit, Lattice Training | https://www.youtube.com/watch?v=fHSnUOD-H5U |
+| onsight-flash | Pro climber's simple onsight strategy for success, Tom O'Halloran | https://www.youtube.com/watch?v=fH7JK_C9rPM |
+| onsight-flash | Advanced Tactics for Flashing and Onsighting, Climb Strong | https://www.youtube.com/watch?v=HMZH03sBqmc |
+| pads-spotting | Bouldering skills: how to arrange bouldering pads, BMC TV | https://www.youtube.com/watch?v=IoqoUw_i038 |
+| pads-spotting | Bouldering skills: how to spot when bouldering, BMC TV | https://www.youtube.com/watch?v=2a0uS7cwdGE |

@@ -18,6 +18,15 @@ const store = (name, key) => {
   };
 };
 const run = store('crux-photos', 'photos'), runVideo = store('crux-videos', 'videos');
+// Safety copies of the log, by day. 'before' is the log as it was before the last restore.
+const runCopy = store('crux-copies', 'copies');
+export const KEEP = 7;
+export const copies = async () => (await runCopy('readonly', s => s.getAll())).sort((a, b) => b.at - a.at);
+export async function putCopy(c) {
+  await runCopy('readwrite', s => s.put(c));
+  for (const x of (await copies()).filter(x => x.id !== 'before').slice(KEEP)) await runCopy('readwrite', s => s.delete(x.id));
+}
+export const dropCopies = () => runCopy('readwrite', s => s.clear());
 export const putPhoto = p => run('readwrite', s => s.put(p));
 export const getPhoto = id => run('readonly', s => s.get(id));
 const keys = () => run('readonly', s => s.getAllKeys());
