@@ -16,21 +16,21 @@ export const gradeAt = (type, i) => {
 const SPORT_TO_V = [0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 7, 8, 8, 9, 10, 11];
 export const boulderLevel = (type, i) => (isRope(type) ? SPORT_TO_V[i] ?? 0 : i);
 
-// One hue per grade, cool to hot: lime, green, teal, cyan, then violet, pink, red, orange.
+// One hue per grade, cool to hot: lime, green, teal, cyan, then violet, pink, red, orange. Steps are about even.
 // It skips the blue and amber used for Redpoint and Flash, so the two color codes never clash.
 export function gradeHue(grade) {
   const list = String(grade).startsWith('V') ? BOULDER : SPORT, i = list.indexOf(grade), f = i / (list.length - 1);
   if (i < 0) return null;
-  return Math.round(f < .4 ? 118 + (f / .4) * 97 : 290 + ((f - .4) / .6) * 112) % 360;
+  return Math.round(f < .42 ? 108 + (f / .42) * 124 : 282 + ((f - .42) / .58) * 128) % 360;
 }
 export const hue = grade => { const h = gradeHue(grade); return h === null ? '' : ` style="--h:${h}"`; };
 
 export const STATUS = {
   // Onsight: sent first try with no prior information. A flash is first try with some.
-  onsight: { label: 'Onsight', send: true },
-  flash: { label: 'Flash', send: true },
-  redpoint: { label: 'Redpoint', send: true },
-  project: { label: 'Project', send: false },
+  onsight: { label: 'Onsight', tip: 'First try, no tips', send: true },
+  flash: { label: 'Flash', tip: 'First try, with tips', send: true },
+  redpoint: { label: 'Redpoint', tip: 'Sent after more tries', send: true },
+  project: { label: 'Project', tip: 'Not sent yet', send: false },
 };
 // A climb still waiting for review (an unsure import) counts toward nothing.
 export const counted = c => !c.review;

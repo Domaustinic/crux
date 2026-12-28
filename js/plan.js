@@ -437,7 +437,7 @@ export function describe(item, input) {
   const inp = viewOf(input, item);
   const out = omits(inp);
   if (item.kind === 'hold') {
-    return { target: 'On hold', warmup: null, cool: null, leave: '', blocks: [['Get it looked at first', `Training is paused because of ${list(inp.load?.names?.length ? inp.load.names : ['your injury'])}. See a doctor or physiotherapist before you climb or train. When they clear you, open Edit plan and tick the box that says so.`]], advice: null };
+    return { target: 'On hold', warmup: null, cool: null, leave: '', blocks: [['Get it looked at first', `Training is paused because of ${list(inp.load?.names?.length ? inp.load.names : ['your injury'])}. See a doctor or physiotherapist before you climb or train. When they clear you, open Edit plan and turn on the switch that says so.`]], advice: null };
   }
   const d = content(item, inp), climbs = NEEDS[item.kind]?.includes('climb');
   const blocks = d.blocks.filter(([, , tags = []]) => !tags.some(t => out.has(t))).map(([a, b]) => [a, singular(b)]);

@@ -6,7 +6,13 @@ Every release, newest first. The version matches the git tag.
 
 - The app shows the name EDGE, with the slogan "Hone your edge." Your saved data, backups and the web address keep working as before.
 - A new start: build a plan, log climbs or explore with sample data. Building a plan asks only what the plan needs, one step at a time, and ends on your first week.
-- One "I am 18 or over" switch replaces the date of birth in the plan questions. A date of birth in your profile still wins.
+- The plan questions no longer ask your age. Until your profile has a birth date, the plan leaves out hangboard, small crimps, explosive moves and added weights, as before.
+- With an injury, the Coach says so first and never suggests harder climbing.
+- Back returns to the page you came from, at the same place, with the arrow or a swipe.
+- Plan questions survive a reload, and Edit plan asks before it drops your changes.
+- A finished session opens on a summary. The Dashboard opens on what your plan trains. "This week" is Monday to Sunday everywhere.
+- The four results say what they mean, and the app tells you when it corrects the number of tries.
+- Brighter icons in dark mode, stronger grade colors in light mode, and a little more difference between grades. Search has a clear button.
 - Every kind of training has its own icon, the same on every screen. Icons are larger. Only the plan phases have color.
 - Grades are plain text in their own color instead of a ticket. A grade you have not sent yet is gray. New climbing shoe and finger strength icons.
 - Session pages list numbered steps that open for detail. Why, focus, related advice and changes are tiles.

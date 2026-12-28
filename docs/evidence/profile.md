@@ -10,7 +10,7 @@ PubMed records and PMC text were read through the NCBI E-utilities API. The PubM
 | child | under 12 | NSCA describes adolescence as starting at about 12 in girls and 14 in boys. The profile has no sex field, so the lower age is used. Only the wording of notes differs from teen. |
 | teen | 12 to 17 | BMC and UIAA campus guidance covers everyone under 18. Fingers finish growing at about 16 to 17 (UIAA), so 18 is the cautious edge. |
 | adult | 18 to 34 | No rule. |
-| adult, no birth date | 18 and up, self-declared | The "I am 18 or over" switch. It counts as adult, so the age limits are off. A birth date always wins. This is a design choice, not a research finding. |
+| no birth date | unknown | Treated like under 18 for hangs, small crimps, explosive moves and added weights, because the app cannot tell who is still growing. The app only asks for a birth date in the profile. The sample climbers count as adults. This is a design choice, not a research finding. |
 | older | 35 and up | The entry age of the one climbing study of older athletes (Lutter 2019), not a biological threshold. Changes notes only. |
 
 ## Claims used

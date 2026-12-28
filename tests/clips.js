@@ -90,6 +90,13 @@ ok(by('hold').input.load.hold && by('elbow').input.load.omit.length && !by('elbo
 ok(R.refit(by('halfway'), { ...by('halfway').input, days: [2, 4] }, '2026-12-27').demo, 'an adjusted sample stays a sample');
 ok(['done', 'missed', 'planned'].every(k => by('halfway').items.some(i => i.status === k)), 'a plan under way');
 
+// An injury comes first, and nothing suggests harder climbing while limits are on
+const held = id => { const m = all.find(([x]) => x.id === id)[1]; return C.insights({ sessions: m.sessions, plan: m.plan }, '2026-12-27'); };
+ok(held('hold')[0].title === 'Your plan is on hold' && held('hold')[0].tone === 'warn', 'a hold is said first');
+ok(held('elbow').some(i => i.title.startsWith('Your plan works around')), 'other injuries are named');
+for (const id of ['hold', 'elbow']) ok(!held(id).some(i => /next step up|Aim for|Widen your base|still to send|first try$|You have sent/.test(i.title)), `${id}: no push past the injury`);
+ok(held('halfway').some(i => /next step up|Aim for/.test(i.title)), 'without limits the next step is shown');
+
 // Search: the topic named after the word comes first, and nothing is lost by sorting
 const heel = findTopics(TOPICS, 'heel');
 ok(heel[0].t === 'Heel hooks' && heel.length === TOPICS.filter(t => `${t.t} ${t.k} ${t.cat} ${t.b.join(' ')}`.toLowerCase().includes('heel')).length, 'search puts titles first');

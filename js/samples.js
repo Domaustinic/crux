@@ -12,7 +12,7 @@ export const SAMPLES = [
     input: { type: 'boulder', current: 'V1', goal: 'V3', days: [2, 6], minutes: 60, years: 0, weakness: 'technique' }, months: 4 },
   { id: 'sport', icon: 'rope', name: 'Sport climber', sub: '5.12a in 5 months, works on endurance', top: { sport: '5.11c', boulder: 'V4' }, mix: ['sport', 'sport', 'boulder'], seed: 23,
     input: { type: 'sport', current: '5.11c', goal: '5.12a', days: [2, 4, 6], years: 5, weakness: 'endurance', hangboard: true }, months: 5 },
-  { id: 'hybrid', icon: 'compare', name: 'Boulders and ropes', sub: 'V10 first, then 5.13a, 5 days a week', top: { boulder: 'V8', sport: '5.12c' }, mix: ['boulder', 'sport'], count: 40, every: 4, seed: 31,
+  { id: 'hybrid', icon: 'compare', name: 'Hybrid', sub: 'V10 first, then 5.13a, 5 days a week', top: { boulder: 'V8', sport: '5.12c' }, mix: ['boulder', 'sport'], count: 40, every: 4, seed: 31,
     input: { type: 'hybrid', current: 'V8', goal: 'V10', current2: '5.12c', goal2: '5.13a', rope: 'sport', days: [1, 2, 4, 5, 6], minutes: 120, years: 8, weakness: 'fingers', hangboard: true, weights: true }, months: 7, first: 4 },
   { id: 'trad', icon: 'cam', name: 'Trad climber', sub: '5.10b in 6 months, 3 days a week', top: { trad: '5.9', sport: '5.10a' }, mix: ['trad', 'sport', 'trad'], seed: 47,
     input: { type: 'trad', current: '5.9', goal: '5.10b', days: [3, 6, 0], years: 3, weakness: 'head' }, months: 6 },

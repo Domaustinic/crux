@@ -83,7 +83,7 @@ const cell = (label, html) => `<label><span>${label}</span>${html}</label>`;
 const toggle = (label, attrs, on) => `<label class="sw"><span>${label}</span><input type="checkbox" switch ${attrs} ${on ? 'checked' : ''}></label>`;
 const foot = t => `<p class="fine foot">${t}</p>`;
 // A compact bar that stays put, and a large title that scrolls away under it.
-const bar = (title, right = '', back = '') => `<div class="bar">${back ? `<a class="iconbtn" href="${back}" aria-label="Back">${icon('back')}</a>` : '<span></span>'}<b aria-hidden="true">${title}</b><span class="tools">${right}</span></div>`;
+const bar = (title, right = '', back = '') => `<div class="bar">${back ? `<a class="iconbtn" data-back href="${back}" aria-label="Back">${icon('back')}</a>` : '<span></span>'}<b aria-hidden="true">${title}</b><span class="tools">${right}</span></div>`;
 const head = (title, right = '', back = '') => `${bar(title, right, back)}<header class="top"><h1>${title}</h1></header>`;
 
 // A block of text as a titled chunk: its first sentence leads and the rest sits under it.
@@ -164,7 +164,7 @@ async function deliver(name, type, text) {
 const sendsIn = s => s.climbs.filter(isSend).length;
 const topOf = s => s.climbs.filter(isSend).reduce((m, c) => (m === null || gradeIndex(s.type, c.grade) > gradeIndex(s.type, m) ? c.grade : m), null);
 const sessionRow = s => `<a class="row" href="#session/${s.id}"><span class="grow"><b>${relative(s.date)}</b><small>${esc(s.location || 'No location')} · ${TYPES[s.type]} · ${plural(sendsIn(s), 'send')} of ${s.climbs.length}</small></span>${topOf(s) ? tape(topOf(s), 'sm') : ''}</a>`;
-const itemRow = i => `<a class="row item ${i.status}${i.date === today() && i.status === 'planned' ? ' now' : ''}" href="#item/${i.id}"><span class="day"><b>${fmt(i.date, { day: 'numeric' })}</b><small>${fmt(i.date, { weekday: 'short' })}</small></span>${kindIcon(i)}<span class="grow"><b>${esc(itemTitle(i))}</b><small>${discLabel(i, state.plan.input) ? `${discLabel(i, state.plan.input)} · ` : ''}${i.status === 'done' ? `Done${i.rpe ? `, effort ${i.rpe}/10` : ''}` : i.status === 'skipped' ? 'Skipped' : i.status === 'missed' ? 'Missed' : i.date < today() ? 'Not logged yet' : `${esc(describe(i, state.plan.input).target)} · ${i.minutes} min`}</small></span>${i.status === 'done' ? icon('check') : HARD.has(i.kind) && i.status === 'planned' ? '<span class="hard">Hard</span>' : ''}</a>`;
+const itemRow = i => `<a class="row item ${i.status}${i.date === today() && i.status === 'planned' ? ' now' : ''}" href="#item/${i.id}"><span class="day"><b>${fmt(i.date, { day: 'numeric' })}</b><small>${fmt(i.date, { weekday: 'short' })}</small></span>${kindIcon(i)}<span class="grow"><b>${esc(itemTitle(i))}</b><small>${discLabel(i, state.plan.input) ? `${discLabel(i, state.plan.input)} · ` : ''}${i.status === 'done' ? `Done${i.rpe ? `, effort ${i.rpe}/10` : ''}` : i.status === 'skipped' ? 'Skipped' : i.status === 'missed' ? (i.date > today() ? 'Can’t make it' : 'Missed') : i.date < today() ? 'Not logged yet' : `${esc(describe(i, state.plan.input).target)} · ${i.minutes} min`}</small></span>${i.status === 'done' ? icon('check') : HARD.has(i.kind) && i.status === 'planned' ? '<span class="hard">Hard</span>' : ''}</a>`;
 const clockTime = t => { const [h, m] = t.split(':'); return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, +h, +m)); };
 const nextItem = () => state.plan?.items.find(i => i.status === 'planned' && i.date >= today());
 // Planned days that went by without a log: ask, and let the plan adapt to the answer.
@@ -190,12 +190,13 @@ const vWelcome = () => `<section class="welcome"><div class="wall"><svg class="t
 
 /* ---------- Getting started ---------- */
 // First what you came for, then only the questions a plan cannot do without. One question group a screen.
-const newProfile = o => ({ name: '', birth: null, sex: null, heightCm: null, weightKg: null, spanCm: null, photo: null, units: 'imperial', ...state.profile, ...o });
+// Without a birth date the plan stays on the careful side, so say where to add one.
+const ageRow = () => (state.profile?.birth || state.profile?.adult ? '' : `<div class="list"><a class="row wrap" href="#profile"><span class="grow"><b>Add your birth date</b><small>Until you do, the plan leaves out hangboard, small crimps, explosive moves and added weights.</small></span>${icon('next')}</a></div>`);
 const newInput = () => ({ type: null, goal: null, current: null, start: today(), target: addMonths(today(), 6), days: [], minutes: 90, time: '18:00', years: null, weakness: 'none', weakText: '', weakFocus: 'technique', injuries: [], customInjury: { name: '', omit: [] }, cleared: false, hangboard: false, weights: false });
 const pick = (k, opts, val, cls = '') => `<div class="pick ${cls}" role="group">${opts.map(([v, t, ic]) => `<button type="button" data-act="answer" data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(val)}">${ic ? chip(ic) : ''}${t}</button>`).join('')}</div>`;
 const gradeStrip = (k, list, val, label) => `<div class="strip loose" role="group" aria-label="${label}">${list.map(g => `<button type="button" data-act="answer" data-k="${k}" data-v="${g}" aria-pressed="${g === val}"${hue(g)}>${g}</button>`).join('')}</div>`;
 const START = {
-  climb: { title: 'What do you climb?', ok: n => !!n.type || 'Pick what you climb', html: n => pick('type', [['boulder', 'Bouldering', 'hold'], ['sport', 'Sport', 'rope'], ['trad', 'Trad', 'cam'], ['hybrid', 'Boulders and ropes', 'compare']], n.type, 'two tall') },
+  climb: { title: 'What do you climb?', ok: n => !!n.type || 'Pick what you climb', html: n => pick('type', [['boulder', 'Bouldering', 'hold'], ['sport', 'Sport', 'rope'], ['trad', 'Trad', 'cam'], ['hybrid', 'Hybrid<small>Boulders and ropes</small>', 'compare']], n.type, 'two tall') },
   boulder: { title: 'Your bouldering', ok: n => !!n.current || 'Pick your hardest boulder', html: n => gradesHTML('boulder', 'current', 'goal', n) },
   rope: { title: 'Your rope climbing', ok: n => !!n[n.type === 'hybrid' ? 'current2' : 'current'] || 'Pick your hardest route', html: n => (n.type === 'hybrid' ? gradesHTML('sport', 'current2', 'goal2', n) : gradesHTML('sport', 'current', 'goal', n)) },
   when: { title: 'When can you train?', ok: n => (!n.days.length ? 'Pick at least one day' : n.days.length > 6 ? 'Leave at least one full rest day' : !isDate(n.target) || diffDays(n.start, n.target) < 6 ? 'Pick a goal date at least a week away' : true),
@@ -203,7 +204,7 @@ const START = {
     <section><h2>Time per session</h2>${pick('minutes', [[60, '1 h'], [90, '1½ h'], [120, '2 h']], n.minutes, 'three')}</section>
     <section><h2>Goal date</h2>${pick('months', [[3, '3 months'], [6, '6 months'], [12, '1 year']], [3, 6, 12].find(m => addMonths(n.start, m) === n.target), 'three')}<div class="list form">${cell('Or pick a day', `<input type="date" name="target" min="${addDays(n.start, 7)}" value="${n.target}" required>`)}</div></section>` },
   you: { title: 'What are you used to?', ok: n => n.years !== null || 'Pick how long you have climbed', html: n => `<section><h2>Years of climbing</h2>${pick('years', [[0, 'Under 1'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5 or more']], n.years, 'three')}<p class="fine">Under two years, the plan keeps finger training light.</p></section>
-    <section><h2>What can you use?</h2><div class="list form">${toggle('Hangboard', 'name="hangboard"', n.hangboard)}${toggle('Weights', 'name="weights"', n.weights)}</div></section>${state.profile?.birth || state.profile?.adult ? '' : `<div class="list form">${toggle('I am 18 or over', 'data-act="adult"', false)}</div>`}` },
+    <section><h2>What can you use?</h2><div class="list form">${toggle('Hangboard', 'name="hangboard"', n.hangboard)}${toggle('Weights', 'name="weights"', n.weights)}</div></section>${ageRow()}` },
   hurt: { title: 'Any injury right now?', ok: n => n.hurt !== undefined || 'Pick yes or no', html: n => `${pick('hurt', [[0, 'No'], [1, 'Yes']], n.hurt, 'two')}${n.hurt ? injuryFields(n) : n.hurt === 0 ? '<p class="muted">If that changes, tell the plan. It takes out what loads the sore spot.</p>' : ''}` },
 };
 const startSteps = n => ['climb', ...(n.type === 'hybrid' ? ['boulder', 'rope'] : isRope(n.type) ? ['rope'] : ['boulder']), 'when', 'you', 'hurt'];
@@ -212,15 +213,27 @@ function gradesHTML(type, cur, goal, n) {
   return `<section><h2>Hardest ${type === 'boulder' ? 'boulder' : 'route'} you have sent</h2>${gradeStrip(cur, list, n[cur], 'Hardest send')}<p class="fine">${type === 'boulder' ? 'New to this? Pick V0.' : 'New to this? Pick 5.5.'}</p></section>
   ${n[cur] ? `<section><h2>Grade you want next</h2>${gradeStrip(goal, list.slice(from, from + 8), n[goal], 'Goal grade')}</section>` : ''}`;
 }
+// Answers are kept on the phone until the plan is made, so a reload or a detour loses nothing.
+const DRAFT = 'crux.draft';
+const keepDraft = () => { if (route()[0] === 'start' && route()[1] && ui.setup) try { localStorage.setItem(DRAFT, JSON.stringify(ui.setup)); } catch { /* storage unavailable */ } };
+const dropDraft = () => { try { localStorage.removeItem(DRAFT); } catch { /* storage unavailable */ } };
+const readDraft = () => {
+  try { const d = JSON.parse(localStorage.getItem(DRAFT)); return Array.isArray(d?.days) && Array.isArray(d.injuries) && Array.isArray(d.customInjury?.omit) ? { ...newInput(), ...d, start: today() } : null; } catch { return null; }
+};
+// Edit plan: base is what the form held when it opened.
+const setupKey = n => JSON.stringify({ ...n, days: [...n.days].sort() });
+const dirty = () => !!(ui.base && ui.setup) && setupKey(ui.setup) !== ui.base;
+const markDirty = () => $('[data-form=plan]')?.classList.toggle('dirty', dirty());
+const noSetup = () => { ui.setup = null; ui.base = null; };
 function vStart(step) {
   if (!step) {
     const card = (act, ic, t, sub) => `<button type="button" class="choice" data-act="begin" data-v="${act}">${chip(ic)}<span class="grow"><b>${t}</b><small>${sub}</small></span>${icon('next')}</button>`;
     return `${head('What brings you here?', '', isNew() ? '#stats' : '#settings')}<div class="stack">
     ${card('plan', 'plan', 'Build a plan', 'A few quick questions, then your first week')}${card('log', 'log', 'Log climbs', 'Start a session now, no setup')}${card('look', 'compass', 'Explore the app', 'Look around with sample data')}</div>
-    ${isAdult() ? '' : `<div class="list form">${toggle('I am 18 or over', 'data-act="adult"', !!ui.adult)}</div>`}
     <p class="fine foot">Climbing is dangerous. ${APP} gives general information and cannot replace an instructor or a doctor. You can change your mind about any of this later.</p>`;
   }
-  const n = (ui.setup ??= newInput()), l = startSteps(n), k = Math.min(l.length, Math.max(1, +step || 1)), q = START[l[k - 1]];
+  if (ui.base) noSetup();
+  const n = (ui.setup ??= readDraft() || newInput()), l = startSteps(n), open = l.findIndex(x => START[x].ok(n) !== true), k = Math.min(open < 0 ? l.length : open + 1, Math.max(1, +step || 1)), q = START[l[k - 1]];
   return `${head(q.title, '', k > 1 ? `#start/${k - 1}` : '#start')}<div class="progress" role="img" aria-label="Step ${k} of ${l.length}">${l.map((_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</div>
   <form class="stack roomy" data-form="answers" data-step="${k}">${q.html(n)}<button class="btn primary">${k === l.length ? 'Make my plan' : 'Continue'}</button></form>`;
 }
@@ -263,6 +276,11 @@ const nextCard = i => {
   return `<section class="card next"><a class="hrow" href="#item/${i.id}">${kindIcon(i)}<div class="grow"><p class="fine">${relative(i.date)}</p><h2>${esc(itemTitle(i))}</h2></div><span class="muted">${i.minutes} min</span></a>${now && i.kind !== 'hold' ? `<button class="btn primary" data-act="start-item" data-id="${i.id}">Start</button>` : `<div class="btns"><a class="btn" href="#item/${i.id}">See it</a><a class="btn" href="#log">Log a climb</a></div>`}</section>`;
 };
 const sampleNote = () => (state.plan?.demo || state.sessions.some(s => s.demo) ? `<div class="note sample"><span>Sample: ${SAMPLES.find(x => state.plan?.id === `demo-${x.id}`)?.name || 'climbs'}</span><button class="link" data-act="samples">Change</button><button class="link" data-act="undemo">Remove</button></div>` : '');
+// The Dashboard opens on what the plan trains, or else on what you log most. One session of something else changes nothing.
+function usualType() {
+  const n = t => state.sessions.filter(s => s.type === t).length, p = state.plan?.input.type, want = p === 'hybrid' ? 'boulder' : p;
+  return n(want) ? want : Object.keys(TYPES).sort((a, b) => n(b) - n(a))[0];
+}
 function vStats() {
   if (isNew()) return vWelcome();
   const ss = state.sessions, nxt = nextItem(), next = nextCard(nxt);
@@ -272,7 +290,7 @@ function vStats() {
     <h2>Your grade pyramid starts here</h2><p>Log a session and your sends stack up by grade.</p>
     <a class="btn primary" href="#log">Log a session</a></section>`;
   }
-  const type = ui.type ?? (ui.type = sortedSessions()[0].type), now = today();
+  const type = (ui.type ??= usualType()), now = today();
   const from = { all: '0', year: addDays(now, -365), q: addDays(now, -90) }[ui.range];
   const inRange = ss.filter(s => s.date >= from), climbs = climbsOf(inRange, type), sends = climbs.filter(isSend), top = hardest(inRange, type);
   const first = climbs.length ? Math.round((climbs.filter(firstTry).length / climbs.length) * 100) : 0, kind = type === 'boulder' ? 'boulder' : TYPES[type].toLowerCase();
@@ -318,24 +336,27 @@ function vLog() {
 function vSession(id) {
   const s = sessionById(id);
   if (!s) return `${head('Session', '', '#stats')}<p class="muted">This session was deleted</p>`;
-  const live = state.activeId === id, d = ui.draft, sel = state.lastGrade[s.type] || (isRope(s.type) ? '5.10a' : 'V3');
+  const live = state.activeId === id, done = ui.finished === id, adding = live || ui.adding === id, top = hardest([s], s.type), after = done && nextItem(), d = ui.draft, sel = state.lastGrade[s.type] || (isRope(s.type) ? '5.10a' : 'V3');
   const rope = isRope(s.type), pitches = rope ? s.climbs.reduce((n, c) => n + (c.pitches || 1), 0) : 0;
   const item = s.planItemId && state.plan?.items.find(i => i.id === s.planItemId);
   const mins = s.startedAt && s.endedAt ? Math.round((s.endedAt - s.startedAt) / 6e4) : 0;
-  return `${head(live ? 'Logging' : relative(s.date), live ? '<button class="btn small primary" data-act="finish">Finish</button>' : '', live ? '' : '#history')}
-  <button class="meta" data-act="edit-session" data-id="${id}"><span>${live ? `${relative(s.date)} · ` : ''}${esc(s.location || 'Add a location')} · ${TYPES[s.type]}${pitches > s.climbs.length ? ` · ${plural(pitches, 'pitch')}` : ''}${mins > 0 && mins < 720 ? ` · ${mins} min` : ''}${s.rpe ? ` · effort ${s.rpe}/10` : ''}</span><b>Edit</b></button>
+  return `${head(live ? 'Logging' : done ? 'Session done' : relative(s.date), live ? '<button class="btn small primary" data-act="finish">Finish</button>' : '', live ? '' : '#history')}
+  <button class="meta" data-act="edit-session" data-id="${id}"><span>${live || done ? `${relative(s.date)} · ` : ''}${esc(s.location || 'Add a location')} · ${TYPES[s.type]}${pitches > s.climbs.length ? ` · ${plural(pitches, 'pitch')}` : ''}${mins > 0 && mins < 720 ? ` · ${mins} min` : ''}${s.rpe ? ` · effort ${s.rpe}/10` : ''}</span><b>Edit</b></button>
   ${item ? `<a class="note" href="#item/${item.id}"><span>${esc(itemTitle(item))}: ${esc(describe(item, state.plan.input).target)}</span><b>See session</b></a>` : ''}
-  <section class="quick" data-sid="${id}"><div class="strip" role="group" aria-label="Grade">${gradesFor(s.type).map(g => `<button type="button" data-act="pick" data-v="${g}" data-type="${s.type}" aria-pressed="${g === sel}"${hue(g)}>${g}</button>`).join('')}</div>
+  ${live ? '' : `<dl class="nums"><div><dt>Climbs</dt><dd>${s.climbs.length}</dd></div><div><dt>Sends</dt><dd>${sendsIn(s)}</dd></div><div><dt>Hardest</dt><dd>${top ? tape(top.grade) : 'None yet'}</dd></div></dl>`}
+  ${adding ? `<section class="quick" data-sid="${id}"><div class="strip" role="group" aria-label="Grade">${gradesFor(s.type).map(g => `<button type="button" data-act="pick" data-v="${g}" data-type="${s.type}" aria-pressed="${g === sel}"${hue(g)}>${g}</button>`).join('')}</div>
     <div class="tries"><span>Tries</span><div class="stepper"><button type="button" data-act="tries" data-v="-1" aria-label="Fewer tries">−</button><output>${d.attempts}</output><button type="button" data-act="tries" data-v="1" aria-label="More tries">+</button></div>
       <label class="iconbtn" aria-label="Add photo or video">${icon('camera')}${pickMedia('draft')}</label>
       <button type="button" class="iconbtn" data-act="draft-notes" aria-label="Add name or note" aria-expanded="${d.open}">${icon('note')}</button></div>
     ${rope ? `<div class="list">${pitchPicker(d.pitches, d.wheel, true)}</div>` : ''}
     ${d.photos.length || d.videos.length ? `<div class="thumbs">${d.videos.map(v => clip(v, cross('draft-unvideo', v.id, 'video'))).join('')}${d.photos.map(p => thumb(p, cross('draft-unphoto', p, 'photo'))).join('')}</div>` : ''}
     ${d.open ? `<div class="stack"><input data-draft="name" aria-label="Climb name" placeholder="Name (optional)" maxlength="120" value="${esc(d.name)}"><textarea data-draft="notes" aria-label="Notes" placeholder="Beta, conditions, what to fix" rows="2" maxlength="4000">${esc(d.notes)}</textarea>${starPicker(d.stars, true)}</div>` : ''}
-    <div class="status">${Object.entries(STATUS).map(([k, v]) => `<button type="button" class="${k}" data-act="add" data-v="${k}" data-id="${id}"><i class="${k}"></i>${v.label}</button>`).join('')}</div>
-    <p class="fine center">Pick a grade, then tap how it went to log it</p>${live ? restHTML() : ''}</section>
+    <div class="status">${Object.entries(STATUS).map(([k, v]) => `<button type="button" class="${k}" data-act="add" data-v="${k}" data-id="${id}"><i class="${k}"></i>${v.label}<small>${v.tip}</small></button>`).join('')}</div>
+    <p class="fine center">Pick a grade, then tap how it went to log it</p>${live ? restHTML() : ''}</section>` : ''}
   ${s.climbs.length ? `<section><div class="cardhead"><h2>${plural(s.climbs.length, 'climb')}</h2><span class="fine">${plural(sendsIn(s), 'send')}</span></div><div class="list">${[...s.climbs].reverse().map(c => climbRow(c, id)).join('')}</div></section>` : ''}
-  ${s.notes ? `<section><h2>Session notes</h2><p class="pre">${esc(s.notes)}</p></section>` : ''}`;
+  ${s.notes ? `<section><h2>Session notes</h2><p class="pre">${esc(s.notes)}</p></section>` : ''}
+  ${after ? `<section><h2>Next up</h2><div class="list">${itemRow(after)}</div></section>` : ''}
+  ${adding ? '' : `<div class="stack">${done ? '<a class="btn primary" href="#stats">Done</a>' : ''}<button class="btn" data-act="add-more" data-id="${id}">Add a climb</button></div>`}`;
 }
 // One tap rest between attempts. It shares the clock with the Timer tab.
 const restText = at => `${T.timer.pausedAt ? 'Paused' : at?.seg.k || 'Rest'} ${clock(at?.left || 0)}`;
@@ -387,14 +408,15 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEAK = [['none', 'Nothing in particular'], ['fingers', 'Finger strength'], ['power', 'Power'], ['endurance', 'Endurance'], ['technique', 'Technique'], ['body', 'Body and core strength'], ['head', 'Fear and commitment'], ['custom', 'Custom']];
 const links = l => l.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
 const loadList = l => l.map(t => LOADS[t]).join(', ');
-const planFor = inp => withLimits(inp, state.profile && { ...state.profile, apeCm: apeOf(state.profile) }, today());
+// Sample climbers are adults, unless your own birth date says you are not.
+const planFor = (inp, demo) => withLimits(inp, demo ? { ...state.profile, adult: true } : state.profile && { ...state.profile, apeCm: apeOf(state.profile) }, today());
 const apeOf = p => (p?.spanCm && p?.heightCm ? Math.round((p.spanCm - p.heightCm) * 10) / 10 : null);
 const rulesNow = () => profileRules({ ...state.profile, apeCm: apeOf(state.profile) }, state.plan?.input.years ?? null, today());
 // Injury and profile limits changed: rebuild what is ahead, keep what is done.
 function refreshLimits() {
   const p = state.plan;
   if (!p) return false;
-  const input = planFor(upgradeInput(p.input));
+  const input = planFor(upgradeInput(p.input), p.demo);
   if (p.input.load && sameLimits(input.load, p.input.load)) return false;
   try { state.plan = refit(p, input, today()); } catch { state.plan = { ...p, input }; }
   return true;
@@ -405,9 +427,9 @@ function injuryFields(n) {
   const areas = [...new Set(INJURIES.map(i => i.area))], chosen = n.injuries.filter(x => x !== 'custom').map(injuryById).filter(Boolean), c = n.customInjury;
   return `<fieldset class="stack"><legend>Injuries and sore spots</legend>
   ${chosen.map(i => `<div class="card inj ${i.first ? 'first' : ''}"><div class="cardhead"><h3>${esc(i.name)}</h3><button type="button" class="link" data-act="inj-del" data-v="${i.id}" aria-label="Remove ${esc(i.name)}">Remove</button></div>${i.first ? '<p><b>See a clinician before you train</b></p>' : `<p class="fine">Taken out: ${esc(loadList(i.omit))}</p>${i.ease[0] ? `<p>${esc(i.ease[0])}</p>` : ''}`}<a class="link" href="#injury/${i.id}">What this means</a></div>`).join('')}
-  ${n.injuries.includes('custom') ? `<div class="card stack inj"><div class="cardhead"><h3>Your own entry</h3><button type="button" class="link" data-act="inj-del" data-v="custom">Remove</button></div>${field('What is it', `<input name="customName" maxlength="80" value="${esc(c.name)}" placeholder="For example, sore left wrist">`)}<fieldset><legend>What does it hurt to do</legend>${`<div class="list form">${Object.entries(LOADS).map(([k, l]) => toggle(l[0].toUpperCase() + l.slice(1), `data-load="${k}"`, c.omit.includes(k))).join('')}</div>`}<small>Everything you tick is taken out of your plan. ${APP} cannot judge an injury it has no research for, so get it checked if it is not settling.</small></fieldset></div>` : ''}
+  ${n.injuries.includes('custom') ? `<div class="card stack inj"><div class="cardhead"><h3>Your own entry</h3><button type="button" class="link" data-act="inj-del" data-v="custom">Remove</button></div>${field('What is it', `<input name="customName" maxlength="80" value="${esc(c.name)}" placeholder="For example, sore left wrist">`)}<fieldset><legend>What does it hurt to do</legend>${`<div class="list form">${Object.entries(LOADS).map(([k, l]) => toggle(l[0].toUpperCase() + l.slice(1), `data-load="${k}"`, c.omit.includes(k))).join('')}</div>`}<small>Everything you turn on is taken out of your plan. ${APP} cannot judge an injury it has no research for, so get it checked if it is not settling.</small></fieldset></div>` : ''}
   <label class="field"><span class="vh">Add an injury</span><select name="addinj"><option value="">Add an injury</option>${areas.map(a => `<optgroup label="${esc(a)}">${INJURIES.filter(i => i.area === a && !n.injuries.includes(i.id)).map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</optgroup>`).join('')}${n.injuries.includes('custom') ? '' : '<option value="custom">Custom</option>'}</select><small>This does not replace a diagnosis. It takes loads out of the plan.</small></label>
-  ${mustSeeFirst(n).length ? `<div class="list form">${toggle('A clinician has cleared me to climb easily again', 'name="cleared"', n.cleared)}</div><small>Until this is ticked, every session is on hold. After that, heavier loads stay out until you remove the injury here.</small>` : ''}</fieldset>`;
+  ${mustSeeFirst(n).length ? `<div class="list form">${toggle('A clinician has cleared me to climb easily again', 'name="cleared"', n.cleared)}</div><small>Until this is on, every session is on hold. After that, heavier loads stay out until you remove the injury here.</small>` : ''}</fieldset>`;
 }
 function vInjury(id) {
   const i = injuryById(id);
@@ -431,7 +453,7 @@ function vProfile() {
   return `${head('Profile', '', isNew() ? '#stats' : '#settings')}<form class="stack" data-form="profile">
   <div class="who">${p.photo ? `<span class="avatar big"><img data-photo="${esc(p.photo)}" alt="Your photo"></span>` : `<span class="avatar big">${icon('user')}</span>`}<div class="stack"><label class="btn small">${p.photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" data-file="profile" class="vh"></label>${p.photo ? '<button type="button" class="link" data-act="prof-unphoto">Remove photo</button>' : ''}</div></div>
   <div class="list form">${cell('Name', `<input name="name" maxlength="60" autocomplete="given-name" placeholder="Optional" value="${esc(p.name)}">`)}${cell('Date of birth', `<input type="date" name="birth" max="${today()}" value="${p.birth || ''}"${p.birth ? '' : ' data-empty'}>`)}${cell('Sex', select('sex', [['', 'Prefer not to say'], ['female', 'Female'], ['male', 'Male']], p.sex || ''))}</div>
-  ${foot('Under 18, your age sets limits in the plan. Sex adds health advice only.')}
+  ${foot('Under 18, or with no birth date, the plan leaves out hangboard, small crimps, explosive moves and added weights. Sex adds health advice only.')}
   ${seg('units', [['imperial', 'Feet and pounds'], ['metric', 'Metric']], p.units, 'Units')}
   <div class="list form">${imp ? `<div class="line"><span>Height</span>${num('ft', inches ? Math.floor(inches / 12) : '', 'ft', 2, 8, 1, 'Height, feet')}${num('in', inches ? inches % 12 : '', 'in', 0, 11, 1, 'Height, inches')}</div>` : cell('Height', num('heightCm', p.heightCm && r1(p.heightCm), 'cm', 80, 250))}${cell('Arm span', imp ? num('spanIn', p.spanCm && r1(p.spanCm / CM), 'in', 31, 106) : num('spanCm', p.spanCm && r1(p.spanCm), 'cm', 80, 270))}${cell('Weight', imp ? num('lb', p.weightKg && Math.round(p.weightKg / LB), 'lb', 33, 550) : num('weightKg', p.weightKg && r1(p.weightKg), 'kg', 15, 250))}</div>
   <p class="fine foot" id="ape">${apeText(p)}</p>
@@ -471,10 +493,13 @@ function vPlan() {
   const w0 = addDays(n.target, -6 - 7 * (p.weeks - 1)), wk = d => Math.floor(diffDays(w0, d) / 7), cur = Math.max(0, wk(now));
   const groups = {};
   for (const i of p.items) (groups[wk(i.date)] ??= []).push(i);
-  const keys = Object.keys(groups).map(Number).sort((a, b) => a - b), open = keys.find(k => k >= cur);
-  const phaseAt = k => p.phases.find(f => k >= f.from && k <= f.to), curPhase = phaseAt(cur);
+  const keys = Object.keys(groups).map(Number).sort((a, b) => a - b);
+  // The top list goes Monday to Sunday like the Dashboard. Training weeks count back from the goal date, so they can start on any day.
+  const monday = d => addDays(d, -((weekday(d) + 6) % 7)), due = nextItem(), mon = due && monday(due.date), soon = due ? p.items.filter(i => i.date >= mon && i.date <= addDays(mon, 6)) : [];
+  const day = d => fmt(d, { month: 'short', day: 'numeric' });
+  const phaseAt = k => p.phases.find(f => k >= f.from && k <= f.to), curPhase = phaseAt(cur), soonPhase = due && phaseAt(wk(due.date));
   const done = p.items.filter(i => i.status === 'done').length;
-  const nameOf = k => (k === cur ? 'This week' : k === cur + 1 ? 'Next week' : k >= p.weeks ? 'After the goal date' : `Week ${k + 1}`), from = k => fmt([addDays(w0, k * 7), n.start].sort().at(-1), { month: 'short', day: 'numeric' });
+  const nameOf = k => (k >= p.weeks ? 'After the goal date' : `Week ${k + 1}`), from = k => fmt([addDays(w0, k * 7), n.start].sort().at(-1), { month: 'short', day: 'numeric' });
   const lighter = k => (groups[k].some(i => i.deload) ? 'Lighter week, ' : ''), rows = k => `<div class="list">${groups[k].map(itemRow).join('')}</div>`, fold = k => `data-fold="${k}"${ui.folds.has(k) ? ' open' : ''}`;
   const after = keys.filter(k => !phaseAt(k)), parts = [...p.phases, ...(after.length ? [{ key: '', from: after[0], to: after.at(-1) }] : [])];
   return `${head('Plan', `<button class="btn small" data-act="plan-menu">Edit plan</button>`)}
@@ -486,11 +511,11 @@ function vPlan() {
   ${sampleNote()}
   ${limitsCard(p)}
   ${checkIn()}
-  ${open === undefined ? '<p class="muted">No sessions ahead. Build a new plan when you are ready.</p>' : `<section><div class="phaseline">${phaseAt(open) && open !== cur ? phaseIcon(phaseAt(open).key) : ''}<h2>${nameOf(open)}</h2><span class="fine">${lighter(open)}${from(open)}</span></div>${rows(open)}</section>`}
+  ${!due ? '<p class="muted">No sessions ahead. Build a new plan when you are ready.</p>' : `<section><div class="phaseline">${soonPhase && soonPhase !== curPhase ? phaseIcon(soonPhase.key) : ''}<h2>${mon === monday(now) ? 'This week' : mon === addDays(monday(now), 7) ? 'Next week' : 'Coming up'}</h2><span class="fine">${soon.some(i => i.deload) ? 'Lighter, ' : ''}${day(mon)} to ${day(addDays(mon, 6))}</span></div><div class="list">${soon.map(itemRow).join('')}</div></section>`}
   <section><h2>The whole plan</h2>${parts.map(f => {
     const ks = keys.filter(k => k >= f.from && k <= f.to), l = ks.flatMap(k => groups[k]), n = l.filter(i => i.status === 'done').length, ph = PHASES[f.key];
     return !ks.length ? '' : `<details class="weekfold phase${cur > f.to ? ' past' : ''}" ${fold(`p${f.from}`)}><summary>${ph ? phaseIcon(f.key) : chip('plan')}<span><b>${ph?.name || 'After the goal date'}</b><small>${ph ? `${f.from === f.to ? `Week ${f.from + 1}` : `Weeks ${f.from + 1} to ${f.to + 1}`}, from ${from(f.from)}` : `From ${from(ks[0])}`}</small></span><em>${cur >= f.from && cur <= f.to ? 'Now' : cur > f.to ? `${n} of ${l.length}` : ''}</em>${icon('next')}</summary>
-    ${ph ? `<p class="why">${esc(ph.why)}</p>` : ''}${ks.map(k => `<details class="week1" ${fold(`w${k}`)}><summary><span><b>${nameOf(k)}</b><small>${lighter(k)}${from(k)}</small></span><em>${plural(groups[k].length, 'session')}</em>${icon('next')}</summary>${rows(k)}</details>`).join('')}</details>`;
+    ${ph ? `<p class="why">${esc(ph.why)}</p>` : ''}${ks.map(k => `<details class="week1" ${fold(`w${k}`)}><summary><span><b>${nameOf(k)}</b><small>${lighter(k)}${from(k)}</small></span><em>${k === cur ? 'Now' : plural(groups[k].length, 'session')}</em>${icon('next')}</summary>${rows(k)}</details>`).join('')}</details>`;
   }).join('')}</section>
   <section><h2>About this plan</h2>${tiles([
     layer('goal', 'target', goalsOf(n).length > 1 ? 'Your goals' : 'Your goal', verdictName(n), `<div class="stack">${verdicts(n)}</div>`),
@@ -501,23 +526,25 @@ function vPlan() {
 const limitsCard = p => {
   const l = p.input.load, ids = p.input.injuries || [];
   if (!l || !(l.omit.length || l.hold || l.cap || l.gap)) return ''; // nothing is left out
-  const why = [...l.names, ...(l.forAge ? [state.profile?.birth ? 'your age' : 'your age, not confirmed yet'] : [])];
-  return `<section class="card ${l.hold ? 'inj first' : ''}"><h2>${l.hold ? 'Training is on hold' : 'Adjusted for you'}</h2>${l.hold ? `<p>See a clinician about ${esc(mustSeeFirst(p.input).map(i => i.name).join(' and '))} first. When they clear you, tick the box in Edit plan.</p>` : ''}${l.omit.length && !l.hold ? `<p><b>For</b> ${esc(why.join(', '))}. <b>Left out</b> ${esc(loadList(l.omit))}.</p>` : ''}${l.cap && !l.hold ? `<p class="muted">At most ${plural(l.cap, 'hard session')} a week for your age.</p>` : ''}<div class="more flat">${ids.map(injuryById).filter(Boolean).map(i => `<a href="#injury/${i.id}">${esc(i.name)}</a>`).join('')}${l.forAge || l.cap || l.gap ? `${state.profile?.birth ? '<a href="#profile">What your age changes</a>' : '<button type="button" class="link" data-act="adult">I am 18 or over</button>'}` : ''}<a href="#setup">Change injuries</a></div></section>`;
+  const why = [...l.names, ...(l.forAge ? [state.profile?.birth ? 'your age' : 'your age, not known yet'] : [])];
+  return `<section class="card ${l.hold ? 'inj first' : ''}"><h2>${l.hold ? 'Training is on hold' : 'Adjusted for you'}</h2>${l.hold ? `<p>See a clinician about ${esc(mustSeeFirst(p.input).map(i => i.name).join(' and '))} first. When they clear you, turn on the switch in Edit plan.</p>` : ''}${l.omit.length && !l.hold ? `<p><b>For</b> ${esc(why.join(', '))}. <b>Left out</b> ${esc(loadList(l.omit))}.</p>` : ''}${l.cap && !l.hold ? `<p class="muted">At most ${plural(l.cap, 'hard session')} a week for your age.</p>` : ''}<div class="more flat">${ids.map(injuryById).filter(Boolean).map(i => `<a href="#injury/${i.id}">${esc(i.name)}</a>`).join('')}${l.forAge || l.cap || l.gap ? `${state.profile?.birth ? '<a href="#profile">What your age changes</a>' : '<a href="#profile">Add your birth date</a>'}` : ''}<a href="#setup">Change injuries</a></div></section>`;
 };
 // One start time per training day, Monday first. A day left alone follows the usual start.
 const dayTimes = n => [1, 2, 3, 4, 5, 6, 0].filter(d => n.days.includes(d)).map(d => cell(DAYS[d], `<input type="time" name="time-${d}" data-day="${d}" value="${n.times?.[d] || n.time}">`)).join('');
 function vSetup() {
   const p = state.plan;
   if (!p) return vStart(1);
+  if (!ui.base) ui.setup = null; // answers to the first questions are not edits
   // Start from the hardest send in the log when it beats the grade in the plan.
   const upTo = (types, was) => { const up = bestOf(types); return up && gradeIndex(types[0], up) > gradeIndex(types[0], was) ? up : was; };
   const n = (ui.setup ??= p ? { ...structuredClone(p.input), current: upTo(logTypesOf(p.input, p.input.type === 'hybrid' ? 'boulder' : p.input.type), p.input.current), ...(p.input.type === 'hybrid' && { current2: upTo(logTypesOf(p.input, 'sport'), p.input.current2), target: goalsOf(p.input)[0].target, target2: goalsOf(p.input)[1].target }) } : { type: 'boulder', goal: 'V10', current: bestOf(['boulder']) || 'V6', start: today(), target: addMonths(today(), 6), days: [2, 4, 6], minutes: 90, time: '18:00', years: 3, weakness: 'none', weakText: '', weakFocus: 'technique', injuries: [], customInjury: { name: '', omit: [] }, cleared: false, hangboard: true, weights: true });
   n.vary ??= !!n.times;
   const both = n.type === 'hybrid', opts = t => gradesFor(t).map(g => [g, g]);
   if (both) n.rope ??= 'sport';
+  ui.base ??= setupKey(n);
   const rope = both ? ropeName(n) : '';
   return `${head(p ? 'Edit plan' : 'Build a plan', '', '#plan')}<form class="stack" data-form="plan">
-  <div class="pick two" role="group" aria-label="What you climb">${[...Object.entries(TYPES), ['hybrid', 'Boulders and ropes']].map(([v, t]) => `<button type="button" data-act="setup-type" data-v="${v}" aria-pressed="${v === n.type}">${t}</button>`).join('')}</div>
+  ${seg('setup-type', [...Object.entries(TYPES), ['hybrid', 'Hybrid']], n.type, 'Discipline')}
   <div class="list form">${cell(both ? 'Boulder goal' : 'Goal grade', select('goal', opts(both ? 'boulder' : n.type), n.goal))}${cell(both ? 'Hardest boulder' : 'Hardest send so far', select('current', opts(both ? 'boulder' : n.type), n.current))}${both ? cell('Rope goal', select('rope', [['sport', 'Sport'], ['trad', 'Trad'], ['both', 'Sport and trad']], n.rope)) + cell(`${rope} goal`, select('goal2', opts('sport'), n.goal2)) + cell('Hardest route', select('current2', opts('sport'), n.current2)) : ''}</div>
   <div class="list form">${p ? '' : cell('Start', `<input type="date" name="start" value="${n.start}" required>`)}${cell(both ? 'Boulder goal date' : 'Goal date', `<input type="date" name="target" value="${n.target}" required>`)}${both ? cell(`${rope} goal date`, `<input type="date" name="target2" value="${n.target2 || n.target}" required>`) : ''}</div>
   ${both ? foot('Use one date for both, or put them at least a week apart to peak twice.') : ''}
@@ -525,10 +552,10 @@ function vSetup() {
   <fieldset><legend>Training days</legend><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-act="day" data-v="${d}" aria-pressed="${n.days.includes(d)}">${DAYS[d]}</button>`).join('')}</div><small>Three or four suits most people. At most six.${both ? ' With two goals, three or more days gives each one a turn most weeks.' : ''}</small></fieldset>
   <div class="list form">${cell('Session length', select('minutes', [60, 75, 90, 120, 150].map(m => [m, `${m} min`]), n.minutes))}${cell('Usual start', `<input type="time" name="time" value="${n.time}" required>`)}${toggle('Different times on some days', 'name="vary"', n.vary)}<div id="daytimes"${n.vary ? '' : ' hidden'}>${dayTimes(n)}</div>${cell('Years climbing', select('years', [[0, 'Under 1'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5 or more']], Math.min(5, n.years)))}${cell('Weak spot', select('weakness', WEAK, n.weakness))}</div>
   ${n.weakness === 'custom' ? `<div class="card stack">${field('Your weak spot', `<input name="weakText" maxlength="80" value="${esc(n.weakText)}" placeholder="For example, slab footwork">`)}${field('Closest kind of training', select('weakFocus', WEAK.slice(1, -1), n.weakFocus), 'The plan gives this kind of session a regular slot')}</div>` : ''}
-  ${state.profile?.birth || state.profile?.adult ? '' : `<div class="list form">${toggle('I am 18 or over', 'data-act="adult"', false)}</div>${foot('Fingers keep growing until about 17. Until you confirm this, the plan leaves out hangboard, small crimps and explosive moves.')}`}
+  ${ageRow()}
   ${injuryFields(n)}
   <div class="list form">${toggle('I can use a hangboard', 'name="hangboard"', n.hangboard)}${toggle('I can use weights', 'name="weights"', n.weights)}</div>
-  <button class="btn primary">${p ? 'Update from today' : 'Build my plan'}</button>
+  <button class="btn primary save">${p ? 'Update from today' : 'Build my plan'}</button>
   ${p ? '<p class="fine center">Finished and past sessions stay. Upcoming ones are rebuilt, except any you added yourself.</p>' : ''}${n.type === 'trad' || (both && n.rope !== 'sport') ? foot(TRAD_NOTE) : ''}</form>`;
 }
 const verdictName = n => { const l = goalsOf(n).map(g => assess(g).level); return l.includes('far') ? 'Long-range' : l.includes('next') ? 'One step up' : 'Repeat it'; };
@@ -558,7 +585,7 @@ function vItem(id) {
   return `${bar(esc(itemTitle(i)), '', '#plan')}<header class="top hrow">${kindIcon(i, 'big')}<div class="grow"><h1>${esc(itemTitle(i))}</h1><p class="muted">${discLabel(i, p.input) ? `${discLabel(i, p.input)}, ` : ''}${i.minutes} min${hold ? '' : `, ${esc(d.target)}`}${HARD.has(i.kind) ? ', hard' : ''}</p></div></header>
   <p class="fine when">${relative(i.date)} at ${clockTime(i.time || timeFor(p.input, i.date))} · ${PHASES[i.phase]?.name || 'Extra'}${i.deload ? ', lighter week' : ''}</p>
   ${near.length ? `<p class="note warn"><span>${esc(itemTitle(near[0]))} is right next to this on ${relative(near[0].date)}. Move one so your fingers get a day off.</span></p>` : ''}
-  ${i.status === 'planned' && hold ? '<a class="btn primary" href="#setup">Open Edit plan</a>' : i.status === 'planned' ? `<div class="btns"><button class="btn primary" data-act="start-item" data-id="${id}">Start and log</button><button class="btn" data-act="done-item" data-id="${id}">Mark done</button></div>` : `<div class="note"><span>${{ done: 'Done', skipped: 'Skipped', missed: 'You missed this one' }[i.status]}${i.rpe ? `, effort ${i.rpe}/10` : ''}</span>${i.sessionId && sessionById(i.sessionId) ? `<a class="link" href="#session/${i.sessionId}">Open log</a>` : ''}<button class="link" data-act="reset-item" data-id="${id}">Set back to planned</button></div>`}
+  ${i.status === 'planned' && hold ? '<a class="btn primary" href="#setup">Open Edit plan</a>' : i.status === 'planned' ? `<div class="btns"><button class="btn primary" data-act="start-item" data-id="${id}">Start and log</button><button class="btn" data-act="done-item" data-id="${id}">Mark done</button></div>` : `<div class="note"><span>${{ done: 'Done', skipped: 'Skipped', missed: i.date > today() ? 'You can’t make this one' : 'You missed this one' }[i.status]}${i.rpe ? `, effort ${i.rpe}/10` : ''}</span>${i.sessionId && sessionById(i.sessionId) ? `<a class="link" href="#session/${i.sessionId}">Open log</a>` : ''}<button class="link" data-act="reset-item" data-id="${id}">Set back to planned</button></div>`}
   ${i.why && i.status === 'planned' ? `<p class="note"><span>${esc(i.why)}</span></p>` : ''}
   ${d.leave ? `<p class="note warn"><span><b>Leave out</b> ${esc(d.leave)}</span></p>` : ''}
   <div class="cols"><div><div class="list steps-list">${w ? step(1, 'Warm up', [`${w.min} min, ${plural(w.steps.length, 'step')}`, ''], warmSteps(w)) : ''}${d.blocks.map(([a, b], k) => (hold ? `<div class="insight"><b>${esc(a)}</b><p>${esc(b)}</p></div>` : step(first + k, a, split(b)))).join('')}${cool ? step(first + d.blocks.length, 'Cool down, optional', cool, d.cool.s?.length ? `<div class="more">${links(d.cool.s)}</div>` : '') : ''}</div>
@@ -625,7 +652,7 @@ function vCoach() {
   return `${head('Coach')}
   ${p ? '' : '<a class="note" href="#start/1"><span>Set a goal to get coaching for every session</span><b>Set goal</b></a>'}
   <div class="cols"><div>${logTile(ins)}</div>
-  <div><section><h2>Advice library</h2><input type="search" id="topicq" value="${esc(ui.q)}" placeholder="Search topics" aria-label="Search advice"><div id="topics">${topicsHTML()}</div></section></div>
+  <div><section><h2>Advice library</h2><div class="search"><input type="search" id="topicq" value="${esc(ui.q)}" placeholder="Search topics" aria-label="Search advice"><button type="button" class="iconbtn" data-act="q-clear" aria-label="Clear search"${ui.q ? '' : ' hidden'}>${icon('close')}</button></div><div id="topics">${topicsHTML()}</div></section></div>
   <div class="span"><details class="weekfold toolbox" data-fold="tools"${ui.folds.has('tools') ? ' open' : ''}><summary>${chip('tools')}<span class="grow"><b>Toolbox</b><small>Videos, warm-up, AI and more</small></span>${icon('next')}</summary>${tiles([
     tileLink('#videos', 'camera', 'Videos', films ? plural(films, 'clip') : 'Review, compare'),
     tileLink('#warmup', 'flame', 'Warm&#8209;up', state.warmup?.steps.length ? plural(state.warmup.steps.length, 'exercise') : `${EXERCISES.length} exercises`),
@@ -639,13 +666,13 @@ function vCoach() {
 const CFG = [['work', 'Hang or climb', 's'], ['rest', 'Rest between reps', 's'], ['reps', 'Reps', ''], ['sets', 'Sets', ''], ['between', 'Rest between sets', 's']];
 const clock = s => { const n = Math.ceil(s); return n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : String(n); };
 function vTimer() {
-  const t = T.timer, c = t.cfg, rest = t.key === 'rest';
+  const t = T.timer, c = t.cfg, rest = t.key === 'rest', from = trail[at - 1]?.hash || '', back = /^#(item|session)\//.test(from) ? from : '';
   if (t.segs) {
     const at = T.locate(t.segs, T.now());
-    return `${head('Timer')}<div class="clock ${at?.seg.k === 'Go' ? 'go' : ''}" id="clock"><p id="ck">${at?.seg.k}</p><b id="cs">${clock(at?.left || 0)}</b><p id="cn" class="muted">${rest ? '' : `Set ${at?.seg.set} of ${c.sets}, rep ${at?.seg.rep} of ${c.reps}`}</p></div>
+    return `${head('Timer', '', back)}<div class="clock ${at?.seg.k === 'Go' ? 'go' : ''}" id="clock"><p id="ck">${at?.seg.k}</p><b id="cs">${clock(at?.left || 0)}</b><p id="cn" class="muted">${rest ? '' : `Set ${at?.seg.set} of ${c.sets}, rep ${at?.seg.rep} of ${c.reps}`}</p></div>
     <div class="btns"><button class="btn primary big" data-act="t-pause">${t.pausedAt ? 'Resume' : 'Pause'}</button><button class="btn big" data-act="t-stop">Stop</button></div>`;
   }
-  return `${head('Timer')}${t.done ? '<p class="note"><span>Finished. Shake out and log how it felt.</span></p>' : ''}<div class="pick presets" role="group" aria-label="Timer">${Object.entries(T.PRESETS).map(([k, p]) => `<button type="button" data-act="preset" data-v="${k}" aria-pressed="${k === t.key}">${p.name}</button>`).join('')}</div>
+  return `${head('Timer', '', back)}${t.done ? '<p class="note"><span>Finished. Shake out and log how it felt.</span></p>' : ''}<div class="pick presets" role="group" aria-label="Timer">${Object.entries(T.PRESETS).map(([k, p]) => `<button type="button" data-act="preset" data-v="${k}" aria-pressed="${k === t.key}">${p.name}</button>`).join('')}</div>
   <div class="clock ready"><p>${rest ? 'Rest' : 'Whole timer'}</p><b>${clock(T.segments(c).reduce((a, x) => a + x.s, 0))}</b><p class="muted">${T.PRESETS[t.key].hint}</p></div>
   <div class="list">${CFG.filter(([k]) => !rest || k === 'rest').map(([k, l, u]) => `<div class="row"><span class="grow">${rest ? 'Rest' : l}</span><div class="stepper"><button data-act="cfg" data-k="${k}" data-v="-1" aria-label="Less">−</button><output>${u ? clock(c[k]) + (c[k] < 60 ? u : '') : c[k]}</output><button data-act="cfg" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`).join('')}</div>
   <button class="btn primary big" data-act="t-start">Start</button><p class="fine center">Beeps follow your phone's silent switch. The screen stays awake while it runs.</p>`;
@@ -720,36 +747,29 @@ function markMissed(ids) {
 const makePlan = () => {
   const n = ui.setup;
   if (n.days.length > 6) return toast('Leave at least one full rest day');
-  if (n.injuries.includes('custom') && !n.customInjury.omit.length) return toast('Tick what your injury makes painful, or remove it');
+  if (n.injuries.includes('custom') && !n.customInjury.omit.length) return toast('Turn on what your injury makes painful, or remove it');
   const { hurt, vary, times, ...rest } = n, own = vary ? n.days.map(d => [d, times?.[d]]).filter(([, t]) => t && t !== n.time) : [];
-  const inp = planFor(joinDates({ ...rest, ...(own.length && { times: Object.fromEntries(own) }) }));
+  const inp = planFor(joinDates({ ...rest, ...(own.length && { times: Object.fromEntries(own) }) }), state.plan?.demo);
   if (inp.load.youth && n.days.length > 5) return toast('Under 18, keep at least two days a week free. Choose five days or fewer.');
   const first = !state.plan;
   try { state.plan = state.plan ? refit(state.plan, inp, today()) : generatePlan(inp, uid()); } catch (e) { return toast(e.message); }
-  ui.setup = null; ui.folds.clear(); save(); go(first ? 'ready' : 'plan'); if (!first) toast('Plan updated');
+  noSetup(); ui.type = null; dropDraft(); ui.folds.clear(); save(); go(first ? 'ready' : 'plan', true); if (!first) toast('Plan updated');
 };
 // Swaps in a sample climber. Sessions with your own clips or pictures stay, and your own plan waits in ownPlan.
 function useSample(id) {
-  const next = sample(id, today(), newInput(), planFor), mine = s => !s.demo || s.id === state.activeId || s.climbs.some(c => c.videos.length || c.photos.length || c.beta);
+  const next = sample(id, today(), newInput(), i => planFor(i, true)), mine = s => !s.demo || s.id === state.activeId || s.climbs.some(c => c.videos.length || c.photos.length || c.beta);
   if (state.plan && !state.plan.demo) state.ownPlan = state.plan;
   state.sessions = [...state.sessions.filter(mine), ...next.sessions]; state.plan = next.plan;
-  ui.type = null; ui.folds.clear(); commit();
+  ui.type = null; noSetup(); ui.folds.clear(); commit();
 }
 const A = {
   close: closeSheet,
   type: el => { ui.type = el.dataset.v; render(); },
+  'q-clear': () => { const q = $('#topicq'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); },
   layer: el => { const [title, html] = layers.get(el.dataset.v) || []; if (title) openSheet(title, html); },
   'save-topic': el => { const id = el.dataset.id, on = !state.saved.includes(id); state.saved = on ? [...state.saved, id] : state.saved.filter(x => x !== id); commit(); toast(on ? 'Saved. Find it under Saved in the library.' : 'Removed from saved'); },
   ask: () => openSheet('Ask an AI coach', `<div class="stack">${chunks(['This copies your goal, plan, age, injuries and last eight sessions with your question. Paste it into Claude or any assistant.', 'Nothing is sent from this app.'])}${field('Your question', `<textarea id="question" rows="3" placeholder="What should I change this month?">${esc(ui.question)}</textarea>`)}<button class="btn primary" data-act="copy-ai">Copy question with my data</button></div>`),
-  adult: el => {
-    if (route()[0] === 'start' && !route()[1]) { ui.adult = el.checked; return; }
-    // Confirmed inside the app: the plan is rebuilt at once without the age limits.
-    state.profile = newProfile({ adult: true }); refreshLimits(); if (sheet.open) closeSheet(); commit(); toast('Saved. Your plan uses the adult settings.');
-  },
   begin: el => {
-    if (!isAdult() && !ui.adult) return toast('Confirm that you are 18 or over first');
-    if (!isAdult()) state.profile = newProfile({ adult: true });
-    save();
     if (el.dataset.v === 'plan') return go(state.plan ? 'setup' : 'start/1');
     if (el.dataset.v === 'log') return go('log');
     if (!state.sessions.length) useSample('boulder');
@@ -768,7 +788,7 @@ const A = {
   range: el => { ui.range = el.dataset.v; render(); },
   samples: () => openSheet('Sample climbers', `<div class="stack"><p class="muted">Pick one to see its plan, log and Coach.</p><div class="list">${SAMPLES.map(x => `<button type="button" class="row" data-act="sample" data-v="${x.id}">${chip(x.icon)}<span class="grow"><b>${x.name}</b><small>${x.sub}</small></span>${icon(state.plan?.id === `demo-${x.id}` ? 'check' : 'next')}</button>`).join('')}</div><p class="fine">Your own sessions stay. Your own plan comes back when you remove the sample data.</p></div>`),
   sample: el => { const { sessions, plan, ownPlan } = state, x = SAMPLES.find(y => y.id === el.dataset.v); closeSheet(); useSample(x.id); toast(`Showing: ${x.name}`, () => { Object.assign(state, { sessions, plan, ownPlan }); ui.type = null; commit(); }); },
-  undemo: () => { state.sessions = state.sessions.filter(s => !s.demo); if (!state.plan || state.plan.demo) state.plan = state.ownPlan || null; state.ownPlan = null; if (!sessionById(state.activeId)) state.activeId = null; ui.type = null; commit(); toast('Sample data removed'); },
+  undemo: () => { state.sessions = state.sessions.filter(s => !s.demo); if (!state.plan || state.plan.demo) state.plan = state.ownPlan || null; state.ownPlan = null; if (!sessionById(state.activeId)) state.activeId = null; ui.type = null; noSetup(); commit(); toast('Sample data removed'); },
   csv: async () => { if (!state.sessions.length) return toast('Nothing to export yet'); if (await deliver(`edge-climbs-${today()}.csv`, 'text/csv', toCSV(state.sessions))) toast('CSV exported'); },
   grade: el => {
     const { g, type } = el.dataset, cs = climbsOf(state.sessions, type).filter(c => c.grade === g).sort((a, b) => b.date.localeCompare(a.date));
@@ -812,6 +832,7 @@ const A = {
   'start-type': el => { ui.start.type = el.dataset.v; render(); },
   loc: el => { ui.start.location = el.dataset.v; render(); },
   pick: el => { state.lastGrade[el.dataset.type] = el.dataset.v; $$('.strip button').forEach(b => b.setAttribute('aria-pressed', b === el)); centre(true); save(); },
+  'add-more': el => { ui.adding = el.dataset.id; render(true); },
   tries: el => { ui.draft.attempts = Math.min(99, Math.max(1, ui.draft.attempts + +el.dataset.v)); $('.tries output').textContent = ui.draft.attempts; },
   'draft-notes': () => { ui.draft.open = !ui.draft.open; render(); if (ui.draft.open) $('[data-draft=name]').focus(); },
   'draft-unphoto': el => { ui.draft.photos = ui.draft.photos.filter(p => p !== el.dataset.id); render(); },
@@ -822,7 +843,7 @@ const A = {
     const best = hardest(state.sessions.filter(x => !x.demo), s.type);
     s.climbs.push(c); ui.draft = newDraft(); commit();
     const record = isSend(c) && best && gradeIndex(s.type, grade) > gradeIndex(s.type, best.grade);
-    toast(record ? `${grade} is your hardest send yet` : `${grade} ${STATUS[status].label.toLowerCase()} logged`, () => { s.climbs = s.climbs.filter(x => x !== c); ui.draft = { ...d }; commit(); });
+    toast(record ? `${grade} is your hardest send yet` : `${grade} ${STATUS[status].label.toLowerCase()} logged${c.attempts === d.attempts ? '' : ` as ${c.attempts === 1 ? '1 try. Use Redpoint if it took more' : `${c.attempts} tries`}`}`, () => { s.climbs = s.climbs.filter(x => x !== c); ui.draft = { ...d }; commit(); });
   },
   'edit-climb': el => climbSheet(el.dataset.sid, el.dataset.id),
   star: el => {
@@ -843,7 +864,7 @@ const A = {
     const s = sessionById(el.dataset.id), was = state.activeId, item = state.plan?.items.find(i => i.sessionId === s.id), old = item && { ...item };
     state.sessions = state.sessions.filter(x => x !== s); if (was === s.id) state.activeId = null;
     if (item) Object.assign(item, { status: 'planned', sessionId: null, rpe: null });
-    closeSheet(); save(); go(was === s.id ? 'log' : 'history');
+    closeSheet(); save(); go(was === s.id ? 'log' : 'history', true);
     toast('Session deleted', () => { state.sessions.push(s); state.activeId = was; if (item) Object.assign(item, old); commit(); });
   },
 
@@ -874,14 +895,16 @@ const A = {
     if (t === 'hybrid') { n.rope ??= was === 'trad' ? 'trad' : 'sport'; [n.goal2, n.current2] = pair('sport'); n.target2 = n.target; }
     render();
   },
-  day: el => { const d = +el.dataset.v, n = ui.setup; n.days = n.days.includes(d) ? n.days.filter(x => x !== d) : [...n.days, d]; el.setAttribute('aria-pressed', n.days.includes(d)); if ($('#daytimes')) $('#daytimes').innerHTML = dayTimes(n); },
-  'edit-plan': () => { closeSheet(); ui.setup = null; go('setup'); },
+  day: el => { const d = +el.dataset.v, n = ui.setup; n.days = n.days.includes(d) ? n.days.filter(x => x !== d) : [...n.days, d]; el.setAttribute('aria-pressed', n.days.includes(d)); if ($('#daytimes')) $('#daytimes').innerHTML = dayTimes(n); keepDraft(); markDirty(); },
+  'edit-plan': () => { closeSheet(); if (!dirty()) noSetup(); go('setup'); },
+  'setup-save': () => { closeSheet(); makePlan(); if (ui.setup) go('setup'); },
+  'setup-drop': () => { closeSheet(); noSetup(); toast('Changes discarded'); },
   'plan-menu': () => openSheet('Edit plan', `<div class="stack"><div class="list">${[['edit-plan', 'Goal, days and injuries'], ['shift', 'Shift upcoming sessions'], ['add-item', 'Add a session'], ['ics-menu', 'Add to calendar']].map(([a, t]) => `<button class="row" data-act="${a}"><span class="grow">${t}</span>${icon('next')}</button>`).join('')}</div><button class="btn danger" data-act="del-plan">Delete plan</button></div>`),
   shift: () => openSheet('Shift upcoming sessions', `<form class="stack" data-form="shift"><p class="muted">For illness, travel or a week that got away. Everything still planned from this date moves together.</p><div class="list form">${cell('From', `<input type="date" name="from" value="${today()}" required>`)}${cell('Move by', select('by', [[1, '1 day later'], [2, '2 days later'], [3, '3 days later'], [7, '1 week later'], [14, '2 weeks later'], [-1, '1 day earlier'], ['custom', 'Custom']], 7))}</div><div class="list form" id="shiftby" hidden>${cell('Number of days', '<input type="number" inputmode="numeric" name="days" min="1" max="365" value="10">')}${cell('Direction', select('way', [[1, 'Later'], [-1, 'Earlier']], 1))}</div><button class="btn primary">Shift</button></form>`),
   'add-item': () => itemSheet(null),
   'edit-item': el => withItem(el, itemSheet),
-  'del-item': el => withItem(el, i => { state.plan.items = state.plan.items.filter(x => x !== i); closeSheet(); save(); go('plan'); toast('Session removed', () => { state.plan.items.push(i); sortPlan(); commit(); }); }),
-  'del-plan': () => { const p = state.plan; state.plan = null; closeSheet(); commit(); toast('Plan deleted', () => { state.plan = p; commit(); }); },
+  'del-item': el => withItem(el, i => { state.plan.items = state.plan.items.filter(x => x !== i); closeSheet(); save(); go('plan', true); toast('Session removed', () => { state.plan.items.push(i); sortPlan(); commit(); }); }),
+  'del-plan': () => { const p = state.plan; state.plan = null; noSetup(); closeSheet(); commit(); toast('Plan deleted', () => { state.plan = p; commit(); }); },
   'miss-item': el => markMissed([el.dataset.id]),
   'miss-all': () => markMissed(unanswered().map(i => i.id)),
   'undo-miss': () => { if (beforeMiss) state.plan = beforeMiss; beforeMiss = null; closeSheet(); commit(); toast('Put back as it was'); },
@@ -926,7 +949,7 @@ const A = {
   },
   'save-pending': async () => { const f = pendingFile; closeSheet(); if (f && await deliver(f.name, f.type, f.text)) { if (f.name.includes('backup')) { state.lastBackup = today(); commit(); } toast('Saved'); } pendingFile = null; },
   wipe: () => openSheet('Delete everything?', '<div class="stack"><p>This removes every session, photo, video and plan from this phone. It cannot be undone, so back up first if you might want them.</p><button class="btn danger" data-act="wipe-yes">Delete everything</button><button class="btn" data-act="close">Keep my data</button></div>'),
-  'wipe-yes': async () => { replaceState(clean({ sessions: [] })); await photos.sweep(new Set()).catch(() => {}); await photos.sweepVideos(new Set()).catch(() => {}); ui.type = null; closeSheet(); go('stats'); toast('Everything was deleted'); },
+  'wipe-yes': async () => { replaceState(clean({ sessions: [] })); await photos.sweep(new Set()).catch(() => {}); await photos.sweepVideos(new Set()).catch(() => {}); ui.type = null; noSetup(); dropDraft(); closeSheet(); go('stats'); toast('Everything was deleted'); },
   'import-yes': () => {
     const r = importing;
     if (!r?.added) return;
@@ -958,7 +981,7 @@ const F = {
     if (p.birth && (p.birth > today() || ageFrom(p.birth, today()) === null || ageFrom(p.birth, today()) > 110)) return toast('Check your date of birth');
     const first = isNew();
     state.profile = { ...p, name: p.name.trim() }; ui.prof = null;
-    const changed = refreshLimits(); commit(); toast(changed ? 'Saved. Your plan was updated to match.' : 'Profile saved'); if (first) go('stats');
+    const changed = refreshLimits(); commit(); toast(changed ? 'Saved. Your plan was updated to match.' : 'Profile saved'); if (/^#(start|setup|plan|ready)/.test(trail[at - 1]?.hash)) history.back(); else if (first) go('stats');
   },
   warmstep: d => { const name = d.get('name').trim(); if (!name) return toast('Give it a name'); closeSheet(); editWarm(w => w.steps.push({ id: uid(), name, min: Math.min(30, Math.max(1, Math.round(+d.get('min')) || 1)), how: d.get('how').trim() })); },
   start: d => { if (!isDate(d.get('date'))) return toast('Pick a date'); if (d.get('date') > today()) return toast('Sessions cannot be in the future'); startSession({ date: d.get('date'), type: ui.start.type, location: d.get('location').trim() }); },
@@ -977,7 +1000,7 @@ const F = {
     Object.assign(s, { rpe, notes: d.get('notes').trim(), endedAt: Date.now() });
     if (item) Object.assign(item, { status: 'done', sessionId: s.id, rpe, date: item.date > s.date ? s.date : item.date });
     if (item) sortPlan();
-    state.activeId = null; ui.start = null; closeSheet(); save(); go(`session/${s.id}`); toast('Session saved');
+    state.activeId = null; ui.start = null; ui.finished = s.id; closeSheet(); save(); go(`session/${s.id}`); toast('Session saved');
   },
   done: (d, f) => withItem(f, i => { Object.assign(i, { status: 'done', rpe: +d.get('rpe') || null, date: i.date > today() ? today() : i.date }); sortPlan(); closeSheet(); commit(); }),
   plan: () => makePlan(),
@@ -1087,7 +1110,7 @@ const readProfile = t => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.draft) ui.draft[t.dataset.draft] = t.value;
-  else if (['topicq', 'topiclevel'].includes(t.id)) { ui[{ topicq: 'q', topiclevel: 'level' }[t.id]] = t.value; if ($('#topics')) $('#topics').innerHTML = topicsHTML(); else render(); if (t.id === 'topiclevel') $('#topiclevel')?.focus({ preventScroll: true }); }
+  else if (['topicq', 'topiclevel'].includes(t.id)) { ui[{ topicq: 'q', topiclevel: 'level' }[t.id]] = t.value; if ($('#topics')) $('#topics').innerHTML = topicsHTML(); else render(); if ($('[data-act=q-clear]')) $('[data-act=q-clear]').hidden = !ui.q; if (t.id === 'topiclevel') $('#topiclevel')?.focus({ preventScroll: true }); }
   else if (t.id === 'warmname') { state.warmup ??= { name: '', steps: [], on: true }; state.warmup.name = t.value; save(); }
   else if (t.form?.dataset.form === 'profile' && ui.prof) readProfile(t);
   else if (t.id === 'coverpos') { state.cover.pos = +t.value; $$('img.bg').forEach(b => { b.style.objectPosition = `${t.value}% ${t.value}%`; }); save(); }
@@ -1111,10 +1134,28 @@ document.addEventListener('input', e => {
   else if (t.form?.dataset.form === 'item' && t.name === 'time') delete t.dataset.auto;
   else if (t.form?.dataset.form === 'item' && t.name === 'date') { const at = t.form.elements.time; if ('auto' in at.dataset && isDate(t.value)) at.value = timeFor(state.plan.input, t.value); }
 });
+document.addEventListener('input', () => { keepDraft(); markDirty(); });
 document.addEventListener('change', e => { if (e.target.dataset.file) takeFiles(e.target); else if (e.target.id === 'theme') cruxLook.theme = e.target.value; });
 
 const route = () => (location.hash.slice(1) || 'stats').split('/');
-const go = r => { if (location.hash === `#${r}`) render(true); else location.hash = r; };
+// swap: take the place of this page, so Back does not return to something finished or deleted.
+const go = (r, swap) => { if (location.hash === `#${r}`) render(true); else if (swap) { swapping = true; location.replace(`#${r}`); } else location.hash = r; };
+// Pages visited in this run, with how far each was scrolled. The place in it is kept in the browser's own history,
+// so the arrow, the edge swipe and the browser's Back all do the same.
+history.scrollRestoration = 'manual';
+let at = history.state?.n ?? 0, swapping = false;
+const trail = [];
+function track() {
+  const n = history.state?.n, back = !swapping && n !== undefined, y = back ? trail[n]?.y || 0 : 0;
+  if (trail[at] && !swapping) trail[at].y = scrollY;
+  if (back) at = n; else if (!swapping) { at++; trail.length = at; }
+  swapping = false; trail[at] = { hash: location.hash, y }; history.replaceState({ n: at }, '');
+  return y;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-back]'); if (!b) return;
+  e.preventDefault(); if (trail[at - 1]) history.back(); else go(b.getAttribute('href').slice(1), true);
+});
 const VIEWS = { stats: vStats, history: vHistory, review: vReview, log: vLog, session: vSession, plan: vPlan, setup: vSetup, item: vItem, coach: vCoach, timer: vTimer, settings: vSettings, profile: vProfile, warmup: vWarmup, injury: vInjury, topic: vTopic, library: vLibrary, start: vStart, ready: vReady, guide: vGuide,
   videos: () => `${head('Videos', '', '#coach')}${clipTools.clipsView()}`, clip: id => `${head(clipTools.clipTitle(id), '', '#videos')}${clipTools.clipView(id)}`,
   compare: (a, b) => `${head('Compare tries', '', `#clip/${esc(a)}`)}${clipTools.compareView(a, b)}`, beta: id => `${head('Beta card', '', betaBack(id))}${clipTools.betaView(id)}` };
@@ -1137,13 +1178,19 @@ function render(top) {
   document.body.classList.toggle('covered', !!$('.cover', view));
   centre(); placeWheels(view); hydrate(view); clipTools.mount();
   if (top === true) scrollTo(0, 0);
+  keepDraft(); markDirty();
   if (keep) $(keep, view)?.focus({ preventScroll: true });
 }
+const EDITS = ['setup', 'start', 'injury', 'profile'];
 addEventListener('hashchange', () => {
+  const was = trail[at]?.hash.slice(1).split('/')[0], y = track(), ask = !EDITS.includes(route()[0]) && EDITS.includes(was) && dirty();
   closeSheet();
-  if (!['setup', 'start', 'injury'].includes(route()[0])) ui.setup = null;
+  if (!EDITS.includes(route()[0]) && !dirty()) noSetup();
   if (route()[0] !== 'profile') ui.prof = null;
-  render(true); view.focus({ preventScroll: true });
+  if (!['session', 'item'].includes(route()[0])) ui.finished = null;
+  if (route()[0] !== 'session') ui.adding = null;
+  render(true); scrollTo(0, y); view.focus({ preventScroll: true });
+  if (ask) openSheet('Save your plan changes?', '<div class="stack"><p class="muted">You changed Edit plan but did not update the plan.</p><button class="btn primary" data-act="setup-save">Update plan</button><button class="btn" data-act="edit-plan">Keep editing</button><button class="btn danger" data-act="setup-drop">Discard changes</button></div>');
   if (!calm()) view.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
 });
 addEventListener('storage', e => { if (e.key === 'crux.v1') { load(); render(); } });
@@ -1162,6 +1209,7 @@ load();
 if (state.warmup) state.warmup.steps = state.warmup.steps.filter(x => !x.ex || exercise(x.ex));
 if (refreshLimits()) save();
 if (state.activeId && !location.hash) history.replaceState(null, '', '#log');
+trail[at] = { hash: location.hash, y: 0 }; history.replaceState({ n: at }, '');
 render(true);
 navigator.storage?.persist?.().catch(() => {});
 if (loadedClean && !Object.keys(localStorage).some(k => k.startsWith('crux.v1.unreadable'))) { photos.sweep(new Set(usedPhotos())).catch(() => {}); photos.sweepVideos(new Set(clips().map(x => x.v.id))).catch(() => {}); }

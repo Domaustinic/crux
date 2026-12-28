@@ -15,7 +15,7 @@ same(['boulder', 'sport', 'trad'].map(G.isRope), [false, true, true], 'isRope');
 ok(G.gradesFor('trad') === G.SPORT && G.gradesFor('sport') === G.SPORT && G.gradesFor('boulder') === G.BOULDER, 'grade lists');
 same([G.gradeIndex('trad', '5.9'), G.gradeAt('trad', 99), G.boulderLevel('trad', 24)], [4, '5.14d', 11], 'trad grades act like sport');
 same(Object.keys(G.STATUS), ['onsight', 'flash', 'redpoint', 'project'], 'status order');
-same(G.STATUS.onsight, { label: 'Onsight', send: true }, 'onsight');
+same(G.STATUS.onsight, { label: 'Onsight', tip: 'First try, no tips', send: true }, 'onsight');
 same(Object.keys(G.STATUS).map(status => G.firstTry({ status })), [true, true, false, false], 'firstTry');
 ok(G.isSend({ status: 'onsight' }) && !G.isSend({ status: 'onsight', review: true }), 'onsight is a send unless in review');
 same([G.triesFor('onsight', 5), G.triesFor('flash', 5), G.triesFor('redpoint', 1), G.triesFor('redpoint', 6), G.triesFor('project', 1), G.triesFor('project', 9)], [1, 1, 2, 6, 1, 9], 'triesFor');
