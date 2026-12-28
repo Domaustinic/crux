@@ -54,7 +54,7 @@ export function insights(state, now) {
     for (let i = 1; i < recent.length; i++) { run = diffDays(recent[i - 1], recent[i]) === 1 ? run + 1 : 1; longest = Math.max(longest, run); }
     if (longest >= 3) add('warn', `${longest} climbing days in a row`, 'Take a full rest day before anything hard. Most finger training studies left at least a day between sessions.', null, { icon: 'moon', topic: 'deload' });
     const rpes = past.filter(s => s.rpe).slice(0, 3).map(s => s.rpe);
-    if (rpes.length === 3 && rpes.every(r => r >= 9)) add('warn', 'Three very hard sessions in a row', 'Make the next one easier, or push the plan back a few days. How hard sessions feel is a useful guide to load.', plan && { act: 'shift', label: 'Adjust plan' }, { icon: 'moon', topic: 'deload' });
+    if (rpes.length === 3 && rpes.every(r => r >= 9)) add('warn', 'Three very hard sessions in a row', 'Make the next one easier, or push the plan back a few days. How hard sessions feel is a useful guide to load.', plan && { act: 'shift', label: 'Shift sessions' }, { icon: 'moon', topic: 'deload' });
 
     for (const type of ['boulder', 'sport', 'trad']) {
       const ss = past.filter(s => s.type === type && diffDays(s.date, now) <= 42), climbs = ss.flatMap(s => s.climbs.filter(counted));
@@ -81,8 +81,8 @@ export function insights(state, now) {
     const type = inp.type, types = logTypesOf(inp, type), best = Math.max(-1, ...state.sessions.filter(s => types.includes(s.type) && !s.demo).flatMap(s => s.climbs.filter(isSend).map(c => gradeIndex(type, c.grade))));
     const ahead = best > gradeIndex(type, inp.current), v = assess(inp);
     if (ahead) add('good', `You have sent ${gradeAt(type, best)}, past the ${inp.current} this plan started from`, 'Update the plan so upcoming sessions use your new level.', { act: 'edit-plan', label: 'Update plan' }, { icon: 'trophy' });
-    else if (v.level === 'far') add('info', `Aim for ${v.milestone} on the way to ${inp.goal}`, v.text, null, { icon: 'flag', sub: `${inp.current} now, ${v.milestone} next`, topic: 'new-grade' });
-    else if (v.level === 'next') add('info', `${inp.goal} is your next step up`, v.text, null, { icon: 'flag', sub: `${inp.current} now, ${inp.goal} next`, topic: 'new-grade' });
+    else if (v.level === 'far') add('info', `Aim for ${v.milestone} on the way to ${inp.goal}`, v.text, null, { icon: 'target', sub: `${inp.current} now, ${v.milestone} next`, topic: 'new-grade' });
+    else if (v.level === 'next') add('info', `${inp.goal} is your next step up`, v.text, null, { icon: 'target', sub: `${inp.current} now, ${inp.goal} next`, topic: 'new-grade' });
     const base = goalBase(state.sessions, inp), wide = base.filter(r => r.have < r.need).at(-1);
     if (wide && past.length) add('info', `Widen your base at ${wide.grade}`, `You have ${wide.have} sends logged at ${wide.grade}. Many coaches like a wider base below a goal. ${wide.need} is a rough target, not a tested one.`, null, { icon: 'stack', sub: `${wide.have} of ${wide.need} sends`, bars: base, note: 'Your sends below the goal, next to a rough target for each grade.', topic: 'new-grade' });
     }

@@ -17,6 +17,8 @@ Every release, newest first. The version matches the git tag.
 - Compare two tries side by side from the first move, or your try with a clip from Photos.
 - Beta card: number the holds on a picture, with a hand or foot and a note for each move. The note box is above the picture, and a dot marks holds that have one. Beta cards are part of backups. Press and hold for a magnifier that helps you place a hold exactly.
 - Pinch to zoom and drag to look around, on every video and on the beta card.
+- Add a video straight from the Videos page, to a new climb or one already in your log.
+- New app icon. Library search puts matching titles first. Every timer is visible at once, and the warm-up exercises fold by part.
 - Picture sheet: twelve stills from a clip on one page.
 - After five reviewed falls, the Coach tells you if one reason keeps coming back.
 - Eight sample climbers with different goals, levels and injuries, to see how the plan and the Coach change. Your own plan and sessions are kept.

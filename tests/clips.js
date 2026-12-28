@@ -4,7 +4,7 @@ globalThis.structuredClone ??= o => JSON.parse(JSON.stringify(o));
 const S = await import('../js/store.js');
 const C = await import('../js/coach.js');
 const R = await import('../js/rules.js');
-const { split } = await import('../js/text.js');
+const { split, findTopics } = await import('../js/text.js');
 const { APP } = await import('../js/name.js');
 const { TOPICS } = await import('../js/library.js');
 const V = await import('../js/clips.js');
@@ -89,6 +89,11 @@ const by = id => all.find(([x]) => x.id === id)[1].plan;
 ok(by('hold').input.load.hold && by('elbow').input.load.omit.length && !by('elbow').input.load.hold && by('hybrid').input.early, 'injury, hold and two dates');
 ok(R.refit(by('halfway'), { ...by('halfway').input, days: [2, 4] }, '2026-12-27').demo, 'an adjusted sample stays a sample');
 ok(['done', 'missed', 'planned'].every(k => by('halfway').items.some(i => i.status === k)), 'a plan under way');
+
+// Search: the topic named after the word comes first, and nothing is lost by sorting
+const heel = findTopics(TOPICS, 'heel');
+ok(heel[0].t === 'Heel hooks' && heel.length === TOPICS.filter(t => `${t.t} ${t.k} ${t.cat} ${t.b.join(' ')}`.toLowerCase().includes('heel')).length, 'search puts titles first');
+same([findTopics(TOPICS, ' ').length, findTopics(TOPICS, 'zzqx').length], [0, 0], 'empty search and no match');
 
 // Text pieces use only the source words
 same(split('Common mistake: copying others. They rest more.'), ['Common mistake', 'Copying others. They rest more.'], 'label');

@@ -42,8 +42,9 @@ const none = (title, text) => `<section class="empty"><h2>${title}</h2><p>${text
 
 export function clipsView() {
   const l = allClips().sort(newest);
-  if (!l.length) return `${none('Film a try, then learn from it', 'When you log a climb, tap the camera to add a clip of up to 60 seconds. It stays on this phone.')}<a class="btn primary" href="#log">Log a climb</a>${ideas()}`;
-  return `<div class="clips">${l.map(({ s, c, v }) => `<a class="clipcard" href="#clip/${H.esc(v.id)}">${still(v)}<span><b>${H.esc(c.grade)}${c.name ? ` ${H.esc(c.name)}` : ''}</b><small>${v.result ? `${RESULTS[v.result]}, ` : ''}${H.relative(s.date)}</small></span></a>`).join('')}</div>${falls()}${ideas()}`;
+  const add = '<label class="btn primary">Add a video<input type="file" accept="video/*" data-file="clip" class="vh"></label>';
+  if (!l.length) return `<p class="muted">Film a try, then learn from it. Clips can be up to 60 seconds and stay on this phone.</p>${add}${ideas()}`;
+  return `${add}<div class="clips">${l.map(({ s, c, v }) => `<a class="clipcard" href="#clip/${H.esc(v.id)}">${still(v)}<span><b>${H.esc(c.grade)}${c.name ? ` ${H.esc(c.name)}` : ''}</b><small>${v.result ? `${RESULTS[v.result]}, ` : ''}${H.relative(s.date)}</small></span></a>`).join('')}</div>${falls()}${ideas()}`;
 }
 const ideas = () => `<section><h2>What you can do with a clip</h2><div class="list">${[['Review a try', 'Mark how it ended and one thing to try next.'], ['Compare tries', 'Play two clips side by side from the first move.'], ['Make a beta card', 'Tap the holds on a picture and note each move.'], ['Save a picture sheet', 'Twelve stills on one page, to keep or to send to a coach.']].map(([a, b]) => `<div class="insight"><b>${a}</b><p>${b}</p></div>`).join('')}</div><p class="fine foot">These are coaching ideas. We found no study showing that they make you climb harder.</p></section>`;
 const falls = () => {
