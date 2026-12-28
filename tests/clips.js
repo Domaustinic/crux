@@ -56,6 +56,24 @@ same([V.at({ first: 2, dur: 10 }, 3), V.at({ first: 2, dur: 10 }, 99), V.at({ fi
 same([V.stamp(0), V.stamp(4.26), V.stamp(59.97), V.stamp(75.5)], ['0:00.0', '0:04.3', '1:00.0', '1:15.5'], 'time text');
 same(V.shots(2, 10, 5), [2, 4, 6, 8, 10], 'pictures spread evenly');
 
+// Zoom keeps the point under the finger and never shows past the edge
+const Z = await import('../js/zoom.js');
+same(Z.about({ k: 1, x: 0, y: 0 }, 2, 100, 50, 200, 100), { k: 2, x: -100, y: -50 }, 'zoom about a point');
+same(Z.about({ k: 2, x: -100, y: -50 }, .2, 100, 50, 200, 100), { k: 1, x: 0, y: 0 }, 'zoom out stops at the whole picture');
+same(Z.about({ k: 1, x: 0, y: 0 }, 99, 0, 0, 200, 100).k, Z.MAX, 'zoom limit');
+same(Z.fit({ k: 2, x: 50, y: -500 }, 200, 100), { k: 2, x: 0, y: -100 }, 'edges');
+same(Z.middle({ k: 2, x: -200, y: 0 }, 200, 100), [.75, .25], 'middle of the view');
+
+// Climbs still to send
+const tried = (name, status, date, more = {}) => ses([climb([], { id: name + date, name, status, attempts: 3, ...more })], { id: `t${name}${date}`, date });
+const undone = l => C.unfinished(l, '2026-01-20').map(x => [x.name, x.tries]);
+same(undone([tried('A', 'project', '2026-01-02'), tried('a ', 'project', '2026-01-09'), tried('B', 'project', '2026-01-05')]), [['a', 6], ['B', 3]], 'same climb counted once, newest first');
+same(undone([tried('A', 'project', '2026-01-02'), tried('A', 'redpoint', '2026-01-09')]), [], 'gone once sent');
+same(undone([tried('A', 'project', '2025-01-02'), tried('', 'project', '2026-01-09'), tried('C', 'project', '2026-01-09', { review: true })]), [], 'old, unnamed and unclear climbs are left out');
+const stuck = [tried('A', 'project', '2026-01-09')], about = p => C.insights({ sessions: stuck, plan: p }, '2026-01-20').some(i => i.climbs);
+ok(about(null), 'still to send is listed');
+for (const i of C.insights({ sessions: [...falls, ...stuck], plan: null }, '2026-01-20')) ok(i.icon && i.sub && (!i.topic || TOPICS.some(t => t.id === i.topic)), `parts of ${i.title}`);
+
 // Text pieces use only the source words
 same(split('Common mistake: copying others. They rest more.'), ['Common mistake', 'Copying others. They rest more.'], 'label');
 same(split('Go up to 5.10 first. Then stop.'), ['Go up to 5.10 first.', 'Then stop.'], 'grades do not end a sentence');

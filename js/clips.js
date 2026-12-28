@@ -3,6 +3,7 @@
 import { state, save, uid, RESULTS, WHY, LIMBS } from './store.js';
 import { fallStats } from './coach.js';
 import * as photos from './photos.js';
+import * as zoom from './zoom.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -30,7 +31,8 @@ export const setup = helpers => { H = helpers; };
 const $ = q => document.querySelector(q);
 const FRAME = 1 / 30, SPEEDS = [[1, '1×'], [.5, '½×'], [.25, '¼×']];
 const still = v => (v?.still ? `<img data-photo="${H.esc(v.still)}" alt="">` : '');
-const stage = (i, v) => `<div class="stage" data-stage="${i}" data-act="zoom">${still(v)}</div>`;
+const stage = (i, v) => `<div class="stage" data-stage="${i}" data-zoom="${i}" data-act="zoom">${still(v)}</div>`;
+const zoomHint = '<p class="fine center">Pinch or tap to zoom, then drag to look around.</p>';
 const speeds = () => `<div class="seg small" role="group" aria-label="Speed">${SPEEDS.map(([v, t]) => `<button type="button" data-act="speed" data-v="${v}" aria-pressed="${v === (S?.rate ?? 1)}">${t}</button>`).join('')}</div>`;
 const controls = () => `<div class="transport"><button type="button" class="iconbtn" data-act="step" data-v="-1" aria-label="Back one picture">${H.icon('back')}</button><button type="button" class="iconbtn play" data-act="play" aria-label="Play">${H.icon('play')}</button><button type="button" class="iconbtn" data-act="step" data-v="1" aria-label="Forward one picture">${H.icon('next')}</button><output id="now">0:00.0</output>${speeds()}</div>`;
 const scrub = label => `<input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="${label}">`;
@@ -55,8 +57,8 @@ export function clipView(id) {
   const x = findClip(id);
   if (!x) return none('Clip not found', 'It may have been deleted.');
   const { s, c, v } = x, more = others(state.sessions, id).length;
-  const tile = (act, ic, t, sub, href) => `<${href ? `a href="${href}"` : 'button type="button"'} class="tile wide" ${act ? `data-act="${act}" data-id="${H.esc(id)}"` : ''}>${H.icon(ic)}<span><b>${t}</b><small>${sub}</small></span></${href ? 'a' : 'button'}>`;
-  return `<div class="cols"><div>${stage(0, v)}${scrub('Place in the clip')}${controls()}
+  const tile = (act, ic, t, sub, href) => `<${href ? `a href="${href}"` : 'button type="button"'} class="tile wide" ${act ? `data-act="${act}" data-id="${H.esc(id)}"` : ''}>${H.chip(ic)}<span><b>${t}</b><small>${sub}</small></span></${href ? 'a' : 'button'}>`;
+  return `<div class="cols"><div>${stage(0, v)}${scrub('Place in the clip')}${controls()}${zoomHint}
   <div class="tiles two"><button type="button" class="mark" data-act="mark" data-k="first">${markText('first', v)}</button><button type="button" class="mark" data-act="mark" data-k="end">${markText('end', v)}</button></div></div>
   <div><section><h2>How did it end?</h2><div class="pick three">${picks('result', RESULTS, v.result)}</div></section>
   <div id="review" class="stack">${reviewHTML(v)}</div>
@@ -77,7 +79,7 @@ export function compareView(a, b) {
   const pair = guest ? [x, null] : [x, y].sort((p, q) => newest(q, p));
   S0 = pair;
   return `<div class="pair">${pair.map((p, i) => `<div>${stage(i, p?.v)}<button type="button" class="link" data-act="swap" data-id="${H.esc(a)}"><b>${caption(p)}</b><small>${p ? H.relative(p.s.date) : 'From Photos'}</small></button></div>`).join('')}</div>
-  ${scrub('Time since the first move')}${controls()}
+  ${scrub('Time since the first move')}${controls()}${zoomHint}
   <details class="card fold" ${pair.every(p => p && p.v.first === undefined) || guest ? 'open' : ''}><summary><span>Line up the first move</span>${H.icon('next')}</summary><p>Slide each clip to the moment you leave the ground.</p>${pair.map((p, i) => `<label class="field"><span>${i ? 'Right' : 'Left'} clip <output id="first${i}">0:00.0</output></span><input type="range" data-first="${i}" min="0" max="1" step="0.01" value="0"></label>`).join('')}</details>
   ${pair[1] ? `<label class="field"><span>What changed?</span><input data-clip="diff" data-id="${H.esc(pair[1].v.id)}" maxlength="200" value="${H.esc(pair[1].v.diff || '')}" placeholder="For example, right foot up before reaching" autocomplete="off"></label>` : '<p class="fine">The clip from Photos is not kept after you leave.</p>'}
   <button type="button" class="btn" data-act="swap" data-id="${H.esc(a)}">Choose another clip</button>`;
@@ -100,8 +102,9 @@ export function betaView(id) {
   }
   const pt = h => `${(h.x * 100).toFixed(2)},${(h.y * 100).toFixed(2)}`;
   return `<div class="who">${line}</div><div class="cols"><div>
-  <p class="muted">${b.holds.length ? 'Tap the next hold. Drag a number to move it.' : 'Tap where each hand or foot goes, in order.'}</p><div class="pick four">${picks('limb', LIMBS, limb)}</div>
-  <div class="betapic" data-act="beta-add" data-id="${H.esc(id)}"><img data-photo="${H.esc(b.photo)}" alt="Your picture of the climb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${b.holds.map(pt).join(' ')}"/></svg>${b.holds.map((h, i) => `<button type="button" class="dotmark ${h.limb}${i === chosen ? ' on' : ''}" data-hold="${i}" style="left:${h.x * 100}%;top:${h.y * 100}%" aria-label="Move ${i + 1}, ${LIMBS[h.limb].toLowerCase()}. Drag or use the arrow keys to move it">${i + 1}</button>`).join('')}</div></div>
+  <p class="muted">${b.holds.length ? 'Tap the next hold. Drag a number to move it.' : 'Tap where each hand or foot goes, in order.'} Press and hold for a magnifier.</p><div class="pick four">${picks('limb', LIMBS, limb)}</div>
+  <div class="betapic" data-zoom="beta" data-act="beta-add" data-id="${H.esc(id)}"><div class="zoomer"><img data-photo="${H.esc(b.photo)}" alt="Your picture of the climb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${b.holds.map(pt).join(' ')}"/></svg>${b.holds.map((h, i) => `<button type="button" class="dotmark ${h.limb}${i === chosen ? ' on' : ''}" data-hold="${i}" style="left:${h.x * 100}%;top:${h.y * 100}%" aria-label="Move ${i + 1}, ${LIMBS[h.limb].toLowerCase()}. Drag or use the arrow keys to move it">${i + 1}</button>`).join('')}</div><canvas class="loupe" width="360" height="360" hidden></canvas></div>
+  <div class="zoombar"><button type="button" class="btn small" data-act="zoom-by" data-v="0.5" aria-label="Zoom out">−</button><span class="fine">Pinch to zoom, drag to move</span><button type="button" class="btn small" data-act="zoom-by" data-v="2" aria-label="Zoom in">+</button></div></div>
   <div>${b.holds.length ? `<ol class="list moves">${b.holds.map((h, i) => `<li class="row${i === chosen ? ' on' : ''}"><i class="num ${h.limb}">${i + 1}</i><span class="grow"><select data-move="${i}" aria-label="Move ${i + 1} uses">${Object.entries(LIMBS).map(([k, t]) => `<option value="${k}" ${k === h.limb ? 'selected' : ''}>${t}</option>`).join('')}</select><input data-note="${i}" maxlength="80" value="${H.esc(h.note)}" placeholder="Side pull, foot up first" aria-label="Note for move ${i + 1}" autocomplete="off"></span><button type="button" class="iconbtn" data-act="beta-del" data-id="${H.esc(id)}" data-v="${i}" aria-label="Remove move ${i + 1}">${H.icon('close')}</button></li>`).join('')}</ol>` : ''}
   <div class="btns"><button type="button" class="btn" data-act="beta-mid" data-id="${H.esc(id)}">Add a move</button><button type="button" class="btn" data-act="beta-new" data-id="${H.esc(id)}">Change picture</button></div></div></div>`;
 }
@@ -125,6 +128,7 @@ export const useBetaPhoto = setPicture;
 /* ---------- Playing ---------- */
 // Called after every render. The same page keeps its video, so a redraw never loses your place.
 export function mount() {
+  zoom.mount();
   const boxes = [...document.querySelectorAll('[data-stage]')], key = boxes.length ? location.hash : null;
   if (!key) return close();
   if (S?.key !== key) {
@@ -241,7 +245,12 @@ export const actions = {
   step: el => { if (!S) return; pause(); moveTo(S.t + el.dataset.v * FRAME); },
   speed: el => { if (!S) return; S.rate = +el.dataset.v; for (const { video } of S.sides) if (video) video.playbackRate = S.rate; press(el, true); },
   // Tap a clip to look closer at that spot, tap again to go back.
-  zoom: (el, e) => { const r = el.getBoundingClientRect(), on = el.classList.toggle('near'); if (on) el.style.setProperty('--at', `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); },
+  zoom: (el, e) => { const r = el.getBoundingClientRect(); zoom.zoomAt(el, zoom.viewOf(el).k > 1 ? 1 : 2.4, e.clientX - r.left, e.clientY - r.top); },
+  // Zooms to the chosen hold, or to the middle of what you see.
+  'zoom-by': el => {
+    const box = $('.betapic'), v = zoom.viewOf(box), h = climbById(box.dataset.id).c.beta.holds[chosen], k = v.k * el.dataset.v;
+    zoom.centreOn(box, k, ...(h && k > 1 ? [h.x, h.y] : zoom.middle(v, box.clientWidth, box.clientHeight)));
+  },
   mark: el => {
     const v = clipOf(el), k = el.dataset.k;
     if (!v || !S?.sides[0].ready) return;
@@ -271,7 +280,7 @@ export const actions = {
     const { c } = findClip(el.dataset.id), v = S?.sides[0].video;
     if (!c.beta && S?.sides[0].ready && v.readyState >= 2) {
       pause();
-      try { const id = uid(); await photos.putPhoto({ id, ...(await photos.jpeg(v, v.videoWidth, v.videoHeight)) }); c.beta = { photo: id, holds: [] }; chosen = -1; store(); } catch { /* the next screen offers other pictures */ }
+      try { const id = uid(); await photos.putPhoto({ id, ...(await photos.jpeg(v, v.videoWidth, v.videoHeight, 2200)) }); c.beta = { photo: id, holds: [] }; chosen = -1; store(); } catch { /* the next screen offers other pictures */ }
     }
     H.go(`beta/${c.id}`);
   },
@@ -283,10 +292,10 @@ export const actions = {
   'beta-pic': el => setPicture(el.dataset.id, el.dataset.v),
   'beta-add': (el, e) => {
     if (e.target.closest('[data-hold]')) return;
-    const r = el.getBoundingClientRect();
+    const r = $('.zoomer').getBoundingClientRect();
     addHold(el.dataset.id, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
   },
-  'beta-mid': el => { addHold(el.dataset.id, .5, .5); $(`[data-hold="${chosen}"]`)?.focus(); H.toast('Added in the middle. Drag it into place.'); },
+  'beta-mid': el => { const box = $('.betapic'); addHold(el.dataset.id, ...zoom.middle(zoom.viewOf(box), box.clientWidth, box.clientHeight)); $(`[data-hold="${chosen}"]`)?.focus(); H.toast('Added in the middle. Drag it into place.'); },
   'beta-del': el => { const { beta } = climbById(el.dataset.id).c, i = +el.dataset.v, [h] = beta.holds.splice(i, 1); chosen = -1; H.commit(); H.toast('Move removed', () => { beta.holds.splice(i, 0, h); H.commit(); }); },
   'beta-new': el => { const { c } = climbById(el.dataset.id), old = c.beta; delete c.beta; H.commit(); H.toast('Pick a new picture', () => { c.beta = old; H.commit(); }); },
 };
@@ -308,12 +317,54 @@ if (globalThis.addEventListener && globalThis.document?.querySelector) {
     else if (d.move !== undefined) { climbById(location.hash.split('/')[1]).c.beta.holds[d.move].limb = t.value; H.commit(); }
     else if (d.guest !== undefined && t.files[0]) { guestBlob = t.files[0]; const a = location.hash.split('/')[1], to = `compare/${a}/photos`; H.closeSheet(); if (location.hash === `#${to}`) { close(); H.render(); } else H.go(to); }
   });
-  // Drag a numbered hold. The picture itself still scrolls.
-  let drag = null;
-  const place = (el, x, y) => { const h = climbById(location.hash.split('/')[1]).c.beta.holds[el.dataset.hold]; h.x = clamp(x, 0, 1); h.y = clamp(y, 0, 1); el.style.left = `${h.x * 100}%`; el.style.top = `${h.y * 100}%`; const l = $('.betapic polyline').points.getItem(+el.dataset.hold); l.x = h.x * 100; l.y = h.y * 100; return h; };
-  document.addEventListener('pointerdown', e => { const el = e.target.closest?.('[data-hold]'); if (!el) return; drag = el; el.setPointerCapture(e.pointerId); chosen = +el.dataset.hold; document.querySelectorAll('.betapic .on, .moves .on').forEach(x => x.classList.remove('on')); el.classList.add('on'); document.querySelectorAll('.moves .row')[chosen]?.classList.add('on'); });
-  document.addEventListener('pointermove', e => { if (!drag) return; const r = drag.parentElement.getBoundingClientRect(); place(drag, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
-  for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, () => { if (drag) { drag = null; store(); } });
+  // Drag a numbered hold, or press and hold the picture to place one. A magnifier shows what the finger covers.
+  let drag = null, press0 = null;
+  const beta = () => climbById(location.hash.split('/')[1]).c.beta;
+  const place = (el, x, y) => { const h = beta().holds[el.dataset.hold]; h.x = clamp(x, 0, 1); h.y = clamp(y, 0, 1); el.style.left = `${h.x * 100}%`; el.style.top = `${h.y * 100}%`; const l = $('.betapic polyline').points.getItem(+el.dataset.hold); l.x = h.x * 100; l.y = h.y * 100; return h; };
+  const spot = e => { const r = $('.zoomer').getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const loupe = (e, x, y) => {
+    const box = $('.betapic'), c = $('.loupe'), img = $('.zoomer img'), r = box.getBoundingClientRect(), g = c.getContext('2d'), n = img.naturalWidth, side = (c.clientWidth || 120) / (2.5 * zoom.viewOf(box).k) * (n / img.clientWidth);
+    if (!n) return;
+    c.hidden = false; c.classList.toggle('right', e.clientX - r.left < r.width / 2);
+    g.fillStyle = '#000'; g.fillRect(0, 0, 360, 360);
+    g.drawImage(img, x * n - side / 2, y * img.naturalHeight - side / 2, side, side, 0, 0, 360, 360);
+    for (const [w, color] of [[9, '#171816'], [4, '#f0c53a']]) { g.lineWidth = w; g.strokeStyle = color; g.beginPath(); g.moveTo(180, 130); g.lineTo(180, 230); g.moveTo(130, 180); g.lineTo(230, 180); g.stroke(); }
+  };
+  const letGo = () => { clearTimeout(press0?.timer); press0 = drag = null; zoom.freeze(false); const c = $('.loupe'); if (c) c.hidden = true; };
+  document.addEventListener('pointerdown', e => {
+    // A second finger means zoom, so the hold goes back to where it was.
+    if (zoom.fingers() > 1) { if (drag) place(drag.el, ...drag.from); return letGo(); }
+    if (!e.isPrimary || e.button) return;
+    const el = e.target.closest?.('[data-hold]'), box = e.target.closest?.('.betapic');
+    if (el) {
+      const h = beta().holds[el.dataset.hold], [x, y] = spot(e);
+      drag = { el, from: [h.x, h.y], dx: h.x - x, dy: h.y - y, x: e.clientX, y: e.clientY }; zoom.freeze(true);
+      el.setPointerCapture(e.pointerId); chosen = +el.dataset.hold;
+      document.querySelectorAll('.betapic .on, .moves .on').forEach(x => x.classList.remove('on')); el.classList.add('on'); document.querySelectorAll('.moves .row')[chosen]?.classList.add('on');
+    } else if (box) {
+      const me = press0 = { x: e.clientX, y: e.clientY, last: e, id: box.dataset.id };
+      me.timer = setTimeout(() => { if (press0 !== me) return; me.on = true; zoom.freeze(true); loupe(me.last, ...spot(me.last)); }, 350);
+    }
+  });
+  document.addEventListener('pointermove', e => {
+    if (!e.isPrimary) return;
+    if (drag) {
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+      drag.moved = true;
+      const [x, y] = spot(e), h = place(drag.el, x + drag.dx, y + drag.dy); loupe(e, h.x, h.y);
+    } else if (press0) {
+      press0.last = e;
+      if (press0.on) loupe(e, ...spot(e)); else if (Math.hypot(e.clientX - press0.x, e.clientY - press0.y) > 8) letGo();
+    }
+  });
+  document.addEventListener('pointerup', e => {
+    if (!e.isPrimary) return;
+    const d = drag, p = press0; letGo();
+    if (d?.moved) store();
+    if (p?.on) { zoom.swallow(); addHold(p.id, ...spot(e)); }
+  });
+  document.addEventListener('pointercancel', () => { if (drag) place(drag.el, ...drag.from); letGo(); });
+  document.addEventListener('contextmenu', e => { if (e.target.closest?.('.betapic')) e.preventDefault(); });
   document.addEventListener('keydown', e => {
     const el = e.target.closest?.('[data-hold]'), d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!el || !d) return;

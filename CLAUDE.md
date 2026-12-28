@@ -30,6 +30,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 | `js/profile.js`, `js/injuries.js`, `js/warmup.js`, `js/library.js` | Researched content |
 | `js/import.js` | Mountain Project CSV: reading, grade matching, duplicates (tests in `tests/import.js`) |
 | `js/coach.js` | Insights from the log (`fallStats` counts reviewed falls), copyable AI prompt |
+| `js/zoom.js` | Pinch zoom and drag for anything marked `data-zoom` |
 | `js/clips.js` | Video tools: review, compare, beta card, picture sheet. Its actions are added to `A` |
 | `js/text.js`, `js/name.js` | Splits a text into title and rest; the visible app name |
 | `js/grades.js`, `js/dates.js`, `js/charts.js`, `js/timer.js`, `js/photos.js`, `js/theme.js` | Small helpers |
@@ -44,6 +45,8 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 - **Imported climbs** carry `src` (used to skip duplicates), and their sessions share a `batch` (used to undo). A climb with `review: true` never counts: use `isSend` or `counted` from `grades.js`.
 - **Name:** only what people see is "Edge" (`APP` in `name.js`, `index.html`, manifest). Storage keys, the backup marker `app: 'crux'`, databases and the address stay "crux", or saved data is lost.
 - **Layers:** `layer(key, icon, title, sub, html)` makes a tile that opens a sheet. `chunks([...])` splits long text. Never shorten advice to fit: move it a layer down. Warnings (`stop`, `leave`, holds) stay visible.
+- **Icons:** `chip(name)` draws an icon on its color from `HUE`. One icon keeps one color everywhere, and its name is always next to it. `PHASE_ICON` holds the plan phases.
+- **From your log:** `insights()` returns `tone`, `title`, `text`, `sub`, `icon`, and optional `act`, `bars`, `climbs`, `topic`. `logTile` puts the first one on the Coach and the rest in its sheet.
 - **Start:** `#start` and `#start/N` ask the questions in `START`, and `#setup` is Edit plan. `profile.adult` is the 18+ switch; a birth date wins over it. Sample data sets `plan.demo`.
 - **Clips:** `clips.js` keeps the video element across renders (`mount`). Review fields live on the clip (`first`, `end`, `result`, `why`, `next`, `diff`), the beta card on the climb (`beta`). A clip chosen from Photos to compare is never saved.
 - **Session types** are in `TYPES` (`boulder`, `sport`, `trad`). Trad uses the sport grades. Rope climbs have `pitches` (1 to 100). Onsight and flash both count as first try (`firstTry`).

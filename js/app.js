@@ -40,7 +40,7 @@ const PATHS = {
   stack: '<rect x="4" y="15" width="16" height="5" rx="1"/><rect x="6" y="9.5" width="12" height="5" rx="1"/><rect x="8" y="4" width="8" height="5" rx="1"/>', bell: '<path d="M8 12h8M5 7v10M8 5v14M16 5v14M19 7v10M2.5 10v4M21.5 10v4"/>',
   shoe: '<path d="M4 6v11c0 1 .7 2 2 2h13c1.3 0 2-.8 2-2 0-2-2-3.2-5-4l-5-6-3 2z"/><path d="M4 15.5h17"/>', flame: '<path d="M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 1.500 2C10.500 8.500 10.500 6 12 3z"/>',
   bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', loop: '<path d="M5 11a7 7 0 0 1 12-4l2 2M19 13a7 7 0 0 1-12 4l-2-2M19 4.500V9h-4.500M5 19.500V15h4.500"/>', gauge: '<path d="M4 18a8.500 8.500 0 1 1 16 0M12 15l4-5"/><circle cx="12" cy="15" r="1"/>',
-  move: '<path d="M5 19c0-8 14-4 14-13M15 8l4-3 2 4"/><circle cx="5" cy="19" r="1.500"/>', hold: '<path d="M4 14c0-6 5-9 9-8s8 4 7 8-6 5-9 5-7-1-7-5z"/><circle cx="12" cy="12" r="1.500"/>', wall: '<path d="M6 21L10 3h9v18z"/><path d="M10 9h9M8.500 15H19"/>',
+  move: '<path d="M5 19c0-8 14-4 14-13M15 8l4-3 2 4"/><circle cx="5" cy="19" r="1.500"/>', hold: '<path d="M4 14c0-6 5-9 9-8s8 4 7 8-6 5-9 5-7-1-7-5z"/><circle cx="12" cy="12" r="1.500"/>', wall: '<path d="M3.500 21h17M6 21L9.500 3H19v18"/><circle cx="12.500" cy="7" r="1.300"/><circle cx="16" cy="10.500" r="1.300"/><circle cx="11.500" cy="13" r="1.300"/><circle cx="15.500" cy="16.500" r="1.300"/>', trophy: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 15v4M8 20h8"/>',
   flag: '<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>', head: '<path d="M9 21v-3H6v-4l-2-1 2-4c0-4 3-6 7-6s7 3 7 7c0 3-2 4-2 6v5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/>',
   pause: '<path d="M9 6v12M15 6v12"/>', compare: '<rect x="3" y="5" width="8" height="14" rx="1.500"/><rect x="13" y="5" width="8" height="14" rx="1.500"/>', beta: '<path d="M7 19l3-6 5-2 2-6" stroke-dasharray="1 3"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="5" r="2"/><circle cx="12" cy="12" r="2"/>', grid: '<path d="M4 5h16v14H4zM4 12h16M9.300 5v14M14.700 5v14"/>',
   rope: '<path d="M8 3v11a4 4 0 0 0 8 0V9"/><circle cx="16" cy="6" r="3"/>', cam: '<path d="M12 21v-9M5 10a7 5 0 0 1 14 0c0 2-3 3-7 2-4 1-7 0-7-2z"/>', book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.2"/>', bars: '<path d="M4 20h16M7 20v-6M12 20V9M17 20V4"/>',
@@ -49,7 +49,11 @@ const PATHS = {
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
 // One icon for each kind of training, always shown with its name.
 const KIND_ICON = { limit: 'peak', project: 'peak', fingers: 'finger', easyfingers: 'finger', power: 'bolt', pe: 'flame', endurance: 'loop', test: 'gauge', volume: 'stack', technique: 'shoe', strength: 'bell', recovery: 'moon', hold: 'pause' };
-const kindIcon = (i, cls = '') => `<span class="kind ${cls}">${icon(KIND_ICON[i.kind] || 'peak')}</span>`;
+// One color for each icon, so the same thing looks the same on every screen. The name is always next to it.
+const HUE = { peak: 'violet', head: 'violet', finger: 'orange', hold: 'orange', beta: 'orange', timer: 'orange', bolt: 'yellow', compass: 'yellow', log: 'yellow', star: 'yellow', warn: 'yellow', flame: 'red', flag: 'red', loop: 'teal', move: 'teal', coach: 'teal', compare: 'teal', stack: 'green', wall: 'green', bars: 'green', grid: 'green', shoe: 'blue', camera: 'blue', plan: 'blue', stats: 'blue', bell: 'pink', user: 'pink', rope: 'pink', trophy: 'cyan', moon: 'indigo', book: 'indigo' };
+const chip = (ic, cls = '') => `<span class="kind h-${HUE[ic] || 'slate'} ${cls}">${icon(ic)}</span>`;
+const kindIcon = (i, cls = '') => chip(KIND_ICON[i.kind] || 'peak', cls);
+const PHASE_ICON = { base: 'stack', strength: 'bell', power: 'bolt', pe: 'flame', perform: 'peak', taper: 'trophy' };
 const tape = (g, cls = '') => `<span class="tape ${cls}"${hue(g)}>${esc(g)}</span>`;
 const seg = (act, opts, val, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`;
 const field = (label, html, hint = '') => `<label class="field"><span>${label}</span>${html}${hint ? `<small>${hint}</small>` : ''}</label>`;
@@ -83,13 +87,13 @@ const chunk = (text, title) => { const [a, b] = title ? [title, text] : split(te
 const chunks = l => `<div class="list">${l.map(x => chunk(x)).join('')}</div>`;
 // A tile opens its layer in a sheet. The text waits here until it is asked for.
 const layers = new Map();
-const layer = (key, ic, title, sub, html, cls = '') => { layers.set(key, [title, html]); return `<button type="button" class="tile wide ${cls}" data-act="layer" data-v="${key}">${icon(ic)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`; };
-const tileLink = (href, ic, title, sub) => `<a class="tile wide" href="${href}">${icon(ic)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></a>`;
-const tileAct = (act, id, ic, title, sub) => `<button type="button" class="tile wide" data-act="${act}" data-id="${id}">${icon(ic)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+const layer = (key, ic, title, sub, html, cls = '') => { layers.set(key, [title, html]); return `<button type="button" class="tile wide ${cls}" data-act="layer" data-v="${key}">${chip(ic)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`; };
+const tileLink = (href, ic, title, sub) => `<a class="tile wide" href="${href}">${chip(ic)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></a>`;
+const tileAct = (act, id, ic, title, sub) => `<button type="button" class="tile wide" data-act="${act}" data-id="${id}">${chip(ic)}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
 const tiles = l => (l.filter(Boolean).length ? `<div class="tiles two">${l.filter(Boolean).join('')}</div>` : '');
 
 const newDraft = () => ({ attempts: 1, pitches: 1, wheel: false, name: '', notes: '', stars: null, photos: [], videos: [], open: false });
-const ui = { type: null, range: 'all', draft: newDraft(), start: null, allPlan: false, setup: null, question: '', prof: null, cat: CATEGORIES[0], level: '', q: '', full: false, pairs: {}, rest: 180 };
+const ui = { type: null, range: 'all', draft: newDraft(), start: null, folds: new Set(), setup: null, question: '', prof: null, cat: CATEGORIES[0], level: '', q: '', full: false, pairs: {}, rest: 180 };
 
 /* ---------- Plumbing ---------- */
 function commit(rerender = true) {
@@ -206,7 +210,7 @@ function gradesHTML(type, cur, goal, n) {
 }
 function vStart(step) {
   if (!step) {
-    const card = (act, ic, t, sub) => `<button type="button" class="choice" data-act="begin" data-v="${act}"><span class="kind">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${sub}</small></span>${icon('next')}</button>`;
+    const card = (act, ic, t, sub) => `<button type="button" class="choice" data-act="begin" data-v="${act}">${chip(ic)}<span class="grow"><b>${t}</b><small>${sub}</small></span>${icon('next')}</button>`;
     return `${head('What brings you here?', '', isNew() ? '#stats' : '#settings')}<div class="stack">
     ${card('plan', 'plan', 'Build a plan', 'A few quick questions, then your first week')}${card('log', 'log', 'Log climbs', 'Start a session now, no setup')}${card('look', 'compass', 'Explore the app', 'Look around with sample data')}</div>
     ${isAdult() ? '' : `<div class="list form">${toggle('I am 18 or over', 'data-act="adult"', !!ui.adult)}</div>`}
@@ -226,7 +230,7 @@ function vReady() {
   <p class="fine foot">Edit plan also has a weak spot to work on, a start time for each day and more.</p>`;
 }
 // Where things are, in one screen. It is also in Settings.
-const vGuide = () => `${head('Find your way', '', '#stats')}<div class="list">${[['stats', 'stats', 'Dashboard', 'Today, your week, your progress'], ['plan', 'plan', 'Plan', 'What to do on each day'], ['log', 'log', 'Log', 'Pick a grade, then tap how it went'], ['coach', 'coach', 'Coach', 'Advice, and what your log shows'], ['timer', 'timer', 'Timer', 'Rests, hangs and circuits'], ['videos', 'camera', 'Videos', 'Review and compare your tries']].map(([h, ic, t, x]) => `<a class="row" href="#${h}"><span class="kind">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${x}</small></span>${icon('next')}</a>`).join('')}</div>
+const vGuide = () => `${head('Find your way', '', '#stats')}<div class="list">${[['stats', 'stats', 'Dashboard', 'Today, your week, your progress'], ['plan', 'plan', 'Plan', 'What to do on each day'], ['log', 'log', 'Log', 'Pick a grade, then tap how it went'], ['coach', 'coach', 'Coach', 'Advice, and what your log shows'], ['timer', 'timer', 'Timer', 'Rests, hangs and circuits'], ['videos', 'camera', 'Videos', 'Review and compare your tries']].map(([h, ic, t, x]) => `<a class="row" href="#${h}">${chip(ic)}<span class="grow"><b>${t}</b><small>${x}</small></span>${icon('next')}</a>`).join('')}</div>
   ${state.sessions.some(x => x.demo) ? '<div class="note"><span>You are looking at sample data</span><button class="link" data-act="undemo">Remove it</button></div>' : ''}
   ${state.plan && !state.plan.demo ? '' : '<a class="btn primary" href="#start/1">Build my plan</a>'}`;
 
@@ -242,17 +246,17 @@ function thisWeek() {
   const cells = Array.from({ length: 7 }, (_, k) => {
     const d = addDays(from, k), did = logged.some(s => s.date === d) || items.some(i => i.date === d && i.status === 'done'), due = items.some(i => i.date === d && i.status === 'planned');
     const item = items.find(i => i.date === d && ['planned', 'done'].includes(i.status));
-    return `<li class="${did ? 'did' : due ? 'due' : ''}${d === now ? ' now' : ''}"><i>${did ? icon('check') : item ? icon(KIND_ICON[item.kind]) : ''}</i><span aria-hidden="true">${fmt(d, { weekday: 'narrow' })}</span><span class="vh">${fmt(d, { weekday: 'long' })}: ${did ? 'trained' : due ? 'planned' : 'rest'}</span></li>`;
+    return `<li class="${did ? 'did' : due ? 'due' : ''}${d === now ? ' now' : ''}"><i class="${item && !did ? `h-${HUE[KIND_ICON[item.kind]] || 'slate'}` : ''}">${did ? icon('check') : item ? icon(KIND_ICON[item.kind]) : ''}</i><span aria-hidden="true">${fmt(d, { weekday: 'narrow' })}</span><span class="vh">${fmt(d, { weekday: 'long' })}: ${did ? 'trained' : due ? 'planned' : 'rest'}</span></li>`;
   });
   const n = logged.length, climbs = logged.reduce((a, s) => a + s.climbs.length, 0), planned = items.filter(i => ['planned', 'done'].includes(i.status)).length;
   return `<section class="card week"><div class="cardhead"><h2>This week</h2><span class="fine">${planned ? `${items.filter(i => i.status === 'done').length} of ${planned} planned` : plural(n, 'session')}${climbs ? `, ${plural(climbs, 'climb')}` : ''}</span></div><ul>${cells.join('')}</ul></section>`;
 }
 // The one thing to do next, with its button.
 const nextCard = i => {
-  if (state.activeId) return `<section class="card next"><div class="hrow"><span class="kind on">${icon('log')}</span><div class="grow"><p class="fine">Now</p><h2>Session in progress</h2></div></div><a class="btn primary" href="#log">Keep logging</a></section>`;
+  if (state.activeId) return `<section class="card next"><div class="hrow">${chip('log')}<div class="grow"><p class="fine">Now</p><h2>Session in progress</h2></div></div><a class="btn primary" href="#log">Keep logging</a></section>`;
   if (!i) return state.plan ? '' : `<a class="note" href="#start/1"><span>No plan yet</span><b>Build one</b></a>`;
   const now = i.date === today();
-  return `<section class="card next"><a class="hrow" href="#item/${i.id}">${kindIcon(i, 'on')}<div class="grow"><p class="fine">${relative(i.date)}</p><h2>${esc(itemTitle(i))}</h2></div><span class="muted">${i.minutes} min</span></a>${now && i.kind !== 'hold' ? `<button class="btn primary" data-act="start-item" data-id="${i.id}">Start</button>` : `<div class="btns"><a class="btn" href="#item/${i.id}">See it</a><a class="btn" href="#log">Log a climb</a></div>`}</section>`;
+  return `<section class="card next"><a class="hrow" href="#item/${i.id}">${kindIcon(i)}<div class="grow"><p class="fine">${relative(i.date)}</p><h2>${esc(itemTitle(i))}</h2></div><span class="muted">${i.minutes} min</span></a>${now && i.kind !== 'hold' ? `<button class="btn primary" data-act="start-item" data-id="${i.id}">Start</button>` : `<div class="btns"><a class="btn" href="#item/${i.id}">See it</a><a class="btn" href="#log">Log a climb</a></div>`}</section>`;
 };
 function vStats() {
   if (isNew()) return vWelcome();
@@ -454,23 +458,28 @@ function vPlan() {
   const w0 = addDays(n.target, -6 - 7 * (p.weeks - 1)), wk = d => Math.floor(diffDays(w0, d) / 7), cur = Math.max(0, wk(now));
   const groups = {};
   for (const i of p.items) (groups[wk(i.date)] ??= []).push(i);
-  const keys = Object.keys(groups).map(Number).sort((a, b) => a - b), future = keys.filter(k => k >= cur), show = ui.allPlan ? keys : future.slice(0, 3);
+  const keys = Object.keys(groups).map(Number).sort((a, b) => a - b), open = keys.find(k => k >= cur);
   const phaseAt = k => p.phases.find(f => k >= f.from && k <= f.to), curPhase = phaseAt(cur);
   const done = p.items.filter(i => i.status === 'done').length;
+  const nameOf = k => (k === cur ? 'This week' : k === cur + 1 ? 'Next week' : k >= p.weeks ? 'After the goal date' : `Week ${k + 1}`), from = k => fmt([addDays(w0, k * 7), n.start].sort().at(-1), { month: 'short', day: 'numeric' });
+  const lighter = k => (groups[k].some(i => i.deload) ? 'Lighter week, ' : ''), rows = k => `<div class="list">${groups[k].map(itemRow).join('')}</div>`, fold = k => `data-fold="${k}"${ui.folds.has(k) ? ' open' : ''}`;
+  const after = keys.filter(k => !phaseAt(k)), parts = [...p.phases, ...(after.length ? [{ key: '', from: after[0], to: after.at(-1) }] : [])];
   return `${head('Plan', `<button class="btn small" data-act="plan-menu">Adjust</button>`)}
   <section class="card goalcard">${n.early ? `<div class="pairs">${goalsOf(n).sort((a, b) => a.target.localeCompare(b.target)).map(g => { const d = diffDays(now, g.target); return `<div>${tape(g.goal, 'xl pair')}<p><b>${d >= 0 ? `${plural(d, 'day')} left` : 'Goal date passed'}</b><span class="muted">${fmt(g.target, { month: 'long', day: 'numeric', year: 'numeric' })}</span></p></div>`; }).join('')}</div>`
     : `<div class="hero"><div class="goals">${goalsOf(n).map(g => tape(g.goal, n.type === 'hybrid' ? 'xl pair' : 'xl')).join('')}</div><div class="grow"><b>${left >= 0 ? `${plural(left, 'day')} left` : 'Goal date passed'}</b><p class="muted">${fmt(n.target, { month: 'long', day: 'numeric', year: 'numeric' })}</p></div></div>`}
-  <div class="phases" role="img" aria-label="Phases: ${p.phases.map(f => PHASES[f.key]?.name).join(', ')}">${p.phases.map(f => `<i style="flex:${f.to - f.from + 1}" class="${cur > f.to ? 'past' : cur >= f.from ? 'now' : ''}"></i>`).join('')}</div>
-  <div class="cardhead"><b>${curPhase ? PHASES[curPhase.key]?.name : 'Finished'}</b><span class="fine">${curPhase ? `Week ${cur + 1} of ${p.weeks}, ` : ''}${done} of ${p.items.length} done</span></div>
+  <div class="phases" role="img" aria-label="Phases: ${p.phases.map(f => PHASES[f.key]?.name).join(', ')}">${p.phases.map(f => `<i style="flex:${f.to - f.from + 1}" class="h-${HUE[PHASE_ICON[f.key]]}${cur > f.to ? ' past' : cur >= f.from ? ' now' : ''}"></i>`).join('')}</div>
+  <div class="phaseline">${curPhase ? chip(PHASE_ICON[curPhase.key]) : ''}<b>${curPhase ? PHASES[curPhase.key]?.name : 'Finished'}</b><span class="fine">${curPhase ? `Week ${cur + 1} of ${p.weeks}, ` : ''}${done} of ${p.items.length} done</span></div>
   </section>
   ${limitsCard(p)}
   ${checkIn()}
-  ${show.map(k => { const title = k === cur ? 'This week' : k === cur + 1 ? 'Next week' : k >= p.weeks ? 'After the goal date' : `Week ${k + 1}`, sub = `${PHASES[phaseAt(k)?.key]?.name || ''}${groups[k].some(i => i.deload) ? ', lighter week' : ''} · ${fmt([addDays(w0, k * 7), n.start].sort().at(-1), { month: 'short', day: 'numeric' })}`, l = `<div class="list">${groups[k].map(itemRow).join('')}</div>`;
-    return k === show.find(x => x >= cur) ? `<section><div class="cardhead"><h2>${title}</h2><span class="fine">${sub}</span></div>${l}</section>` : `<details class="weekfold"><summary><span><b>${title}</b><small>${sub}</small></span><em>${plural(groups[k].length, 'session')}</em>${icon('next')}</summary>${l}</details>`; }).join('') || '<p class="muted">No sessions ahead. Build a new plan when you are ready.</p>'}
-  ${keys.length > show.length || ui.allPlan ? `<button class="btn" data-act="all-plan">${ui.allPlan ? 'Show upcoming only' : 'Show the whole plan'}</button>` : ''}
+  ${open === undefined ? '<p class="muted">No sessions ahead. Build a new plan when you are ready.</p>' : `<section><div class="phaseline">${phaseAt(open) && open !== cur ? chip(PHASE_ICON[phaseAt(open).key]) : ''}<h2>${nameOf(open)}</h2><span class="fine">${lighter(open)}${from(open)}</span></div>${rows(open)}</section>`}
+  <section><h2>The whole plan</h2>${parts.map(f => {
+    const ks = keys.filter(k => k >= f.from && k <= f.to), l = ks.flatMap(k => groups[k]), n = l.filter(i => i.status === 'done').length, ph = PHASES[f.key];
+    return !ks.length ? '' : `<details class="weekfold phase${cur > f.to ? ' past' : ''}" ${fold(`p${f.from}`)}><summary>${chip(PHASE_ICON[f.key] || 'plan')}<span><b>${ph?.name || 'After the goal date'}</b><small>${ph ? `${f.from === f.to ? `Week ${f.from + 1}` : `Weeks ${f.from + 1} to ${f.to + 1}`}, from ${from(f.from)}` : `From ${from(ks[0])}`}</small></span><em>${cur >= f.from && cur <= f.to ? 'Now' : cur > f.to ? `${n} of ${l.length}` : ''}</em>${icon('next')}</summary>
+    ${ph ? `<p class="why">${esc(ph.why)}</p>` : ''}${ks.map(k => `<details class="week1" ${fold(`w${k}`)}><summary><span><b>${nameOf(k)}</b><small>${lighter(k)}${from(k)}</small></span><em>${plural(groups[k].length, 'session')}</em>${icon('next')}</summary>${rows(k)}</details>`).join('')}</details>`;
+  }).join('')}</section>
   <section><h2>About this plan</h2>${tiles([
     layer('goal', 'flag', goalsOf(n).length > 1 ? 'Your goals' : 'Your goal', verdictName(n), `<div class="stack">${verdicts(n)}</div>`),
-    curPhase && layer('phase', 'bars', 'This phase', PHASES[curPhase.key]?.name, `<div class="list">${p.phases.filter((f, k, l) => l.findIndex(x => x.key === f.key) === k).map(f => `<div class="insight${f.key === curPhase.key ? ' warn' : ''}"><b>${PHASES[f.key]?.name}${f.key === curPhase.key ? ', now' : ''}</b><p>${esc(PHASES[f.key]?.why)}</p></div>`).join('')}</div>`),
     layer('numbers', 'info', 'The numbers', 'Their sources', chunks(['Set, rest and grade numbers in this plan are starting points. Some come from small studies of adult climbers, others from coaching practice.', 'Do less if you are sore or tired, and stop if anything hurts.', 'The order of the phases follows common coaching practice, and the length of each one is a starting point.'])),
     tileAct('ics-menu', '', 'plan', 'Calendar', 'With reminders')])}</section>`;
 }
@@ -532,7 +541,7 @@ function vItem(id) {
   const step = (n, title, text, body = '') => { const [a, b] = text; return b || body ? `<details class="step"><summary><i class="num">${n}</i><span>${esc(title)}<small>${esc(a)}</small></span>${icon('next')}</summary>${b ? `<p>${esc(b)}</p>` : ''}${body}</details>` : `<div class="step flat"><i class="num">${n}</i><span>${esc(title)}<small>${esc(a)}</small></span></div>`; };
   const w = d.warmup, first = w ? 2 : 1, cool = d.cool && split(d.cool.text), stop = d.advice && (isAdult() ? d.advice.stop.replace(/ Under 18,.*$/, '') : d.advice.stop);
   const related = hold ? [] : topicsFor(i, { omit: p.input.load?.omit || [], sport: discOf(i, p.input) === 'sport', drill: drillName(i) });
-  return `${bar(esc(itemTitle(i)), '', '#plan')}<header class="top hrow">${kindIcon(i, 'on big')}<div class="grow"><h1>${esc(itemTitle(i))}</h1><p class="muted">${discLabel(i, p.input) ? `${discLabel(i, p.input)}, ` : ''}${i.minutes} min${hold ? '' : `, ${esc(d.target)}`}${HARD.has(i.kind) ? ', hard' : ''}</p></div></header>
+  return `${bar(esc(itemTitle(i)), '', '#plan')}<header class="top hrow">${kindIcon(i, 'big')}<div class="grow"><h1>${esc(itemTitle(i))}</h1><p class="muted">${discLabel(i, p.input) ? `${discLabel(i, p.input)}, ` : ''}${i.minutes} min${hold ? '' : `, ${esc(d.target)}`}${HARD.has(i.kind) ? ', hard' : ''}</p></div></header>
   <p class="fine when">${relative(i.date)} at ${clockTime(i.time || timeFor(p.input, i.date))} · ${PHASES[i.phase]?.name || 'Extra'}${i.deload ? ', lighter week' : ''}</p>
   ${near.length ? `<p class="note warn"><span>${esc(itemTitle(near[0]))} is right next to this on ${relative(near[0].date)}. Move one so your fingers get a day off.</span></p>` : ''}
   ${i.status === 'planned' && hold ? '<a class="btn primary" href="#setup">Open Edit plan</a>' : i.status === 'planned' ? `<div class="btns"><button class="btn primary" data-act="start-item" data-id="${id}">Start and log</button><button class="btn" data-act="done-item" data-id="${id}">Mark done</button></div>` : `<div class="note"><span>${{ done: 'Done', skipped: 'Skipped', missed: 'You missed this one' }[i.status]}${i.rpe ? `, effort ${i.rpe}/10` : ''}</span>${i.sessionId && sessionById(i.sessionId) ? `<a class="link" href="#session/${i.sessionId}">Open log</a>` : ''}<button class="link" data-act="reset-item" data-id="${id}">Set back to planned</button></div>`}
@@ -581,21 +590,33 @@ const topicsHTML = () => {
   }
   const saved = state.saved.map(topicById).filter(Boolean), cats = [...CATEGORIES, ...(saved.length ? ['Saved'] : [])], cat = cats.includes(ui.cat) ? ui.cat : CATEGORIES[0];
   const l = (cat === 'Saved' ? saved : TOPICS.filter(t => t.cat === cat)).filter(fits), show = ui.full || l.length <= 4 ? l : l.slice(0, 3);
-  return `<div class="tiles cats">${cats.map(c => `<button type="button" class="tile" data-act="cat" data-v="${c}" aria-pressed="${c === cat}">${icon(CAT_ICON[c])}<span>${CAT_SHORT[c] || c}</span></button>`).join('')}</div>
+  return `<div class="tiles cats">${cats.map(c => `<button type="button" class="tile" data-act="cat" data-v="${c}" aria-pressed="${c === cat}">${chip(CAT_ICON[c])}<span>${CAT_SHORT[c] || c}</span></button>`).join('')}</div>
   <div class="list" id="catlist" aria-label="${cat}">${show.map(t => topicRow(t, t.level === 'all' ? '' : LEVELS[t.level])).join('') || '<p class="solo muted">Nothing at this level here.</p>'}${show.length < l.length ? `<button type="button" class="row" data-act="cat-all"><span class="grow">See all ${l.length}</span>${icon('down')}</button>` : ''}</div>`;
 };
-const insightHTML = i => `<div class="insight ${i.tone}"><b>${esc(i.title)}</b><p>${esc(i.text)}</p>${i.act ? (i.act.act === 'topic' ? `<a class="link" href="#topic/${i.act.v}">${i.act.label}</a>` : `<button class="link" data-act="${i.act.act}">${i.act.label}</button>`) : ''}</div>`;
+const barsHTML = l => l.map(r => `<div class="meter"><span class="py-g"${hue(r.grade)}>${r.grade}</span><span class="py-track"><i style="width:${Math.min(100, (r.have / r.need) * 100)}%"></i></span><span class="py-n">${r.have} of ${r.need}</span></div>`).join('');
+// One thing from the log: a line in the list that opens for the numbers, the reason and what to do.
+const insightHTML = i => `<details class="step"><summary>${chip(i.icon)}<span class="grow">${esc(i.title)}<small>${esc(i.sub)}</small></span>${icon('next')}</summary><div class="inside"><p>${esc(i.text)}</p>${i.bars ? `<div>${barsHTML(i.bars)}</div>${i.note ? `<p class="fine">${i.note}</p>` : ''}` : ''}${i.climbs ? `<div>${i.climbs.map(c => `<a class="row" href="#session/${esc(c.session)}">${tape(c.grade, 'sm')}<span class="grow"><b>${esc(c.name)}</b><small>${plural(c.tries, 'try').replace('trys', 'tries')}, last ${relative(c.date)}</small></span>${icon('next')}</a>`).join('')}</div>` : ''}
+  ${i.act?.act === 'topic' ? `<a class="btn small" href="#topic/${i.act.v}">${i.act.label}</a>` : i.act ? `<button class="btn small" data-act="${i.act.act}">${i.act.label}</button>` : ''}${i.topic ? `<a class="btn small" href="#topic/${i.topic}">Read: ${esc(topicById(i.topic).t)}</a>` : ''}</div></details>`;
+const TONES = [['warn', 'Do this first'], ['info', 'Work on'], ['good', 'Good to know']];
+// The Coach tile names the most useful thing. Its sheet lists everything, and each line opens.
+function logTile(ins) {
+  const l = TONES.flatMap(([t]) => ins.filter(i => i.tone === t)), top = l[0], bar1 = top?.bars?.find(b => top.title.endsWith(b.grade));
+  if (!top) return '';
+  layers.set('log', ['From your log', `<div class="stack">${TONES.map(([t, name]) => [name, ins.filter(i => i.tone === t)]).filter(([, x]) => x.length).map(([name, x]) => `<section><h3>${name}</h3><div class="list">${x.map(insightHTML).join('')}</div></section>`).join('')}<p class="fine">This reads your own log and plan. The targets are coaching ideas, not tested ones.</p></div>`]);
+  const rest = l.slice(1, 3);
+  return `<section><h2>From your log</h2><button type="button" class="card logtile" data-act="layer" data-v="log"><span class="hrow">${chip(top.icon, 'big')}<span class="grow"><small>${TONES.find(([t]) => t === top.tone)[1]}</small><b>${esc(top.title)}</b><small>${esc(top.sub)}</small></span>${icon('next')}</span>${bar1 ? `<span class="py-track"><i style="width:${Math.min(100, (bar1.have / bar1.need) * 100)}%"></i></span>` : ''}
+  ${rest.map(i => `<span class="then">${chip(i.icon)}<span class="grow">${esc(i.title)}</span></span>`).join('')}${l.length > 3 ? `<small>${l.length - 3} more inside</small>` : ''}</button></section>`;
+}
 function vCoach() {
-  const p = state.plan, bases = p ? goalsOf(p.input).map(g => [g.goal, goalBase(state.sessions, g)]).filter(([, b]) => b.length) : [], ins = insights(state, today()).sort((a, b) => (b.tone === 'warn') - (a.tone === 'warn')), forYou = rulesNow().notes, films = clipTools.allClips().length;
+  const p = state.plan, bases = p ? goalsOf(p.input).map(g => [g.goal, goalBase(state.sessions, g)]).filter(([, b]) => b.length) : [], ins = insights(state, today()), forYou = rulesNow().notes, films = clipTools.allClips().length;
   return `${head('Coach')}
   ${p ? '' : '<a class="note" href="#start/1"><span>Set a goal to get coaching for every session</span><b>Set goal</b></a>'}
-  <div class="cols"><div>${ins.length ? `<section><h2>From your log</h2><div class="list">${ins.slice(0, 2).map(insightHTML).join('')}${ins.length > 2 ? `<details><summary><span>${ins.length - 2} more</span>${icon('next')}</summary>${ins.slice(2).map(insightHTML).join('')}</details>` : ''}</div></section>` : ''}
-</div>
+  <div class="cols"><div>${logTile(ins)}</div>
   <div><section><h2>Advice library</h2><div class="find"><input type="search" id="topicq" value="${esc(ui.q)}" placeholder="Search topics" aria-label="Search advice">${levelPick()}</div><div id="topics">${topicsHTML()}</div></section></div>
   <div class="span"><section><h2>Your tools</h2>${tiles([
     tileLink('#videos', 'camera', 'Videos', films ? plural(films, 'clip') : 'Review, compare'),
     tileLink('#warmup', 'flame', 'My warm-up', state.warmup?.steps.length ? plural(state.warmup.steps.length, 'exercise') : `${EXERCISES.length} exercises`),
-    ...bases.map(([goal, base], k) => layer(`base${k}`, 'bars', `Base for ${goal}`, 'Your sends', `<div class="stack">${base.map(r => `<div class="meter"><span class="py-g"${hue(r.grade)}>${r.grade}</span><span class="py-track"><i style="width:${Math.min(100, (r.have / r.need) * 100)}%"></i></span><span class="py-n">${r.have} of ${r.need}</span></div>`).join('')}<p class="fine">Many coaches like a wide base below a goal. These counts are rough targets, not tested ones.</p></div>`)),
+    ...bases.map(([goal, base], k) => layer(`base${k}`, 'bars', `Base for ${goal}`, 'Your sends', `<div class="stack">${barsHTML(base)}<p class="fine">Many coaches like a wide base below a goal. These counts are rough targets, not tested ones.</p></div>`)),
     forYou.length && layer('foryou', 'user', 'For you', plural(forYou.length, 'note'), `<div class="list">${forYou.map(n => `<details><summary><span>${esc(n.title)}</span>${icon('next')}</summary><p>${esc(n.text)}</p>${n.s?.length ? `<div class="more">${links(n.s)}</div>` : ''}</details>`).join('')}</div>`),
     tileAct('ask', '', 'coach', 'Ask an AI', 'With your data'),
     layer('studies', 'book', 'Studies', 'Behind the plan', `<div class="stack"><div class="list"><div class="more pads">${links(SOURCES)}</div></div><p class="fine">Set counts and grade ranges are starting points, not medical advice.</p></div>`)])}</section></div></div>`;
@@ -692,7 +713,7 @@ const makePlan = () => {
   if (inp.load.youth && n.days.length > 5) return toast('Under 18, keep at least two days a week free. Choose five days or fewer.');
   const first = !state.plan;
   try { state.plan = state.plan ? refit(state.plan, inp, today()) : generatePlan(inp, uid()); } catch (e) { return toast(e.message); }
-  ui.setup = null; ui.allPlan = false; save(); go(first ? 'ready' : 'plan'); if (!first) toast('Plan updated');
+  ui.setup = null; ui.folds.clear(); save(); go(first ? 'ready' : 'plan'); if (!first) toast('Plan updated');
 };
 // A plan to look around in. It goes when the sample data goes, and making your own replaces it.
 const demoPlan = () => { if (!state.plan) try { state.plan = { ...generatePlan(planFor({ ...newInput(), type: 'boulder', current: 'V6', goal: 'V7', target: addMonths(today(), 3), days: [1, 3, 5, 6], years: 4, hangboard: true, weights: true }), uid()), demo: true }; commit(); } catch { /* looking around works without one */ } };
@@ -835,7 +856,6 @@ const A = {
     render();
   },
   day: el => { const d = +el.dataset.v, n = ui.setup; n.days = n.days.includes(d) ? n.days.filter(x => x !== d) : [...n.days, d]; el.setAttribute('aria-pressed', n.days.includes(d)); if ($('#daytimes')) $('#daytimes').innerHTML = dayTimes(n); },
-  'all-plan': () => { ui.allPlan = !ui.allPlan; render(); },
   'edit-plan': () => { closeSheet(); ui.setup = null; go('setup'); },
   'plan-menu': () => openSheet('Adjust plan', `<div class="stack"><div class="list">${[['edit-plan', 'Change goal, days or focus'], ['shift', 'Shift upcoming sessions'], ['add-item', 'Add a session'], ['ics-menu', 'Add to calendar']].map(([a, t]) => `<button class="row" data-act="${a}"><span class="grow">${t}</span>${icon('next')}</button>`).join('')}</div><button class="btn danger" data-act="del-plan">Delete plan</button></div>`),
   shift: () => openSheet('Shift upcoming sessions', `<form class="stack" data-form="shift"><p class="muted">For illness, travel or a week that got away. Everything still planned from this date moves together.</p><div class="list form">${cell('From', `<input type="date" name="from" value="${today()}" required>`)}${cell('Move by', select('by', [[1, '1 day later'], [2, '2 days later'], [3, '3 days later'], [7, '1 week later'], [14, '2 weeks later'], [-1, '1 day earlier'], ['custom', 'Custom']], 7))}</div><div class="list form" id="shiftby" hidden>${cell('Number of days', '<input type="number" inputmode="numeric" name="days" min="1" max="365" value="10">')}${cell('Direction', select('way', [[1, 'Later'], [-1, 'Earlier']], 1))}</div><button class="btn primary">Shift</button></form>`),
@@ -907,7 +927,7 @@ const A = {
   'restore-yes': async () => { const r = restoring; if (!r) return; try { await photos.importPhotos(r.photos); } catch { return toast('The photos in this backup could not be restored'); } const ok = replaceState(r.next); restoring = null; ui.type = null; refreshLimits(); save(); closeSheet(); go('stats'); toast(ok ? 'Backup restored' : 'Not enough storage to save this backup'); },
 };
 Object.assign(A, clipTools.actions);
-clipTools.setup({ esc, icon, tape, toast, go: r => go(r), openSheet, closeSheet, deliver, relative, plural, mb, commit, render });
+clipTools.setup({ esc, icon, chip, tape, toast, go: r => go(r), openSheet, closeSheet, deliver, relative, plural, mb, commit, render });
 let restoring = null;
 const clips = () => state.sessions.flatMap(s => s.climbs.flatMap(c => c.videos.map(v => ({ s, c, v }))));
 const clipSize = () => clips().reduce((n, x) => n + x.v.size, 0);
@@ -1097,6 +1117,9 @@ addEventListener('storage', e => { if (e.key === 'crux.v1') { load(); render(); 
 // Reopened from the background on a later day: refresh "today" everywhere.
 let shown = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); ui.start = null; if (!sheet.open && !['setup', 'start', 'clip', 'compare'].includes(route()[0])) render(); } });
+
+// Folds stay open when you come back to the plan.
+document.addEventListener('toggle', e => { const k = e.target.dataset?.fold; if (k) ui.folds[e.target.open ? 'add' : 'delete'](k); }, true);
 
 const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 40);
 addEventListener('scroll', onScroll, { passive: true });

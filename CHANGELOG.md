@@ -7,13 +7,15 @@ Every release, newest first. The version matches the git tag.
 - The app shows the name Edge. Your saved data, backups and the web address keep working as before.
 - A new start: build a plan, log climbs or explore with sample data. Building a plan asks only what the plan needs, one step at a time, and ends on your first week.
 - One "I am 18 or over" switch replaces the date of birth in the plan questions. A date of birth in your profile still wins.
-- Every kind of training has its own icon.
+- Every kind of training has its own icon and color, the same on every screen. Icons are larger.
 - Session pages list numbered steps that open for detail. Why, focus, related advice and changes are tiles.
-- The Plan opens on this week. Later weeks fold away, and the background sits in tiles.
+- The Plan opens on this week. The rest is grouped by phase, each with its own icon, with the weeks inside.
+- From your log is one tile that names what to work on. It opens to a list, and each line opens to your numbers, the reason and related advice. New in the list: the next grade up, sends by grade, and climbs you have not sent yet.
 - The Coach has a grid of topics, tiles for tools, and topics split into short pieces. Nothing was removed.
 - Videos: play a clip slowly or one picture at a time, mark the first move and the end, and note how the try ended and what to do next.
 - Compare two tries side by side from the first move, or your try with a clip from Photos.
-- Beta card: number the holds on a picture, with a hand or foot and a note for each move. Beta cards are part of backups.
+- Beta card: number the holds on a picture, with a hand or foot and a note for each move. Beta cards are part of backups. Press and hold for a magnifier that helps you place a hold exactly.
+- Pinch to zoom and drag to look around, on every video and on the beta card.
 - Picture sheet: twelve stills from a clip on one page.
 - After five reviewed falls, the Coach tells you if one reason keeps coming back.
 - Find your way: one page that says what each tab is for.

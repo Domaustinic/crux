@@ -437,6 +437,11 @@ PubMed pages were read through the NCBI E-utilities service, which returned the 
 - Verdict: **coaching convention** stated as fact.
 - Replace title with `` `Your ${label} mix` `` and drop "Keep that balance."
 
+### 53a. "From your log" tile (added after this audit)
+- The next grade up repeats the text of `assess()`, already covered above. No new claim.
+- Sends by grade and "still to send" are counts of the climber's own log. The 90 days and the matching by name and grade are ours. Unsent climbs are not listed when the plan is on hold or leaves out climbing or hard grips.
+- Links to library topics: each topic has its own sources. The base insight links to "Breaking into a new grade" and not to the plateau topic, because no source we link names a narrow base as the cause of a plateau.
+
 ### 54. Three sessions at effort 9 or more
 - Where: coach.js 29. Now: "Halve the volume of the next one, or push the plan back a few days."
 - Evidence: S31 shows session effort ratings are a valid measure of load. No study sets a threshold or a halving rule. S29 recommends adjusting to how the athlete responds.
