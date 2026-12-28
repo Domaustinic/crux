@@ -1,4 +1,8 @@
-# Crux (shown as EDGE)
+# CRX
+
+**Get past your crux.** Log your climbs, follow a training plan built for your goal, and see what to work on next. Works offline, no account needed.
+
+The project, its web address and its saved data keep the older name, crux.
 
 An offline climbing log with stats, a goal-based training plan for bouldering, sport, trad or a mix, video tools, a profile, injury settings, warm-ups, an advice library, a dictionary and a hang timer. Plain HTML, CSS and JavaScript: no build step, account or server.
 
@@ -8,7 +12,7 @@ Offline use needs an `https://` address, so host this folder on any static host 
 
 1. Open the address in Safari.
 2. Tap Share, then Add to Home Screen.
-3. Open EDGE from the icon and log there. The Home Screen app keeps its own data, separate from Safari.
+3. Open CRX from the icon and log there. The Home Screen app keeps its own data, separate from Safari.
 
 The code contains none of your climbing data. Sessions, your profile and your injuries stay on the phone in localStorage, photos and videos in IndexedDB. The app keeps a safety copy of the log for each of the last 7 days it was opened, and a backup file can be saved anywhere the phone offers.
 

@@ -16,7 +16,7 @@ import { pyramid, trend, hardest, climbsOf } from './charts.js';
 import * as T from './timer.js';
 import * as clipTools from './clips.js';
 import { split, findTopics } from './text.js';
-import { APP, SLOGAN } from './name.js';
+import { APP, SLOGAN, ABOUT, LOGO } from './name.js';
 
 // The same number is in sw.js and the git tag.
 const VERSION = '1.3.0';
@@ -186,8 +186,8 @@ const reviewNote = () => { const n = toReview().length; return n ? `<a class="no
 // Shown once, on an empty app: no profile, plan or climbs yet.
 const isNew = () => !state.sessions.length && !state.plan && !state.profile;
 const isAdult = () => (state.profile?.birth ? ageFrom(state.profile.birth, today()) >= 18 : !!state.profile?.adult);
-const vWelcome = () => `<section class="welcome"><div class="wall"><svg class="topo" viewBox="0 0 200 400" aria-hidden="true"><path d="M118 390C104 344 146 318 136 270S84 206 96 158s48-50 40-92S112 26 116 10"/>${[[118, 390], [136, 270], [96, 158], [136, 66], [116, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</svg></div>
-  <div class="intro"><h1 class="brand">${APP}</h1><p class="slogan">${SLOGAN}</p><p>Your climbing log, plan and coach.</p>
+const vWelcome = () => `<section class="welcome"><h1 class="logo">${LOGO}</h1>
+  <div class="intro"><p class="slogan">${SLOGAN}</p><p>${ABOUT}</p>
   <a class="btn primary" href="#start">Get started</a><label class="btn glass">I have a backup<input type="file" accept=".json,application/json" data-file="restore" class="vh"></label></div></section>`;
 
 /* ---------- Getting started ---------- */
@@ -713,7 +713,7 @@ function vSettings() {
   ${standalone ? '' : `<section class="card"><h2>Put it on your Home Screen</h2><ol><li>Open this page in Safari</li><li>Tap Share, then Add to Home Screen</li><li>Open ${APP} from the new icon and log there</li></ol><p class="fine">The Home Screen app keeps its own data, separate from Safari. Install first, then start logging.</p></section>`}
   <div class="list">${row('Find your way', 'What each tab is for', 'href="#guide"')}</div>
   <div class="list">${state.sessions.some(s => s.demo) || !state.sessions.length || VERSION.endsWith('-test') ? row('Sample climbers', 'See how the plan changes', 'data-act="samples"') : ''}${state.sessions.some(s => s.demo) ? '<button class="row" data-act="undemo">Remove sample data</button>' : ''}<button class="row bad" data-act="wipe">Delete everything</button></div>
-  <div class="about"><b class="brand">${APP}</b><p>${SLOGAN}</p><p class="fine">Version ${VERSION}</p></div>`;
+  <div class="about"><div class="logo">${LOGO}</div><p>${SLOGAN}</p><p class="fine">Version ${VERSION}</p></div>`;
 }
 
 /* ---------- Mountain Project import ---------- */
@@ -954,7 +954,7 @@ const A = {
     toast('Preparing backup'); pendingFile = null;
     const ids = usedPhotos();
     try {
-      const ok = await deliver(`edge-backup-${today()}.json`, 'application/json', JSON.stringify({ app: 'crux', ...state, lastBackup: today(), photos: await photos.exportPhotos(ids) }));
+      const ok = await deliver(`crx-backup-${today()}.json`, 'application/json', JSON.stringify({ app: 'crux', ...state, lastBackup: today(), photos: await photos.exportPhotos(ids) }));
       if (ok) { state.lastBackup = today(); commit(); toast('Backup saved'); } else if (!pendingFile) toast('No backup was saved');
     } catch { toast('The photos could not be read, so no backup was made'); }
   },

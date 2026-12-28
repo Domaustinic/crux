@@ -1,4 +1,4 @@
-# Crux (shown as EDGE)
+# Crux (shown as CRX)
 
 Offline climbing log, training planner and advice library. Mobile-first PWA for iPhone. Plain HTML, CSS and ES modules: no build step, dependencies, account or server.
 
@@ -48,7 +48,7 @@ There is no Node on this Mac. Tests run in macOS's built-in JavaScriptCore. They
 - **Backup after each session:** `state.autoBackup` opens the share sheet after Finish. iPhone only allows sharing right after a tap, so `deliver` falls back to a "File ready" sheet.
 - **New saved fields must be added to `clean()` in `store.js`**, or they vanish on the next load. Old saves and backups must still load.
 - **Imported climbs** carry `src` (used to skip duplicates), and their sessions share a `batch` (used to undo). A climb with `review: true` never counts: use `isSend` or `counted` from `grades.js`.
-- **Name:** only what people see is "EDGE" (`APP` and `SLOGAN` in `name.js`, `index.html`, manifest). Storage keys, the backup marker `app: 'crux'`, databases and the address stay "crux", or saved data is lost.
+- **Name:** only what people see is "CRX" (`APP`, `SLOGAN`, `ABOUT` and `LOGO` in `name.js`, `index.html`, manifest, `icons/`). `ABOUT` is the same sentence in all three; the tests check it. Storage keys, the backup marker `app: 'crux'`, databases and the address stay "crux", or saved data is lost.
 - **Layers:** `layer(key, icon, title, sub, html)` makes a tile that opens a sheet. `chunks([...])` splits long text. Never shorten advice to fit: move it a layer down. Warnings (`stop`, `leave`, holds) stay visible.
 - **Icons:** `chip(name)` draws an icon as plain lines. Only plan phases have color (`phaseIcon`, `HUE`). One icon keeps one color everywhere, and its name is always next to it. `PHASE_ICON` holds the plan phases.
 - **From your log:** `insights()` returns `tone`, `title`, `text`, `sub`, `icon`, and optional `act`, `bars`, `climbs`, `topic`. `logTile` puts the first one on the Coach and the rest in its sheet.

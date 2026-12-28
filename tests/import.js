@@ -80,7 +80,7 @@ const m = run(mixed);
 same([m.found, m.added, m.duplicates, m.review, m.sessions.length], [10, 5, 0, 0, 4], 'mixed counts');
 same(m.sessions.map(s => s.date), ['2024-01-05', '2025-06-01', '2025-06-01', '2025-06-01'], 'sorted by date');
 same(m.sessions.map(s => s.type).sort(), ['boulder', 'sport', 'sport', 'sport'], 'split by type');
-same(m.skipped[0], { line: 7, route: 'Ice', why: 'No matching grade in EDGE: WI4' }, 'skip grade');
+same(m.skipped[0], { line: 7, route: 'Ice', why: 'No matching grade in CRX: WI4' }, 'skip grade');
 same(m.skipped.slice(1).map(s => s.why), ['The date is missing or wrong', 'The date is missing or wrong', 'The date is in the future', 'No grade given'], 'skip reasons');
 same(m.sessions.flatMap(s => s.climbs).filter(c => c.src.startsWith('mp:111|2025-06-01|Lead|Onsight')).map(c => c.src.split('Onsight')[1]).sort(), ['', '#2', '#3'], 'repeats');
 

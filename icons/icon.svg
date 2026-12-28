@@ -1,2 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1a1c1a"/>
-<path fill="#eceee8" d="M137 104h72v304h-72zM137 220h202l-38 72H137zM137 336h256l-38 72H137z"/><path fill="#f0c53a" d="M137 104h256l-38 72H137z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0b0b0b"/>
+<g color="#f4f5f0" transform="translate(256 256) scale(.94) translate(-262.5 -256)"><path fill="none" stroke="currentColor" stroke-width="38" d="M176 180H108L82 206V306L108 332H176"/><path fill="none" stroke="currentColor" stroke-width="38" stroke-linejoin="miter" d="M225 351V180H286L303 197V247L286 264H225"/><path fill="currentColor" d="M243 264H286L322 351H280zM346 161H390L462 351H418z"/><path fill="#f0c53a" d="M418 161H462L390 351H346z"/></g></svg>

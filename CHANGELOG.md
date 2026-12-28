@@ -6,7 +6,7 @@ Every release, newest first. The version matches the git tag.
 
 ## 1.3.0 (December 27, 2026)
 
-- The app shows the name EDGE, with the slogan "Hone your edge." Your saved data, backups and the web address keep working as before.
+- The app is now called CRX, with a new logo and the slogan "Get past your crux." Your saved data, backups and the web address keep working as before.
 - A new start: build a plan, log climbs or explore with sample data. Building a plan asks only what the plan needs, one step at a time, and ends on your first week.
 - The plan questions no longer ask your age. Until your profile has a birth date, the plan leaves out hangboard, small crimps, explosive moves and added weights, as before.
 - With an injury, the Coach says so first and never suggests harder climbing.
@@ -26,7 +26,8 @@ Every release, newest first. The version matches the git tag.
 - Beta card: number the holds on a picture, with a hand or foot and a note for each move. The note box is above the picture, and a dot marks holds that have one. Beta cards are part of backups. Press and hold for a magnifier that helps you place a hold exactly.
 - Pinch to zoom and drag to look around, on every video and on the beta card.
 - Add a video straight from the Videos page, to a new climb or one already in your log.
-- New app icon. Library search puts matching titles first. Every timer is visible at once, and the warm-up exercises fold by part.
+- The opening screen is the logo on black, with a line that says what the app does. Shared links show that line too.
+- Library search puts matching titles first. Every timer is visible at once, and the warm-up exercises fold by part.
 - Picture sheet: twelve stills from a clip on one page.
 - After five reviewed falls, the Coach tells you if one reason keeps coming back.
 - Eight sample climbers with different goals, levels and injuries, to see how the plan and the Coach change. Your own plan and sessions are kept.

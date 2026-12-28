@@ -1,6 +1,7 @@
 {
-  "name": "EDGE: hone your edge",
-  "short_name": "EDGE",
+  "name": "CRX: climbing log, plan and coach",
+  "short_name": "CRX",
+  "description": "Log your climbs, follow a training plan built for your goal, and see what to work on next. Works offline, no account needed.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
