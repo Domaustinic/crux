@@ -35,6 +35,7 @@ Every release, newest first. The version matches the git tag.
 - The advice library grows from 64 to 107 topics, most of them on movement, tactics and walls. Every line has a source on file.
 - A dictionary of 120 climbing words, with search. Words link to the topic that goes deeper, and the library search finds them too.
 - Back up after each session: a switch in Settings that opens the save sheet each time you finish.
+- No more yellow outline around the page or the close button after a tap.
 - Safety copies: the app keeps a copy of your log for each of the last 7 days you opened it, so you can go back after a mistake.
 
 ## 1.2.0 (December 25, 2026)

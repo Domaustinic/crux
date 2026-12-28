@@ -119,7 +119,7 @@ function toast(msg, undo) {
 }
 function openSheet(title, html) {
   document.body.append($('#toast'));
-  sheet.innerHTML = `<div class="sheet-in"><i class="grab"></i><header><h2 id="sheet-title">${title}</h2><button type="button" class="iconbtn" data-act="close" aria-label="Close">${icon('close')}</button></header>${html}</div>`;
+  sheet.innerHTML = `<div class="sheet-in" tabindex="-1" autofocus><i class="grab"></i><header><h2 id="sheet-title">${title}</h2><button type="button" class="iconbtn" data-act="close" aria-label="Close">${icon('close')}</button></header>${html}</div>`;
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
   hydrate(sheet);
